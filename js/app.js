@@ -16,7 +16,7 @@ const inCat = (cat) => {
   if (channel?.layout === "split" && Array.isArray(channel.projectSlots) && channel.projectSlots.length) {
     return channel.projectSlots.map((slug) => PROJECTS.find((project) => project.slug === slug)).filter(Boolean);
   }
-  const projects = PROJECTS.filter((project) => project.category === cat);
+  const projects = PROJECTS.filter((project) => project.category === cat || project.additionalChannels?.includes(cat));
   const order = CHANNEL_PROJECT_ORDER[cat] || [];
   const bySlug = new Map(projects.map((project) => [project.slug, project]));
   return [...order.map((slug) => bySlug.get(slug)).filter(Boolean), ...projects.filter((project) => !order.includes(project.slug))];
@@ -47,8 +47,8 @@ function catFace(id) {
             <span class="face-icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span>
           </span>`;
 }
-function projFace(p) {
-  const c = CATEGORIES[p.category];
+function projFace(p, channel = p.category) {
+  const c = CATEGORIES[channel] || CATEGORIES[p.category];
   const tileMedia = p.tileMedia || p.cover;
   if (tileMedia) {
     return `<span class="face face--photo">
@@ -259,7 +259,7 @@ function viewGrid(id) {
     ? c.projectSlots.slice(0, 6).map((slug) => slug ? PROJECTS.find((project) => project.slug === slug) : null)
     : inCat(id);
   const tiles = channelProjects.map((p) => p
-    ? `<a class="chan" href="#/${id}/${p.slug}" data-tile="p:${p.slug}" aria-label="${esc(p.title)}">${projFace(p)}</a>`
+    ? `<a class="chan" href="#/${id}/${p.slug}" data-tile="p:${p.slug}" aria-label="${esc(p.title)}">${projFace(p, id)}</a>`
     : `<div class="chan chan--void" aria-hidden="true"></div>`);
   const splitTiles = tiles.slice(0, 6);
   while (splitTiles.length < 6) splitTiles.push(`<div class="chan chan--void" aria-hidden="true"></div>`);
@@ -274,6 +274,29 @@ function viewGrid(id) {
     ${isSplitLayout ? `<div class="grid grid--sub grid--channel-intro"><div class="channel-project-grid">${splitTiles.join("")}</div><aside class="channel-intro"><h1>${esc(c.introTitle || c.label)}</h1>${String(c.introText || "Placeholder text.").split(/\n\s*\n/).filter(Boolean).map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}</aside></div>` : `<div class="grid grid--sub">${pad(tiles)}</div>`}
     <a class="arw arw--l" href="#/${prev}/start" aria-label="${CATEGORIES[prev].label}">${ARROW}</a>
     <a class="arw arw--r" href="#/${next}/start" aria-label="${CATEGORIES[next].label}">${ARROW}</a>`;
+}
+
+/* Wave to Mii is intentionally a single-purpose channel: Start opens the
+   embedded creator directly, rather than another grid of portfolio tiles. */
+function viewMiiCreator() {
+  document.title = "Wave to Mii — Cristian Tassone";
+  document.body.className = "v-mii-creator";
+  hideDockMenuControl();
+  doc.innerHTML = "";
+  scr.innerHTML = `
+    <main class="mii-creator-page" aria-label="Wave to Mii creator">
+      <nav class="mii-creator-nav" aria-label="Wave to Mii navigation">
+        <a class="feature-icon-btn" href="#/wave" aria-label="Back to Wave to Mii">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
+        </a>
+        <div class="mii-creator-heading"><span>Wave to Mii</span><small>Create your Mii</small></div>
+        <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
+      </nav>
+      <section class="mii-creator-frame-wrap">
+        <iframe class="mii-creator-frame" src="assets/mii-creator/index.html?portfolio-direct=1" title="Mii Creator" allow="fullscreen" loading="eager"></iframe>
+      </section>
+    </main>`;
+  window.scrollTo(0, 0);
 }
 
 function viewCase(p, channel = p.category) {
@@ -383,6 +406,16 @@ function viewFeatureCase(p, channel = p.category) {
   const renderStory = (module) => `<section class="project-media project-media--story">
     <div class="story-card"><h2>${esc(module.title)}</h2>${String(module.text || "").split(/\n\s*\n/).filter(Boolean).map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}</div>
   </section>`;
+  const renderExperience = (module) => `<section class="project-media project-media--experience">
+    <div class="experience-card">
+      <div class="experience-heading"><h2>${esc(module.title || "Experience")}</h2><span>Work history</span></div>
+      <div class="experience-timeline">${(module.items || []).map((item) => `<article class="experience-item">
+        <span class="experience-period">${esc(item.period)}</span>
+        <h3>${esc(item.role)} <i>—</i> ${esc(item.org)}</h3>
+        <ul>${(item.points || []).map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
+      </article>`).join("")}</div>
+    </div>
+  </section>`;
   const renderGallery = (images) => {
     const allImages = (images || []).map((item) => typeof item === "string" ? { src: item, context: "" } : { src: item?.src || item?.path || "", context: item?.context || item?.caption || item?.text || "" }).filter((item) => item.src);
     const visibleImages = allImages.slice(0, 6);
@@ -409,6 +442,7 @@ function viewFeatureCase(p, channel = p.category) {
       if (module.type === "overview") return renderOverview(module);
       if (module.type === "media") return renderMedia(module);
       if (module.type === "story") return renderStory(module);
+      if (module.type === "experience") return renderExperience(module);
       if (module.type === "gallery") return renderGallery(module.items);
       if (module.type === "links") return renderLinks(module.items);
       return "";
@@ -491,7 +525,7 @@ function parse() {
   const [cat, seg] = h.split("/");
   if (!CATEGORIES[cat]) return { name: "menu" };
   if (!seg) return { name: "splash", cat };
-  if (seg === "start") return { name: "grid", cat };
+  if (seg === "start") return cat === "wave" ? { name: "mii", cat } : { name: "grid", cat };
   // Slugs are the canonical project identity. Keeping the category check as
   // a fallback guard made browser-created projects open their channel when
   // metadata came from a different admin version.
@@ -501,6 +535,7 @@ function parse() {
 
 function render(r) {
   if (r.name === "case") viewCase(r.p, r.cat);
+  else if (r.name === "mii") viewMiiCreator();
   else if (r.name === "grid") viewGrid(r.cat);
   else if (r.name === "splash") viewSplash(r.cat);
   else viewMenu();
@@ -542,8 +577,13 @@ document.addEventListener("click", (e) => {
   if (tile) {
     e.preventDefault();
     if (busy) return;
-    SFX.open();
     const project = PROJECTS.find((p) => `p:${p.slug}` === tile.dataset.tile);
+    if (project?.slug === "contact-me") {
+      SFX.select();
+      overlay("ov-contact", true);
+      return;
+    }
+    SFX.open();
     const featureTarget = project && isFeatureProject(project) ? ".feature-banner" : "";
     zoomIn(tile, tile.querySelector(".face").outerHTML, () => go(tile.getAttribute("href")), featureTarget);
     return;
@@ -722,10 +762,36 @@ document.getElementById("about-body").innerHTML = `
   <h3>tools</h3>
   <div class="ab-tools">${ABOUT.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>`;
 
+const SOCIAL_ICONS = {
+  instagram: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.15"/><circle cx="17.6" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>`,
+  spotify: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.2 9.5c3.7-1.1 7.7-.65 10.1.75M7.8 12.5c3-.8 6.4-.42 8.7.65M8.5 15.25c2.2-.5 4.7-.22 6.45.55"/></svg>`,
+  youtube: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c0 3.1-.35 5.1-.86 6.25a2.8 2.8 0 0 1-1.55 1.55C17.4 20.3 15.2 20.5 12 20.5s-5.4-.2-6.59-.7a2.8 2.8 0 0 1-1.55-1.55C3.35 17.1 3 15.1 3 12s.35-5.1.86-6.25A2.8 2.8 0 0 1 5.41 4.2C6.6 3.7 8.8 3.5 12 3.5s5.4.2 6.59.7a2.8 2.8 0 0 1 1.55 1.55C20.65 6.9 21 8.9 21 12Z"/><path d="m10 8.9 5.1 3.1-5.1 3.1z" fill="currentColor" stroke="none"/></svg>`,
+  linkedin: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.25" y="3.25" width="17.5" height="17.5" rx="2.2"/><path d="M8 10.3v5.7M8 7.8v.05M11.2 16v-3.2c0-1.55.82-2.5 2.12-2.5 1.3 0 2.08.95 2.08 2.5V16M11.2 12.75c.4-1.55 1.18-2.45 2.45-2.45"/></svg>`,
+  facebook: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M13.75 20.75v-7h2.35l.35-2.72h-2.7V9.3c0-.8.22-1.33 1.37-1.33h1.47V5.54c-.25-.03-1.1-.1-2.1-.1-2.07 0-3.5 1.26-3.5 3.59v2H8.65v2.72h2.34v7"/></svg>`,
+};
+const iconForSocial = (label) => SOCIAL_ICONS[label.includes("spotify") ? "spotify" : label.includes("youtube") ? "youtube" : label.includes("linkedin") ? "linkedin" : label.includes("facebook") ? "facebook" : "instagram"];
 document.getElementById("contact-body").innerHTML = `
-  <p class="ab-lead">Always open to creative opportunities — or to just connect.</p>
-  <a class="btn btn--sm mail-btn" href="mailto:${SITE.email}">${SITE.email}</a>
-  <div class="ab-tools">${SITE.socials.map((s) => `<a class="tag" href="${s.url}" target="_blank" rel="noopener">${esc(s.label)} ↗</a>`).join("")}</div>`;
+  <p class="contact-intro">Open to creative work, sport-media opportunities and collaborations.</p>
+  <div class="contact-email">
+    <a class="contact-email-link" href="mailto:${SITE.email}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6 8.5 6.6L20.5 6"/></svg><span>${SITE.email}</span></a>
+    <button class="contact-copy" type="button" data-copy-email="${SITE.email}" aria-label="Copy email address">Copy</button>
+  </div>
+  <p class="contact-social-label">Find me elsewhere</p>
+  <div class="contact-socials">${SITE.socials.map((s) => `<a class="contact-social${s.label.includes("music") ? " contact-social--music" : ""}" href="${s.url}" target="_blank" rel="noopener" aria-label="${esc(s.label)}" title="${esc(s.label)}">${iconForSocial(s.label)}${s.label.includes("music") ? '<i class="contact-social-music-note" aria-hidden="true">♪</i>' : ""}<span>${esc(s.label)}</span></a>`).join("")}</div>`;
+
+document.addEventListener("click", async (event) => {
+  const copyButton = event.target.closest("[data-copy-email]");
+  if (!copyButton) return;
+  const address = copyButton.dataset.copyEmail;
+  try {
+    await navigator.clipboard.writeText(address);
+    copyButton.textContent = "Copied";
+    SFX.select();
+    window.setTimeout(() => { copyButton.textContent = "Copy"; }, 1600);
+  } catch (_) {
+    copyButton.textContent = "Copy failed";
+  }
+});
 
 /* sound switch */
 const sd = document.getElementById("btn-sound");

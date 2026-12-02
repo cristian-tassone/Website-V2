@@ -31,6 +31,10 @@ const ICONS = {
   software: `<path d="M8.4 7.6 3.8 12l4.6 4.4"/><path d="M15.6 7.6 20.2 12l-4.6 4.4"/><path d="M13.6 5.4 10.4 18.6"/>`,
   university: `<path d="m2.5 9.2 9.5-5 9.5 5-9.5 5z"/><path d="M6.2 11.2v4.3c2.8 2 8.8 2 11.6 0v-4.3"/><path d="M21.5 9.3v6.1"/>`,
   gameface:   `<rect x="3" y="6" width="13.5" height="12" rx="2.2"/><path d="m16.5 10 4.5-2.6v9.2L16.5 14"/><circle cx="9.8" cy="12" r="2"/>`,
+  data: `<path d="M4 19V9M10 19V5M16 19v-7M22 19V3"/><circle cx="4" cy="9" r="1.5"/><circle cx="10" cy="5" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="22" cy="3" r="1.5"/>`,
+  business: `<path d="M4 20V8.5h16V20M8.5 8.5V5h7v3.5M3 20h18M9 13h6"/>`,
+  about: `<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 20c.9-4 3.4-6 7.5-6s6.6 2 7.5 6"/>`,
+  wave: `<path d="M7 21V10.2c0-1.6 2.4-1.6 2.4 0v5.4M9.4 9.7V5.3c0-1.7 2.6-1.7 2.6 0v4.1M12 9.1V4c0-1.7 2.6-1.7 2.6 0v5.1M14.6 9.7V5.8c0-1.7 2.5-1.7 2.5 0V12l1.2-1.2c1.3-1.3 3.1.5 1.8 1.8l-3.6 4.2c-1.1 1.3-2.2 2.6-4.9 2.6H10"/>`,
 };
 
 const CATEGORIES = {
@@ -41,14 +45,41 @@ const CATEGORIES = {
   software: { label: "Software", tagline: "tools · builds",                g1: "#5ccbfc", g2: "#0f74cf", accent: "#1789da", icon: ICONS.software },
   university: { label: "University", tagline: "study · assignments · projects", g1: "#ffbf5d", g2: "#cf7814", accent: "#e7982c", icon: ICONS.university, layout: "split", projectSlots: ["tri6production", "buisness-assignments", "smartphone", "genre-composition", "juxtaposition", "movie-score"], introTitle: "Collarts (Australian College of the Arts)", introText: "I graduated from Collarts in 2023 with a Bachelor of Arts (Music Production), studying recording, mixing, mastering, sound design, live audio and the music industry. Throughout the course, I developed my skills using Logic Pro, Pro Tools and professional studio equipment, while learning more about critical listening, audio engineering and different approaches to music production.\n\nOne of the most valuable parts of my experience was the practical studio work, particularly the group assignments where we recorded musicians, collaborated on projects and learnt professional recording workflows. These sessions gave me a better understanding of how recording studios operate and the importance of working with others. Overall, Collarts helped strengthen my technical abilities, broaden my creativity and build confidence in my production skills.\n\nOn the left are six projects from my time at Collarts, from individual assignments to larger portfolio pieces, that achieved strong results and reflect the work I’m most proud of." },
   gameface: { label: "GameFace", tagline: "broadcast · sport · media", g1: "#f2769b", g2: "#aa2755", accent: "#d24373", icon: ICONS.gameface, layout: "split", projectSlots: [], introTitle: "Collarts (Australian College of the Arts)", introText: "I graduated from Collarts in 2023 with a Bachelor of Arts (Music Production), studying recording, mixing, mastering, sound design, live audio and the music industry. Throughout the course, I developed my skills using Logic Pro, Pro Tools and professional studio equipment, while learning more about critical listening, audio engineering and different approaches to music production.\n\nOne of the most valuable parts of my experience was the practical studio work, particularly the group assignments where we recorded musicians, collaborated on projects and learnt professional recording workflows. These sessions gave me a better understanding of how recording studios operate and the importance of working with others. Overall, Collarts helped strengthen my technical abilities, broaden my creativity and build confidence in my production skills.\n\nOn the left are six projects from my time at Collarts, from individual assignments to larger portfolio pieces, that achieved strong results and reflect the work I’m most proud of." },
+  data: { label: "Data", tagline: "research · analysis · insights", g1: "#58c8b6", g2: "#087e76", accent: "#15998f", icon: ICONS.data },
+  business: { label: "Business", tagline: "services · solutions · work", g1: "#f6a34f", g2: "#bd5e18", accent: "#db7c28", icon: ICONS.business },
+  about: {
+    label: "About",
+    tagline: "the person behind the work",
+    g1: "#8e9eae",
+    g2: "#4d5d6d",
+    accent: "#677989",
+    icon: ICONS.about,
+    layout: "split",
+    projectSlots: ["skills-capabilities", "achievements", "career-ambitions", "contact-me", "experience"],
+    introTitle: "Hi, I’m Cristian.",
+    introText: "I’m a Melbourne-based creative who enjoys working where ideas, technology and storytelling overlap. My work moves between music production, video, design, sports media, data analysis and the custom tools that help bring those things together.\n\nI’m at my best when I can take an idea from a rough concept through to something useful, whether that means producing a track, filming a story, creating a graphic, analysing a game or building software to solve a problem. I like learning by making, experimenting with new tools and finding practical ways to improve a process.\n\nThis portfolio is a snapshot of the work I’ve made so far and the direction I want to keep heading in. The tiles on the left cover the skills, experience and goals that sit behind the projects across the rest of the site."
+  },
+  wave: { label: "Wave to Mii", tagline: "create a Mii · send a wave", g1: "#65bbed", g2: "#2b71c0", accent: "#3f94d1", icon: ICONS.wave },
 };
-const CATEGORY_ORDER = ["music", "video", "design", "sport", "software", "university", "gameface"];
+const CATEGORY_ORDER = ["music", "video", "design", "sport", "software", "university", "gameface", "data", "business", "about", "wave"];
 const CHANNEL_PROJECT_ORDER = {
   music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "song-second-life", "movie-score"],
   design: ["local-footy-hub-graphics", "cover-art", "music-posters", "test-project"],
-  sport: ["match-analysis", "local-footy-hub", "mpfnl-footy-show", "sport-filming"],
+  sport: ["local-footy-hub", "sport-filming", "mpfnl-footy-show", "grand-final-coverage", "commentary-support", "multi-sport-experience"],
   software: ["scorebug", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
+  data: ["data-extraction", "match-analysis", "how2win-analyser", "fixture-difficulty", "stat-indexes", "data-visualisation", "pound-for-pound-website", "stat-deck", "live-ladder"],
+  business: ["broadcast-solutions", "custom-software", "music-services", "creative-services", "business-case-studies", "work-with-me"],
+  about: ["skills-capabilities", "achievements", "career-ambitions", "contact-me", "experience"],
 };
+
+/* GameFace is a curated work channel: these pages still retain their
+   original home channels, but are surfaced here as the strongest examples
+   of the work I do with GameFace. */
+Object.assign(CATEGORIES.gameface, {
+  projectSlots: ["scorebug", "local-footy-hub-graphics", "mpfnl-footy-show", "sport-filming", "stat-deck", "gf-studio"],
+  introTitle: "GameFace Media",
+  introText: "GameFace is where I put a broad mix of creative and technical skills into practice across local sport. My work spans live broadcasts, camera operation, studio production, graphics, statistics and the tools that support all of it.\n\nI enjoy the variety of the role, moving between game-day production, content creation and software or data projects depending on what the team needs. It has given me a practical understanding of how a sports-media operation comes together, from the setup before an event through to the finished content people see afterwards.\n\nThe six projects here are a snapshot of that work, covering the broadcasts, graphics, analysis and systems I have helped create for GameFace."
+});
 
 /* ------------------------------------------------------------
    PROJECTS — uniform shape, rendered identically everywhere.
@@ -531,7 +562,7 @@ const PROJECTS = [
     slug: "match-analysis",
     title: "Data Analysis",
     tileTitle: "Match Analysis",
-    category: "sport",
+    category: "data",
     year: "2025 — now",
     role: "analysis",
     client: "placeholder",
@@ -587,7 +618,7 @@ const PROJECTS = [
   {
     slug: "stat-deck",
     title: "Stat Deck",
-    category: "software",
+    category: "data",
     year: "2026",
     role: "vibe coded",
     client: "GameFace",
@@ -605,7 +636,7 @@ const PROJECTS = [
     slug: "pound-for-pound-website",
     title: "Pound for Pound Website",
     tileTitle: "Pound for Pound Website",
-    category: "software",
+    category: "data",
     year: "2026",
     role: "creator",
     client: "GameFace",
@@ -627,7 +658,7 @@ const PROJECTS = [
   {
     slug: "how2win-analyser",
     title: "How2Win Analyser",
-    category: "software",
+    category: "data",
     year: "2026",
     role: "vibe coded",
     client: "Personal",
@@ -718,7 +749,7 @@ const PROJECTS = [
     slug: "live-ladder",
     title: "Live Ladder",
     tileTitle: "Live Ladder",
-    category: "software",
+    category: "data",
     year: "2026",
     role: "vibe coded",
     client: "GameFace",
@@ -828,6 +859,246 @@ const PROJECTS = [
     credits: [],
   },
 ];
+
+/* Shell projects keep the new channels useful while their final pages, media
+   and copy are being prepared. They can be replaced with full handoffs in
+   the Project Creator without changing the channel structure. */
+function placeholderProject(slug, title, category, context) {
+  return {
+    slug, title, tileTitle: title, category,
+    year: "Coming soon", role: "in development", client: "Cristian Tassone",
+    context, body: [context], pageModules: [{ type: "overview" }], credits: [], placeholder: true,
+  };
+}
+
+PROJECTS.push(
+  placeholderProject("grand-final-coverage", "Grand Final Coverage", "sport", "A closer look at major local-football finals and the broadcast work behind them."),
+  placeholderProject("commentary-support", "Commentary Support", "sport", "Match-day statistics, research and broadcast support for local football commentary teams."),
+  placeholderProject("multi-sport-experience", "Multi-Sport Experience", "sport", "Camera and production work across Australian rules football, soccer and netball."),
+
+  placeholderProject("data-extraction", "Data Extraction", "data", "Turning downloaded football data into reliable, useful datasets."),
+  placeholderProject("fixture-difficulty", "Fixture Difficulty", "data", "A data-led way to compare the challenge of each team’s upcoming draw."),
+  placeholderProject("stat-indexes", "Stat Indexes", "data", "Creating custom measures that turn multiple statistics into clear team comparisons."),
+  placeholderProject("data-visualisation", "Data Visualisation", "data", "Presenting football analysis through clear visualisations and comparisons."),
+
+  placeholderProject("broadcast-solutions", "Broadcast Solutions", "business", "Scorebug, live-ladder and graphics systems designed for local sports broadcasts."),
+  placeholderProject("custom-software", "Custom Software Development", "business", "Purpose-built tools, dashboards and workflows for creative and sporting projects."),
+  placeholderProject("music-services", "Music Production Services", "business", "Production, mixing and mastering for artists and music projects."),
+  placeholderProject("creative-services", "Design & Video Services", "business", "Graphic design, social content, filming and editing for sports and creative clients."),
+  placeholderProject("business-case-studies", "Business Case Studies", "business", "A collection of practical projects built around real creative and operational needs."),
+  placeholderProject("work-with-me", "Work With Me", "business", "Ways to get in touch about a project, collaboration or custom solution."),
+
+  placeholderProject("personal-introduction", "Personal Introduction", "about", "A little more about me, the work I enjoy and how I approach creative projects."),
+  placeholderProject("interests-hobbies", "Interests & Hobbies", "about", "The interests outside work that continue to shape my creative ideas."),
+  placeholderProject("skills-capabilities", "Skills & Capabilities", "about", "The creative, technical and analytical skills I bring to a project."),
+  placeholderProject("achievements", "Achievements", "about", "Milestones and projects I am especially proud of."),
+  placeholderProject("career-ambitions", "Career Ambitions", "about", "The kind of work I want to keep building towards."),
+  placeholderProject("experience", "Experience", "about", "The roles, projects and hands-on work that have shaped my creative and technical experience."),
+  placeholderProject("equipment-software", "Equipment & Software", "about", "The cameras, production tools and software behind my work."),
+  placeholderProject("contact-me", "Contact Me", "about", "Get in touch about creative work, sport media, software or a collaboration.")
+);
+
+/* ---------------- DATA CHANNEL — first complete project pass ---------------- */
+function replaceProject(slug, replacement) {
+  const index = PROJECTS.findIndex((project) => project.slug === slug);
+  if (index >= 0) PROJECTS.splice(index, 1, replacement);
+}
+
+replaceProject("data-extraction", {
+  slug: "data-extraction",
+  title: "Data Extraction",
+  tileTitle: "Data Extraction",
+  category: "data",
+  year: "2025 — now",
+  role: "data collection · analysis",
+  client: "Local Footy Hub · GameFace",
+  context: "How I turn downloaded football data into clean, structured information that can be used for analysis, articles and custom tools.",
+  cover: null,
+  body: ["Most of the work behind my football analysis happens before I start looking for trends. I download the source data I need, then organise, clean and reshape it in Excel so it can be used for analysis, articles and custom software."],
+  pageModules: [
+    { type: "overview" },
+    { type: "story", title: "From raw data to usable information", text: "The information I work with can include match results, team statistics, player statistics and ladder data. Before it can be properly analysed, it needs to be organised into a consistent and usable format.\n\nI use Excel to sort, clean and structure the data around the task at hand. That can mean removing unnecessary information, checking that team and round data match correctly, separating it into useful categories and preparing it for a particular article, ranking or tool." },
+    { type: "media", kind: "image", url: "assets/data-extraction-image-3.png", text: "The source data I see in the portal" },
+    { type: "story", title: "Custom parsers and tools", text: "Once the data is clean, I can use it in different ways. Sometimes that means formulas, spreadsheets and dashboards. Other times, I use AI to help build custom software that can parse the information, isolate particular details and create more useful outputs.\n\nThis makes it easier to move from a large raw dataset to something practical, whether that is an article, a ranking, a visualisation or a specialised analysis tool." },
+    { type: "media", kind: "image", url: "assets/data-extraction-image-5.png", text: "An example of how data-rich some of the analysis can be" },
+  ],
+  credits: [],
+});
+
+Object.assign(PROJECTS.find((project) => project.slug === "match-analysis"), {
+  title: "Team Analysis",
+  tileTitle: "Team Analysis",
+  role: "analysis",
+  client: "GameFace · Local Footy Hub",
+  context: "Analysing local-football statistics to break down team and player performance, identify trends and provide useful insights for coaches, commentators and articles.",
+  body: ["Detailed stat analysis is common in the AFL, but in local footy it is far less available. I use the data that is available to break down teams, players and opponents, then turn the findings into useful reports, articles and broadcast discussion."],
+  pageModules: [
+    { type: "overview" },
+    { type: "story", title: "Finding the patterns", text: "One of the things I find most interesting about local football is how much useful information can sit below the ladder and final scores. I compare performances across multiple rounds, look at the difference between wins and losses, and identify trends that are not immediately obvious.\n\nThe goal is to move beyond a broad judgement of whether a team is good or bad. Instead, I look for the areas that explain how it plays, where it is strong, where it is vulnerable and what could matter in a specific matchup." },
+    { type: "media", kind: "image", url: "assets/match-analysis-image-3.png", text: "An excerpt from a Karingal player deep dive I made. Redacted stats." },
+    { type: "story", title: "Team and player breakdowns", text: "A big part of this work is detailed team and player analysis. I look at strengths and weaknesses, game style, efficiency, individual performances and how sides match up against each other. I have also prepared deeper reports for coaches and commentators, while keeping sensitive information private where appropriate." },
+    { type: "media", kind: "image", url: "assets/match-analysis-image-5-karingal.png", text: "Karingal benchmarked against ladder leaders Chelsea. Redacted stats." },
+    { type: "story", title: "Example documents", text: "Below are two documents I prepared for a Footy Show deep dive, where we took a closer look at Karingal’s season. The player deep dive is nine pages long and goes into a lot of detail. Some statistics are blurred out of respect for the club and to keep certain information private." },
+    { type: "links", items: [
+      { label: "Karingal — Player Deep Dive", url: "https://drive.google.com/file/d/1beNkmVtmPHVyVSFmYxJjTc_FxmOYpzr7/view?usp=drive_link" },
+      { label: "Karingal — Team Deep Dive", url: "https://drive.google.com/file/d/1v4aDUpSNHr0EAQu6aHfyDsfjOqL_LKu5/view?usp=drive_link" },
+    ] },
+  ],
+});
+
+Object.assign(PROJECTS.find((project) => project.slug === "how2win-analyser"), {
+  client: "Personal",
+  pageModules: [
+    { type: "overview" },
+    { type: "gallery", items: [
+      { src: "assets/how2win-gallery-2-1.png", context: "Setting up the competition data and ladder" },
+      { src: "assets/how2win-gallery-2-2.png", context: "Comparing a specific matchup and its selected keys to victory" },
+      { src: "assets/how2win-gallery-2-3.png", context: "Finding recent-form anomalies and useful stat combinations" },
+    ] },
+    { type: "story", title: "A 10-step evidence process", text: "How2Win is a 10-step football data analyser built to break down a matchup and identify what each team needs to do to win. It moves through the evidence in sequence: ladder, season results, finals teams, team statistics, validation, matchups, recommended stats, analysis, findings and a final report.\n\nOnce the source data is loaded, I can select a matchup and compare how each side performs in wins and losses, their recent form, head-to-head context and the statistical trends that have the biggest impact on results." },
+    { type: "media", kind: "image", url: "assets/match-analysis-image-5.png", text: "A How2Win data pack prepared for the WGFNL Grand Final commentary team." },
+    { type: "story", title: "Building the winning edge", text: "Rather than simply naming the better team, the tool identifies specific targets and combinations that could decide the game. It can highlight the stat levels a side needs to reach, the areas where an opponent is vulnerable and notable changes in recent form.\n\nThe final step generates a shareable report that brings the key findings together. It gives me a stronger foundation for predictions, articles and commentary preparation, while still leaving room for context such as team news, venue conditions and late changes." },
+    { type: "media", kind: "image", url: "assets/how2win-analyser-image-4.png", text: "Excerpt from a How2Win article I did for the MPFNL." },
+  ],
+  storyModules: [],
+});
+
+replaceProject("fixture-difficulty", {
+  slug: "fixture-difficulty",
+  title: "Fixture Difficulty",
+  tileTitle: "Fixture Difficulty",
+  category: "data",
+  year: "2025 — now",
+  role: "analysis · visualisation",
+  client: "Local Footy Hub · GameFace",
+  context: "An Excel-based ranking system that compares upcoming draws and shows which teams face the easiest and toughest starts to a season.",
+  cover: null,
+  body: ["Fixture Difficulty is a system I built in Excel to compare how challenging each team’s upcoming schedule is. It turns a list of opponents into a clear ranking that helps explain which clubs have a favourable draw and which face the toughest early stretch."],
+  pageModules: [
+    { type: "overview" },
+    { type: "story", title: "Turning a fixture into a ranking", text: "Every team receives a rating based on the previous season’s final ladder position. Playing that opponent at home uses their rating, while playing away adds 30 percent to account for the extra challenge.\n\nA club’s Fixture Difficulty Score is the average of those opponent ratings across its first six games. This creates a simple, consistent way to compare early-season draws across an entire competition." },
+    { type: "gallery", items: [
+      { src: "assets/fixture-difficulty-gallery-2-1.jpg", context: "SFNL Division 1 fixture ranking, Rounds 1–6" },
+      { src: "assets/fixture-difficulty-gallery-2-2.jpg", context: "How the Fixture Difficulty Score is calculated" },
+    ] },
+    { type: "story", title: "Using the findings", text: "The rankings give fixture discussions more context than simply listing upcoming opponents. They can show where a club has an opportunity to build momentum, where a strong start may be tested, and how the draw could affect a finals race.\n\nI use the findings as the basis for Local Footy Hub articles and graphics, turning the rankings into a clearer story about the season ahead." },
+    { type: "links", items: [
+      { label: "Read related Fixture Difficulty coverage", url: "https://localfootyhub.com.au/stream/watch/64a326806a664fafb6d761dda35f77aa" },
+      { label: "Read related Fixture Difficulty coverage", url: "https://localfootyhub.com.au/stream/watch/c60a5f37811a46eaaf8b796b54f63154" },
+    ] },
+  ],
+  credits: [],
+});
+
+replaceProject("stat-indexes", {
+  slug: "stat-indexes",
+  title: "Stat Indexes",
+  tileTitle: "Stat Indexes",
+  category: "data",
+  year: "2025 — now",
+  role: "analysis · visualisation",
+  client: "Local Footy Hub · GameFace",
+  context: "Custom statistical ratings that combine multiple measures into clear, comparable scores for local-football teams.",
+  cover: null,
+  body: ["Stat Indexes combine a range of related measures into a single rating, making it easier to compare teams in specific areas of the game and turn raw numbers into useful stories."],
+  pageModules: [
+    { type: "overview" },
+    { type: "story", title: "Making comparisons clearer", text: "Raw statistics are useful, but they can be difficult to compare when several different factors matter at once. I build custom indexes that combine the relevant measures into one clearer score, then use the result to rank teams and identify strengths and weaknesses.\n\nThe purpose is not to replace the individual statistics. It is to give them context, make comparisons easier and create a starting point for a deeper story." },
+    { type: "media", kind: "image", url: "assets/local-footy-hub-gallery-5-1.png", text: "Excerpt from a Security Score article." },
+    { type: "media", kind: "image", url: "assets/local-footy-hub-gallery-5-2.png", text: "Another excerpt from the article." },
+    { type: "story", title: "Security Score", text: "The Security Score measures defensive performance across six key areas: intercept possessions, tackles, back turnovers, smothers, spoils and disposal efficiency. It combines ball-winning measures with defensive lapses, because both affect how securely a team defends.\n\nBack turnovers are penalised heavily, as losing the ball in defence can be especially costly. The figures are averaged across games played, producing a score that can be used to rank teams and then investigate what is driving their defensive performance." },
+    { type: "story", title: "From ratings to stories", text: "Once an index is built, it becomes the foundation for articles, graphics and broadcast discussion. I can look beyond the ranking itself, explain why a team rates highly or poorly, and compare the score with ladder position, recent form or a specific matchup." },
+    { type: "links", items: [
+      { label: "Read related Stat Index coverage", url: "https://localfootyhub.com.au/stream/watch/e6f12221cde94e2c9b3f454106658330" },
+      { label: "Read related Stat Index coverage", url: "https://localfootyhub.com.au/post/1ff0b180baa644f696fda0df748fb7b4" },
+    ] },
+  ],
+  credits: [],
+});
+
+replaceProject("data-visualisation", {
+  slug: "data-visualisation",
+  title: "Data Visualisation",
+  tileTitle: "Data Visualisation",
+  category: "data",
+  year: "2025 — now",
+  role: "analysis · design",
+  client: "Local Footy Hub · GameFace",
+  context: "Turning football analysis into clear charts, graphics and data handoffs that make complex information easy to understand and use.",
+  cover: null,
+  body: ["Data is only useful if people can understand it. I turn analysis into charts, comparison graphics, broadcast slides and simple data handoffs that make the most important patterns clear and useful."],
+  pageModules: [
+    { type: "overview" },
+    { type: "story", title: "Making the numbers readable", text: "When there is a lot of information to communicate, presentation matters. I use visual design to show the most important patterns, whether that is a comparison between teams, a ranking, a trend across a season or a breakdown of an upcoming matchup.\n\nThe aim is to give people a quick way into the data without losing the detail behind it. Some of these pieces are made as handoffs for MPFNL Footy Show hosts, giving them simple facts, strengths, weaknesses and talking points they can quickly understand and use on air." },
+    { type: "gallery", items: [
+      { src: "assets/data-visualisation-gallery-3-1.jpg", context: "MPFNL top-three-player handoff for Footy Show hosts" },
+      { src: "assets/data-visualisation-gallery-3-2.jpg", context: "Tyabb and Hastings comparison handoff" },
+      { src: "assets/data-visualisation-gallery-3-3.jpg", context: "Frankston YCW and Dromana comparison handoff" },
+      { src: "assets/match-analysis-gallery-9-1.png", context: "Deep dive for the WGFNL Grand Final" },
+      { src: "assets/match-analysis-gallery-9-2.png", context: "Data visualisation from 2025" },
+      { src: "assets/match-analysis-gallery-9-3.png", context: "Data visualisation from 2025" },
+      { src: "assets/match-analysis-gallery-9-4.png", context: "Data visualisation from 2025" },
+      { src: "assets/match-analysis-gallery-9-5.png", context: "Deep dive for the WGFNL Grand Final" },
+      { src: "assets/match-analysis-gallery-9-6.png", context: "Data analysis from 2025" },
+    ] },
+  ],
+  credits: [],
+});
+
+/* These tools also belong in Software. Their primary category remains Data,
+   so their case-study copy has one source of truth while both channels can
+   surface the same project. */
+["stat-deck", "pound-for-pound-website", "how2win-analyser", "live-ladder"].forEach((slug) => {
+  const project = PROJECTS.find((item) => item.slug === slug);
+  if (project) project.additionalChannels = [...new Set([...(project.additionalChannels || []), "software"])];
+});
+
+/* ---------------- ABOUT CHANNEL ---------------- */
+replaceProject("skills-capabilities", {
+  slug: "skills-capabilities", title: "Skills & Capabilities", tileTitle: "Skills & Capabilities", category: "about", year: "2017 — now", role: "creative · technical · analytical", client: "personal development",
+  context: "The creative, technical and analytical skills I have developed by studying, working and consistently making things.", cover: null, body: [],
+  pageModules: [
+    { type: "overview", summary: "My skill set is deliberately broad. I work across music production, filming, editing, graphic design, sports media, data analysis and the custom software that supports those areas. That range comes from being curious enough to try things, then sticking with them long enough to make them useful." },
+    { type: "media", kind: "image", url: "assets/about-skills-image.png", text: "A Collarts studio session, where I developed hands-on recording, production and engineering skills." },
+    { type: "story", title: "Built by making", text: "Music production gave me a strong technical foundation: recording, mixing, mastering, sound design and working with tools such as Logic Pro and Pro Tools. From there, I kept expanding into visual work, learning to film, edit and build graphics that support the music and sport projects I was already involved in.\n\nMore recently, I have combined that creative side with sport statistics, Excel, AI-assisted development and web tools. I enjoy being able to move between the idea, the analysis and the finished result instead of treating each part as a completely separate job." },
+  ], credits: [],
+});
+
+replaceProject("achievements", {
+  slug: "achievements", title: "Achievements", tileTitle: "Achievements", category: "about", year: "2017 — now", role: "creative · technical", client: "personal milestones",
+  context: "A few milestones that reflect the skills, opportunities and projects I am most proud of so far.", cover: null, body: [],
+  pageModules: [
+    { type: "overview", summary: "The achievements I value most are the ones that have come from turning a personal interest into real work. That includes graduating from Collarts, contributing across GameFace broadcasts and production, building tools that get used in a live sporting context, and seeing music projects reach an audience." },
+    { type: "media", kind: "image", url: "assets/about-achievements-image.png", text: "Graduating from Collarts with a Bachelor of Arts in Music Production in 2023." },
+    { type: "story", title: "Moments that have mattered", text: "Completing my degree gave me confidence in the studio and a clearer sense of the kind of work I wanted to make. It also connected the technical side of music with the creative side, which has carried into every other project on this site.\n\nI am equally proud of the practical work since then: helping cover local football, getting music played on Triple R, making content with mates, and building software such as the Scorebug and How2Win tools. None of those moments happened in isolation, but together they show how much can come from following an idea and improving it over time." },
+  ], credits: [],
+});
+
+replaceProject("career-ambitions", {
+  slug: "career-ambitions", title: "Career Ambitions", tileTitle: "Career Ambitions", category: "about", year: "now → next", role: "creative · sport media · software", client: "the future",
+  context: "The kind of work I want to keep building towards across creative production, sport media and technology.", cover: null, body: [],
+  pageModules: [
+    { type: "overview", summary: "I want to keep working in roles where creative production, sport and technology overlap. I am interested in making the local sports-media experience feel more thoughtful, whether that is through better broadcasts, stronger storytelling, useful analysis or tools that give people more information in the moment." },
+    { type: "media", kind: "image", url: "assets/about-ambitions-image.jpg", text: "Working in the commentary box during a GameFace local-football broadcast." },
+    { type: "story", title: "Keeping the range, going deeper", text: "My goal is not to narrow myself to one type of work too early. I like being able to film a game, prepare data for commentators, create the graphics, produce the edit and build a tool that makes part of the process better. The variety is what keeps me interested and gives me a more useful perspective on a project.\n\nOver time, I want to take on more responsibility in sports media and creative technology, keep developing products such as the Scorebug, and collaborate with people who care about improving local sport and creative work. I want the work to stay practical, original and genuinely useful." },
+  ], credits: [],
+});
+
+replaceProject("experience", {
+  slug: "experience", title: "Experience", tileTitle: "Experience", category: "about", year: "2017 — now", role: "production · camera · data", client: "GameFace · independent",
+  context: "Hands-on experience across local sports production, creative projects, music and technical problem-solving.", cover: null, body: [],
+  pageModules: [
+    { type: "overview", summary: "Most of my experience has been hands-on. At GameFace, I have worked across camera operation, studio and broadcast production, live scoring, graphics, statistics and content preparation. Outside those roles, I have kept building music, video, design and software projects independently." },
+    { type: "experience", title: "Experience", items: [
+      { period: "2025 — now", role: "Team Leader", org: "GameFace Media", points: ["Support camera operators across designated regions on game day", "Run camera-operation training for new team members", "Assist with producing the SFNL Footy Show on Monday nights"] },
+      { period: "2024 — 2025", role: "Camera Operator", org: "GameFace Media", points: ["Film Australian Rules games across metro Melbourne leagues", "Deliver and upload game footage to the server on deadline", "Liaise with match-day officials and umpires"] },
+      { period: "2022 — now", role: "Warehouse", org: "Nason Engine Parts", points: ["Order picking, finished-goods production and assembly", "Coordinate stock takes and work across departments"] },
+      { period: "2017 — now", role: "Team Member", org: "Coles Supermarkets", points: ["Vendor-goods receipt and stock replenishment", "Cross-skilled across multiple departments"] },
+    ] },
+    { type: "media", kind: "image", url: "assets/sport-filming-gallery-2-1.png", text: "In the MPFNL Grand Final commentary box, supporting the live broadcast." },
+    { type: "story", title: "Learning in real environments", text: "Working in local sport has taught me to be reliable on game day, communicate clearly and understand how many moving parts sit behind a finished broadcast. It has also given me a place to test ideas in the real world, from on-screen graphics and live ladders to data handoffs for commentators.\n\nAlongside that, my independent projects have kept me developing. Collaborating with musicians, filming friends, studying production and building small tools has meant I have never had to wait for a perfect brief before learning something new. That mix of structured work and self-directed projects is the experience I want to keep building on." },
+  ], credits: [],
+});
 
 /* ------------------------------------------------------------ */
 const ABOUT = {

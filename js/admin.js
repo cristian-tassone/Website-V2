@@ -55,7 +55,7 @@ function slugify(value) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 function projectBySlug(slug) { return state.projects.find((project) => project.slug === slug); }
-function channelProjects() { return state.projects.filter((project) => project.category === activeCategory); }
+function channelProjects() { return state.projects.filter((project) => project.category === activeCategory || project.additionalChannels?.includes(activeCategory)); }
 function renderTabs() {
   tabs.replaceChildren();
   CATEGORY_ORDER.filter((id) => state.categories[id]).forEach((id) => {
