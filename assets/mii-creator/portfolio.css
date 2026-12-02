@@ -1,0 +1,125 @@
+/* Portfolio integration: the original editor stays fully functional, but adopts
+   the same restrained, light Wii-inspired surface as the surrounding project. */
+:host {
+  --root: #edf5f7;
+  --root-solid: #f8fcfd;
+  --text: #45545b;
+  --label: #58717b;
+  --stroke: #8fcfe7;
+  --stroke-rgb: 143, 207, 231;
+  --container: rgba(255, 255, 255, .8);
+  --container-solid: #f8fbfc;
+  --sub-container: rgba(244, 251, 253, .94);
+  --hover: #dff2f8;
+  --hover-transparent: rgba(205, 232, 241, .46);
+  --focus: #d3eff8;
+  --stroke-dim: #8fd2ea;
+  --selection-color: #51bde2;
+  --icon-face-fill: #ffffff;
+  --icon-face-stroke: #45545b;
+  --icon-face-detail: #58717b;
+  --icon-head-fill: #ffffff;
+  --icon-head-stroke: #7896a1;
+  --icon-mouth-tooth: #ffffff;
+  --icon-glasses-fill: #253940;
+}
+
+:host([data-theme="dark"]) {
+  --root: #14232b;
+  --root-solid: #1a2c35;
+  --text: #ecf8fc;
+  --label: #b2d0da;
+  --stroke: #4f9bb9;
+  --stroke-rgb: 79, 155, 185;
+  --container: rgba(28, 49, 60, .88);
+  --container-solid: #243b46;
+  --sub-container: rgba(21, 40, 49, .96);
+  --hover: #385866;
+  --hover-transparent: rgba(50, 81, 95, .72);
+  --focus: #315460;
+  --stroke-dim: #497e93;
+  --selection-color: #70d2ef;
+  --icon-face-fill: #182b34;
+  --icon-face-stroke: #f0fbff;
+  --icon-face-detail: #d4edf5;
+  --icon-head-fill: #213842;
+  --icon-head-stroke: #7fcbe3;
+  --icon-mouth-tooth: #f7fdff;
+  --icon-glasses-fill: #ecfaff;
+}
+
+:host { display: block; width: 100%; height: 100%; overflow: hidden; background: transparent; color: var(--text); }
+.peg-mii-native-mount { width: 100%; height: 100%; }
+.peg-mii-loading, .peg-mii-error { display: grid; place-items: center; min-height: 100%; margin: 0; padding: 2rem; box-sizing: border-box; color: var(--text); font: 700 1rem/1.45 system-ui, sans-serif; text-align: center; }
+.peg-mii-error { color: #a22d3e; }
+:host([data-theme="dark"]) .peg-mii-error { color: #ff9cab; }
+.ui-base {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  padding: clamp(.7rem, 1.25vw, 1.1rem);
+  gap: clamp(.7rem, 1.25vw, 1.1rem);
+  grid-template-areas: "mii tabList" "mii tabContent";
+  grid-template-columns: minmax(36%, .82fr) minmax(0, 1.18fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  background: transparent;
+}
+.ui-base > div { border-radius: 1rem; }
+.ui-base .mii-holder {
+  min-height: 0;
+  border: 2px solid rgba(112, 199, 231, .72);
+  border-radius: 1.15rem;
+  background:
+    repeating-linear-gradient(180deg, rgba(80, 123, 140, .045) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, rgba(255,255,255,.9), rgba(212,234,241,.76));
+  box-shadow: inset 0 .15rem .25rem rgba(255,255,255,.95);
+}
+.ui-base > .tab-list {
+  align-self: start;
+  min-width: 0;
+  padding: .55rem;
+  gap: .45rem;
+  border: 2px solid rgba(112, 199, 231, .68);
+  border-radius: 1rem;
+  background: rgba(255,255,255,.76);
+  box-shadow: inset 0 .12rem .25rem rgba(255,255,255,.95);
+}
+.ui-base .tab-list .tab { border-radius: .75rem; }
+.ui-base .tab-list .tab, .ui-base .tab-list .tab svg { color: var(--text); }
+.ui-base > .tab-list > .tab { color: var(--text) !important; }
+.ui-base .tab-list .tab.tab-square { width: 2.8rem; height: 2.8rem; }
+.ui-base .tab-list .tab.tab-square.active { box-shadow: 0 0 0 .18rem #52bee2; background: #e2f4fa; }
+.ui-base > .tab-content {
+  min-height: 0;
+  border: 2px solid rgba(112, 199, 231, .72);
+  border-radius: 1.15rem;
+  background: rgba(255,255,255,.84);
+  box-shadow: inset 0 .15rem .3rem rgba(255,255,255,.95);
+}
+.ui-base .mii-holder .render-mode-toggle { border-radius: 99rem; }
+.ui-base button, .ui-base input, .ui-base select { color: var(--text) !important; }
+:host([data-theme="dark"]) .ui-base .mii-holder {
+  border-color: rgba(99, 191, 223, .7);
+  background: repeating-linear-gradient(180deg, rgba(204,240,250,.045) 0 1px, transparent 1px 4px), linear-gradient(145deg, #213943, #172a33);
+  box-shadow: inset 0 .12rem .28rem rgba(255,255,255,.05);
+}
+:host([data-theme="dark"]) .ui-base > .tab-list,
+:host([data-theme="dark"]) .ui-base > .tab-content {
+  border-color: rgba(91, 179, 209, .72);
+  background: rgba(25, 45, 55, .94);
+  box-shadow: inset 0 .12rem .28rem rgba(255,255,255,.04);
+}
+:host([data-theme="dark"]) .ui-base .tab-list .tab.tab-square.active { background: #315764; box-shadow: 0 0 0 .18rem #66cae9; }
+
+@media (max-width: 740px) {
+  .ui-base {
+    grid-template-areas: "mii" "tabList" "tabContent";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(12rem, .9fr) auto minmax(15rem, 1fr);
+    padding: .6rem;
+    gap: .6rem;
+  }
+  .ui-base > .tab-list { overflow-x: auto; }
+  .ui-base .tab-list .tab.tab-square { min-width: 2.55rem; min-height: 2.55rem; }
+}

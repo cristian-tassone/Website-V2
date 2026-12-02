@@ -36,14 +36,55 @@ function hideDockMenuControl() {
   dockMenu.removeAttribute("data-overlay-toggle");
   dockMenu.removeAttribute("aria-pressed");
 }
+let clearProjectQuickNav = () => {};
+let pegMiiHost = null;
+let pegMiiModule = null;
+function mountPegMii() {
+  const mount = doc.querySelector(".peg-mii-workspace");
+  if (!mount) return;
+  if (!pegMiiHost) {
+    pegMiiHost = document.createElement("div");
+    pegMiiHost.id = "peg-mii-root";
+    pegMiiHost.className = "peg-mii-native-root";
+    const shadow = pegMiiHost.attachShadow({ mode: "open" });
+    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=136"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=20261202-pegmii-native"><div class="peg-mii-native-mount"><p class="peg-mii-loading">Loading Peg Mii…</p></div>`;
+  }
+  pegMiiHost.dataset.theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  mount.append(pegMiiHost);
+  if (!pegMiiModule) {
+    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=1")
+      .catch((error) => {
+        const target = pegMiiHost.shadowRoot?.querySelector(".peg-mii-native-mount");
+        if (target) target.innerHTML = `<p class="peg-mii-error">Peg Mii could not start: ${esc(error.message || error)}</p>`;
+        throw error;
+      });
+  }
+}
+function setupProjectQuickNav() {
+  clearProjectQuickNav();
+  const nav = doc.querySelector(".project-quick-nav");
+  if (!nav) return;
+  const update = () => {
+    const scrollTop = Math.max(window.scrollY, document.documentElement.scrollTop, document.body.scrollTop, document.scrollingElement?.scrollTop || 0);
+    nav.classList.toggle("is-visible", scrollTop > 100);
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  document.addEventListener("scroll", update, { passive: true, capture: true });
+  update();
+  clearProjectQuickNav = () => {
+    window.removeEventListener("scroll", update);
+    document.removeEventListener("scroll", update, true);
+  };
+}
 /* Every project opened from a channel uses the shared feature-page system. */
 const isFeatureProject = () => true;
 
 /* ---------------- channel faces ---------------- */
 function catFace(id) {
   const c = CATEGORIES[id];
+  const name = id === "wave" ? c.label : `${c.label} Channel`;
   return `<span class="face face--art" style="--g1:${c.g1};--g2:${c.g2}">
-            <span class="face-label">${c.label} Channel</span>
+            <span class="face-label">${name}</span>
             <span class="face-icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span>
           </span>`;
 }
@@ -187,11 +228,16 @@ function pad(tiles) {
 }
 
 function viewMenu() {
+  clearProjectQuickNav();
   document.title = "Cristian Tassone";
   document.body.className = "v-menu";
   hideDockMenuControl();
   const tiles = CATEGORY_ORDER.map((id) =>
     `<a class="chan" href="#/${id}" data-tile="c:${id}" aria-label="${CATEGORIES[id].label} Channel">${catFace(id)}</a>`);
+  /* The two final home slots surface selected work without creating another channel. */
+  ["scorebug", "brady-series"].map((slug) => PROJECTS.find((project) => project.slug === slug)).filter(Boolean).forEach((featured) => {
+    tiles.push(`<a class="chan chan--featured" href="#/${featured.category}/${featured.slug}" data-tile="p:${featured.slug}" aria-label="Featured project: ${esc(featured.title)}">${projFace(featured)}<span class="featured-badge">Featured</span></a>`);
+  });
   scr.innerHTML = `<div class="grid">${pad(tiles)}</div>`;
 }
 
@@ -218,8 +264,10 @@ function scheduleSplashSwap(projects) {
 }
 
 function viewSplash(id) {
+  clearProjectQuickNav();
   const c = CATEGORIES[id];
-  document.title = `${c.label} Channel — Cristian Tassone`;
+  const channelName = id === "wave" ? c.label : `${c.label} Channel`;
+  document.title = `${channelName} — Cristian Tassone`;
   document.body.className = "v-splash";
   setDockHomeControl();
   const list = inCat(id);
@@ -236,7 +284,7 @@ function viewSplash(id) {
 
   scr.innerHTML = `
     <div class="splash" style="--acc:${c.accent};--g1:${c.g1};--g2:${c.g2}">
-      <h1 class="splash-title">The ${c.label} Channel</h1>
+      <h1 class="splash-title">${id === "wave" ? c.label : `The ${c.label} Channel`}</h1>
       <div class="splash-banner">${cells.join("")}</div>
       <div class="splash-btns">
         <button class="btn" type="button" data-home>Home</button>
@@ -249,6 +297,7 @@ function viewSplash(id) {
 }
 
 function viewGrid(id) {
+  clearProjectQuickNav();
   const c = CATEGORIES[id];
   document.title = `${c.label} — Cristian Tassone`;
   const reversing = document.body.classList.contains("is-feature-reversing");
@@ -268,7 +317,7 @@ function viewGrid(id) {
   const next = CATEGORY_ORDER[(i + 1) % CATEGORY_ORDER.length];
   scr.innerHTML = `
     <div class="strip" style="--dot:${c.accent}">
-      <span class="strip-name"><em>${c.label}</em> Channel</span>
+      <span class="strip-name"><em>${c.label}</em>${id === "wave" ? "" : " Channel"}</span>
       <button class="btn btn--sm channel-home" type="button" data-home aria-label="Home"><span>Home</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9.5a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5z"/><path d="M9.2 21v-6h5.6v6"/></svg></button>
     </div>
     ${isSplitLayout ? `<div class="grid grid--sub grid--channel-intro"><div class="channel-project-grid">${splitTiles.join("")}</div><aside class="channel-intro"><h1>${esc(c.introTitle || c.label)}</h1>${String(c.introText || "Placeholder text.").split(/\n\s*\n/).filter(Boolean).map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}</aside></div>` : `<div class="grid grid--sub">${pad(tiles)}</div>`}
@@ -279,24 +328,27 @@ function viewGrid(id) {
 /* Wave to Mii is intentionally a single-purpose channel: Start opens the
    embedded creator directly, rather than another grid of portfolio tiles. */
 function viewMiiCreator() {
-  document.title = "Wave to Mii — Cristian Tassone";
-  document.body.className = "v-mii-creator";
-  hideDockMenuControl();
-  doc.innerHTML = "";
-  scr.innerHTML = `
-    <main class="mii-creator-page" aria-label="Wave to Mii creator">
-      <nav class="mii-creator-nav" aria-label="Wave to Mii navigation">
-        <a class="feature-icon-btn" href="#/wave" aria-label="Back to Wave to Mii">
+  clearProjectQuickNav();
+  document.title = "Peg Mii — Cristian Tassone";
+  document.body.className = "v-case v-mii-creator";
+  setDockHomeControl();
+  doc.innerHTML = `
+    <article class="case case--feature case--peg-mii" style="--acc:${CATEGORIES.wave.accent};--g1:${CATEGORIES.wave.g1};--g2:${CATEGORIES.wave.g2}">
+      <nav class="feature-nav" aria-label="Peg Mii navigation">
+        <a class="feature-icon-btn" href="#/wave" aria-label="Back to Peg Mii">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
         </a>
-        <div class="mii-creator-heading"><span>Wave to Mii</span><small>Create your Mii</small></div>
-        <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
+        <div class="feature-nav-actions">
+          <button class="feature-icon-btn feature-theme-btn" type="button" data-theme-toggle aria-label="enable dark mode">${THEME_ICON}</button>
+          <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
+        </div>
       </nav>
-      <section class="mii-creator-frame-wrap">
-        <iframe class="mii-creator-frame" src="assets/mii-creator/index.html?portfolio-direct=1" title="Mii Creator" allow="fullscreen" loading="eager"></iframe>
-      </section>
-    </main>`;
+      <section class="peg-mii-workspace" aria-label="Peg Mii creator"></section>
+    </article>`;
+  scr.innerHTML = "";
+  mountPegMii();
   window.scrollTo(0, 0);
+  paintTheme();
 }
 
 function viewCase(p, channel = p.category) {
@@ -343,9 +395,14 @@ function viewCase(p, channel = p.category) {
         <a class="btn btn--sm" href="#/${channel}/${prev.slug}">← ${esc(prev.title)}</a>
         <a class="btn btn--sm" href="#/${channel}/${next.slug}">${esc(next.title)} →</a>
       </nav>
-    </article>`;
+    </article>
+    <nav class="project-quick-nav" aria-label="Project quick navigation">
+      <a class="project-quick-btn" href="#/${channel}/start" data-back aria-label="Back to ${c.label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg></a>
+      <button class="project-quick-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
+    </nav>`;
   scr.innerHTML = "";
   window.scrollTo(0, 0);
+  setupProjectQuickNav();
 }
 
 function viewFeatureCase(p, channel = p.category) {
@@ -480,9 +537,14 @@ function viewFeatureCase(p, channel = p.category) {
         <a class="btn btn--sm" href="#/${channel}/${prev.slug}">← ${esc(prev.title)}</a>
         <a class="btn btn--sm" href="#/${channel}/${next.slug}">${esc(next.title)} →</a>
       </nav>
-    </article>`;
+    </article>
+    <nav class="project-quick-nav" aria-label="Project quick navigation">
+      <a class="project-quick-btn" href="#/${channel}/start" data-back aria-label="Back to ${c.label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg></a>
+      <button class="project-quick-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
+    </nav>`;
   scr.innerHTML = "";
   window.scrollTo(0, 0);
+  setupProjectQuickNav();
   paintTheme();
   enableMagneticCoverGallery();
 }
@@ -809,6 +871,7 @@ function paintTheme() {
     button.title = dark ? "light mode" : "dark mode";
   });
   if (themeMeta) themeMeta.content = dark ? "#151c21" : "#e2e3e5";
+  if (pegMiiHost) pegMiiHost.dataset.theme = dark ? "dark" : "light";
 }
 document.addEventListener("click", (event) => {
   const themeButton = event.target.closest("[data-theme-toggle]");

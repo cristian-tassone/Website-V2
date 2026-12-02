@@ -59,15 +59,16 @@ const CATEGORIES = {
     introTitle: "Hi, I’m Cristian.",
     introText: "I’m a Melbourne-based creative who enjoys working where ideas, technology and storytelling overlap. My work moves between music production, video, design, sports media, data analysis and the custom tools that help bring those things together.\n\nI’m at my best when I can take an idea from a rough concept through to something useful, whether that means producing a track, filming a story, creating a graphic, analysing a game or building software to solve a problem. I like learning by making, experimenting with new tools and finding practical ways to improve a process.\n\nThis portfolio is a snapshot of the work I’ve made so far and the direction I want to keep heading in. The tiles on the left cover the skills, experience and goals that sit behind the projects across the rest of the site."
   },
-  wave: { label: "Wave to Mii", tagline: "create a Mii · send a wave", g1: "#65bbed", g2: "#2b71c0", accent: "#3f94d1", icon: ICONS.wave },
+  wave: { label: "Peg Mii", tagline: "create a Mii · send a wave", g1: "#65bbed", g2: "#2b71c0", accent: "#3f94d1", icon: ICONS.wave },
 };
-const CATEGORY_ORDER = ["music", "video", "design", "sport", "software", "university", "gameface", "data", "business", "about", "wave"];
+/* Business is intentionally retained in the data, but temporarily hidden from the home channel screen. */
+const CATEGORY_ORDER = ["music", "video", "design", "sport", "software", "university", "gameface", "data", "about", "wave"];
 const CHANNEL_PROJECT_ORDER = {
   music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "song-second-life", "movie-score"],
   design: ["local-footy-hub-graphics", "cover-art", "music-posters", "test-project"],
   sport: ["local-footy-hub", "sport-filming", "mpfnl-footy-show", "grand-final-coverage", "commentary-support", "multi-sport-experience"],
   software: ["scorebug", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
-  data: ["data-extraction", "match-analysis", "how2win-analyser", "fixture-difficulty", "stat-indexes", "data-visualisation", "pound-for-pound-website", "stat-deck", "live-ladder"],
+  data: ["data-extraction", "match-analysis", "how2win-analyser", "fixture-difficulty", "stat-indexes", "data-visualisation", "pound-for-pound-website", "live-ladder"],
   business: ["broadcast-solutions", "custom-software", "music-services", "creative-services", "business-case-studies", "work-with-me"],
   about: ["skills-capabilities", "achievements", "career-ambitions", "contact-me", "experience"],
 };
@@ -618,7 +619,7 @@ const PROJECTS = [
   {
     slug: "stat-deck",
     title: "Stat Deck",
-    category: "data",
+    category: "software",
     year: "2026",
     role: "vibe coded",
     client: "GameFace",
