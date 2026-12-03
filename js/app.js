@@ -16,7 +16,7 @@ const inCat = (cat) => {
   if (channel?.layout === "split" && Array.isArray(channel.projectSlots) && channel.projectSlots.length) {
     return channel.projectSlots.map((slug) => PROJECTS.find((project) => project.slug === slug)).filter(Boolean);
   }
-  const projects = PROJECTS.filter((project) => project.category === cat || project.additionalChannels?.includes(cat));
+  const projects = PROJECTS.filter((project) => !project.hidden && (project.category === cat || project.additionalChannels?.includes(cat)));
   const order = CHANNEL_PROJECT_ORDER[cat] || [];
   const bySlug = new Map(projects.map((project) => [project.slug, project]));
   return [...order.map((slug) => bySlug.get(slug)).filter(Boolean), ...projects.filter((project) => !order.includes(project.slug))];
@@ -171,6 +171,24 @@ function zoomIn(tile, html, go, targetSelector = "") {
   setTimeout(go, 430);
   setTimeout(() => z.classList.add("gone"), 640);
   setTimeout(() => { z.remove(); busy = false; setBusyCursor(false); }, 1040);
+}
+
+/* Music Posters is an intentional fake-out: it opens like any other project,
+   flashes a faulty preview, and then drops the visitor back at the Wii menu. */
+let musicPostersGlitchTimer = 0;
+function openMusicPostersGlitch(tile) {
+  const hash = tile.getAttribute("href");
+  clearTimeout(musicPostersGlitchTimer);
+  zoomIn(tile, tile.querySelector(".face").outerHTML, () => {
+    go(hash);
+    document.body.classList.add("is-music-posters-glitch");
+    window.setTimeout(() => document.body.classList.add("is-music-posters-pop"), REDUCED ? 40 : 670);
+    musicPostersGlitchTimer = window.setTimeout(() => {
+      if (location.hash !== hash) return;
+      document.body.classList.remove("is-music-posters-glitch", "is-music-posters-pop");
+      go("#/");
+    }, REDUCED ? 460 : 1280);
+  }, ".feature-banner");
 }
 /* and back down into whichever tile it came from */
 function zoomOut(html, selector, go, sourceSelector = "") {
@@ -450,8 +468,10 @@ function viewFeatureCase(p, channel = p.category) {
     const layoutClass = mediaPosition++ % 2 === 0 ? " project-media--flipped" : "";
     const kind = module.type === "media" ? module.kind : module.type;
     const url = String(module.url || "").trim();
+    const squareArtwork = ["cover-art", "map-posters"].includes(p.slug);
+    const image = `<img src="${esc(url)}" alt="${esc(p.title)} image" loading="lazy">`;
     if (kind === "image") return `<section class="project-media project-media--player project-media--image project-media--image-${esc(p.slug)}${layoutClass}">
-        <div class="media-frame media-frame--image">${url ? `<img src="${esc(url)}" alt="${esc(p.title)} image" loading="lazy">` : `<div class="media-placeholder"><span>Image coming soon</span></div>`}</div>
+        <div class="media-frame media-frame--image">${url ? (squareArtwork ? `<span class="square-artwork">${image}</span>` : image) : `<div class="media-placeholder"><span>Image coming soon</span></div>`}</div>
         <aside class="media-copy"><p>${esc(module.text || "A visual detail from the project.")}</p></aside>
       </section>`;
     if (kind === "soundcloud") return `<section class="project-media project-media--player project-media--soundcloud${layoutClass}">
@@ -486,11 +506,11 @@ function viewFeatureCase(p, channel = p.category) {
     const visibleImages = allImages.slice(0, 6);
     const remaining = Math.max(0, allImages.length - visibleImages.length);
     const galleryData = encodeURIComponent(JSON.stringify(allImages));
-    const cards = visibleImages.map((image, index) => `<button class="project-gallery-card${p.slug === "cover-art" ? " cover-gallery-card" : ""}${remaining && index === visibleImages.length - 1 ? " project-gallery-card--more" : ""}" type="button" data-image-preview="${esc(image.src)}" data-image-alt="${esc(p.title)} image ${index + 1}" data-gallery="${galleryData}" data-gallery-index="${index}">
+    const cards = visibleImages.map((image, index) => `<button class="project-gallery-card${remaining && index === visibleImages.length - 1 ? " project-gallery-card--more" : ""}" type="button" data-image-preview="${esc(image.src)}" data-image-alt="${esc(p.title)} image ${index + 1}" data-gallery="${galleryData}" data-gallery-index="${index}">
       <img src="${esc(image.src)}" alt="${esc(p.title)} image ${index + 1}" loading="lazy">
       ${remaining && index === visibleImages.length - 1 ? `<span class="gallery-more-count">+${remaining}</span>` : ""}
     </button>`).join("");
-    return cards ? `<section class="project-media project-media--gallery"><div class="case-gallery${p.slug === "cover-art" ? " cover-gallery" : ""}"${p.slug === "cover-art" ? " data-magnetic-gallery" : ""}>${cards}</div></section>` : "";
+    return cards ? `<section class="project-media project-media--gallery"><div class="case-gallery">${cards}</div></section>` : "";
   };
   const renderLinks = (items) => {
     const links = (items || []).map((link) => `<a class="btn btn--sm" href="${link.url}"${link.sameTab ? "" : ' target="_blank" rel="noopener"'}>${esc(link.label)}${link.sameTab ? "" : " ↗"}</a>`).join("");
@@ -663,6 +683,11 @@ document.addEventListener("click", (e) => {
     if (project?.slug === "contact-me") {
       SFX.select();
       overlay("ov-contact", true);
+      return;
+    }
+    if (project?.slug === "music-posters") {
+      SFX.open();
+      openMusicPostersGlitch(tile);
       return;
     }
     SFX.open();

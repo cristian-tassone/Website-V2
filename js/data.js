@@ -62,10 +62,10 @@ const CATEGORIES = {
   wave: { label: "Peg Mii", tagline: "create a Mii · send a wave", g1: "#65bbed", g2: "#2b71c0", accent: "#3f94d1", icon: ICONS.wave },
 };
 /* Business is intentionally retained in the data, but temporarily hidden from the home channel screen. */
-const CATEGORY_ORDER = ["music", "video", "design", "sport", "software", "university", "gameface", "data", "about", "wave"];
+const CATEGORY_ORDER = ["music", "video", "software", "sport", "data", "university", "gameface", "design", "wave", "about"];
 const CHANNEL_PROJECT_ORDER = {
   music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "song-second-life", "movie-score"],
-  design: ["local-footy-hub-graphics", "cover-art", "music-posters", "test-project"],
+  design: ["cover-art", "local-footy-hub-graphics", "map-posters", "music-posters"],
   sport: ["local-footy-hub", "sport-filming", "mpfnl-footy-show", "grand-final-coverage", "commentary-support", "multi-sport-experience"],
   software: ["scorebug", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
   data: ["data-extraction", "match-analysis", "how2win-analyser", "fixture-difficulty", "stat-indexes", "data-visualisation", "pound-for-pound-website", "live-ladder"],
@@ -77,7 +77,7 @@ const CHANNEL_PROJECT_ORDER = {
    original home channels, but are surfaced here as the strongest examples
    of the work I do with GameFace. */
 Object.assign(CATEGORIES.gameface, {
-  projectSlots: ["scorebug", "local-footy-hub", "mpfnl-footy-show", "sport-filming", "stat-deck", "gf-studio"],
+  projectSlots: ["local-footy-hub", "mpfnl-footy-show", "sport-filming", "scorebug", "stat-deck", "gf-studio"],
   introTitle: "GameFace Media",
   introText: "GameFace is where I put a broad mix of creative and technical skills into practice across local sport. My work spans live broadcasts, camera operation, studio production, graphics, statistics and the tools that support all of it.\n\nI enjoy the variety of the role, moving between game-day production, content creation and software or data projects depending on what the team needs. It has given me a practical understanding of how a sports-media operation comes together, from the setup before an event through to the finished content people see afterwards.\n\nThe six projects here are a snapshot of that work, covering the broadcasts, graphics, analysis and systems I have helped create for GameFace."
 });
@@ -387,17 +387,36 @@ const PROJECTS = [
     year: "2022 — now",
     role: "art direction · design",
     client: "xaxtl · Nastrokid",
-    context: "Covers built to juxtapose the music — the songs are calm, so the art gets to be jarring.",
-    cover: "assets/lose-you.jpg",
-    gallery: [
-      "assets/find-you.jpg", "assets/doomed.jpg", "assets/heart.jpg",
-      "assets/street-scene.jpg", "assets/bench-collage.jpg", "assets/faces-banner.jpg",
-    ],
+    context: "Covers built to juxtapose the music. The songs are calm, so the art gets to be jarring.",
+    cover: "assets/cover-art-hero.gif",
+    tileMedia: "assets/cover-art-hero.gif",
     body: [
-      "Artwork for my own releases and for the artists I produce, made in Photoshop, Lightroom and Snapseed. The covers are built to juxtapose the music — the songs are slow, calm and soothing, so the art gets to be jarring and creepy.",
-      "Each release also gets a uniform Instagram treatment — a short visual of the track's key moment, a screenshot of the Logic Pro session, alternate covers — plus a Spotify Canvas so the music moves even when it's standing still.",
+      "I use a range of tools to create my artworks, primarily Photoshop, Lightroom, Snapseed, and sometimes a bit of AI when I want to have some fun. Creative direction is useful, but a lot of the time, I’m just feeling the vibe of the music and letting my design style take control until I land on something cool.",
     ],
-    credits: [["design & art direction", "Cristian Tassone"]],
+    pageModules: [
+      { type: "overview" },
+      { type: "media", kind: "image", url: "assets/cover-art-image-2.jpg", text: "Song is beautiful, artwork is a joke" },
+      { type: "story", title: "The process", text: "When creating cover art, I rarely have a clear visual direction in mind, with most of my inspiration coming from the sound of the music itself. I usually start with a source image and experiment in Photoshop, going through countless iterations of different effects, colours and compositions until something feels right. When creating artwork for my own music, I have the freedom to experiment and take things in whatever direction I like. When working with other artists, I'll send through different versions and make revisions based on their feedback until we land on something we're both happy with." },
+      { type: "gallery", items: [
+        "assets/cover-art-gallery-4-1.JPG",
+        "assets/cover-art-gallery-4-2.jpeg",
+        "assets/cover-art-gallery-4-3.jpeg",
+      ] },
+      { type: "story", title: "Source material", text: "The two artworks below are good examples of how I use and manipulate source material in Photoshop. The first, Find You by Nastrokid, is one of my favourite pieces of artwork I've created using real photography, taking a still frame from a promotional video of Nastrokid lying on the grass and combining it with oversized typography, distressed textures and halftone patterns to create an optical illusion that ties into the meaning of the song. The second, Lose You by xaxtl, combines around six different source elements, including illustrations sourced from Google Images, heavily processed typography and various textural overlays. What I particularly like about this artwork is its composition, with the high-contrast monochromatic silhouettes framing the flowing typography, while the grain and distressed textures bring all the individual elements together." },
+      { type: "media", kind: "image", url: "assets/cover-art-image-6.png", text: "Find You by Nastrokid, artwork" },
+      { type: "media", kind: "image", url: "assets/cover-art-image-7.png", text: "Lose You (feat. Nastrokid & Kingkito) by xaxtl, artwork" },
+      { type: "gallery", items: [
+        { src: "assets/cover-art-gallery-8-1.png", context: "Nastrokid cover for ‘On My Own’" },
+        { src: "assets/cover-art-gallery-8-2.png", context: "xaxtl cover for ‘Bomb Brunswick’" },
+        { src: "assets/cover-art-gallery-8-3.jpg", context: "Nastrokid alt cover for ‘Khaled Rohaim’ EP" },
+        { src: "assets/cover-art-gallery-8-4.png", context: "Nastrokid alt cover for ‘Doubts’" },
+        { src: "assets/cover-art-gallery-8-5.jpg", context: "xaxtl cover for ‘NEW GIRL (feat. Nastrokid)’" },
+        { src: "assets/cover-art-gallery-8-6.png", context: "Nastrokid cover for ‘Khaled Rohaim’ EP" },
+        { src: "assets/cover-art-gallery-8-7.jpg", context: "Cool cover using multiple real paintings" },
+      ] },
+      { type: "media", kind: "image", url: "assets/cover-art-image-9.png", text: "Sometimes I dabble in AI artwork too. Sue me. It’s funny." },
+    ],
+    credits: [],
   },
   {
     slug: "music-posters",
@@ -407,8 +426,34 @@ const PROJECTS = [
     role: "",
     client: "",
     context: "Project details coming soon.",
-    cover: null,
+    cover: "assets/music-posters-hero.gif",
+    tileMedia: "assets/music-posters-hero.gif",
     body: [],
+    credits: [],
+  },
+  {
+    slug: "map-posters",
+    title: "Map Prints",
+    tileTitle: "Map Prints",
+    category: "design",
+    year: "2026",
+    role: "designer",
+    client: "business",
+    context: "A personal design project exploring the creation of stylised map posters with the intention of selling them as physical prints.",
+    cover: "assets/map-posters-hero.gif",
+    tileMedia: "assets/map-posters-hero.gif",
+    body: ["Earlier in 2026, I experimented with creating custom map posters as a potential small business venture, combining my interests in graphic design and business. Although the project never really took off because I didn’t give it my full effort, I developed a design concept that could be adapted to different towns, suburbs and cities."],
+    pageModules: [
+      { type: "overview" },
+      { type: "media", kind: "image", url: "assets/map-posters-image-2.jpg", text: "Sorrento Sunset design" },
+      { type: "story", title: "Design & Creative Process", text: "I used a website called Snazzy Maps, which allows you to customise the appearance of Google Maps and export map imagery, giving me the source material to work with in Photoshop. From there, I experimented with different colour palettes, gradients, textures, lighting effects and typography to turn an otherwise ordinary street map into something more decorative. The Sorrento poster shown here was the final design I landed on, featuring warm pastel colours, glowing road networks, grain textures and typography that extends beyond the border. Although I could have easily experimented with generative AI for a project like this, everything was created manually in Photoshop. Unfortunately, I no longer have the original Photoshop file, but looking back at some of the design choices, I think it’s fairly apparent that this was my own experimentation." },
+      { type: "gallery", items: [
+        { src: "assets/map-posters-gallery-4-1.png", context: "Design process" },
+        { src: "assets/map-posters-gallery-4-2.png", context: "Design process" },
+        { src: "assets/map-posters-gallery-4-3.png", context: "Design process" },
+      ] },
+      { type: "story", title: "Business idea", text: "The initial intention was to have these posters professionally printed and sell them as decorative pieces, with the potential to offer different locations and personalised designs. What interested me about the project was the opportunity to combine my graphic design skills with my interest in business and turn something relatively simple into a physical product. Ultimately, it was one of those ideas that I never gave my full commitment to, and I think it could have gone further had I put more time and effort into it. While it never developed into an actual business, it was still an enjoyable exercise in designing something with a commercial purpose in mind." },
+    ],
     credits: [],
   },
   {
@@ -442,6 +487,7 @@ const PROJECTS = [
     slug: "test-project",
     title: "Test Project",
     category: "design",
+    hidden: true,
     year: "2026",
     role: "creative direction · design · production",
     client: "Experimental Studio",
