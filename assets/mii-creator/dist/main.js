@@ -134093,6 +134093,7 @@ function ensureFFLReady() {
 async function prepareFFLAsync() {
   if (FFLReadyPromise)
     return;
+  window.__pegMiiStatus?.("Preparing Peg Mii…");
   FFLReadyPromise = (async () => {
     if (Config.renderer.useRendererServer !== false) {
       return console.log("why do you");
@@ -134105,13 +134106,16 @@ async function prepareFFLAsync() {
     });
     console.log(FFLModule2);
     console.log("We've got FFL!");
+    window.__pegMiiStatus?.("Loading Mii models…");
     await loadBodyModels();
     await loadHatModels();
     await loadClothesTextures();
+    window.__pegMiiStatus?.("Loading face data…");
     const fflResourceFile = await fetch(Config.renderer.fflResourcePath[await getSetting("resourceType")]);
     let { module: module2 } = await initializeFFL(fflResourceFile, FFLModule2);
     FFLModule2 = module2;
     console.log("Ready!");
+    window.__pegMiiStatus?.("Opening editor…");
   })();
 }
 
@@ -143162,9 +143166,15 @@ Loading will not continue.`);
   }
   mm2.initMusic();
   if (document.querySelector("#peg-mii-root")) {
-    await ensureFFLReady();
-    new MiiEditor2(0, async () => {
-    });
+    try {
+      await ensureFFLReady();
+      new MiiEditor2(0, async () => {
+      });
+    } catch (error) {
+      const mount = document.querySelector("#peg-mii-root")?.shadowRoot?.querySelector(".peg-mii-native-mount");
+      if (mount) mount.innerHTML = `<p class="peg-mii-error">Peg Mii could not start: ${String(error?.message || error)}</p>`;
+      console.error("Peg Mii startup failed", error);
+    }
   } else if (location.search !== "") {
     const searchParams = new URLSearchParams(location.search);
     if (searchParams.has("portfolio-direct")) {

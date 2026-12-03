@@ -77,7 +77,7 @@ const CHANNEL_PROJECT_ORDER = {
    original home channels, but are surfaced here as the strongest examples
    of the work I do with GameFace. */
 Object.assign(CATEGORIES.gameface, {
-  projectSlots: ["scorebug", "local-footy-hub-graphics", "mpfnl-footy-show", "sport-filming", "stat-deck", "gf-studio"],
+  projectSlots: ["scorebug", "local-footy-hub", "mpfnl-footy-show", "sport-filming", "stat-deck", "gf-studio"],
   introTitle: "GameFace Media",
   introText: "GameFace is where I put a broad mix of creative and technical skills into practice across local sport. My work spans live broadcasts, camera operation, studio production, graphics, statistics and the tools that support all of it.\n\nI enjoy the variety of the role, moving between game-day production, content creation and software or data projects depending on what the team needs. It has given me a practical understanding of how a sports-media operation comes together, from the setup before an event through to the finished content people see afterwards.\n\nThe six projects here are a snapshot of that work, covering the broadcasts, graphics, analysis and systems I have helped create for GameFace."
 });
@@ -413,14 +413,15 @@ const PROJECTS = [
   },
   {
     slug: "local-footy-hub-graphics",
-    title: "Local Footy Hub",
-    tileTitle: "Local Footy Hub",
+    title: "Local Footy Hub Design",
+    tileTitle: "Local Footy Hub Design",
     category: "design",
     year: "2026",
     role: "editor",
     client: "GameFace",
     context: "I create eye-catching graphics used to promote Local Footy Hub content.",
-    cover: null,
+    cover: "assets/local-footy-hub-design-hero.gif",
+    tileMedia: "assets/local-footy-hub-design-hero.gif",
     body: ["These designs are mostly used on the Local Footy Hub website as article covers, but also feature in social media posts and other general marketing content."],
     pageModules: [
       { type: "overview" },
@@ -479,13 +480,16 @@ const PROJECTS = [
      (placeholder copy — swap in real details & imagery) */
   {
     slug: "local-footy-hub",
-    title: "Local Footy Hub",
+    title: "Local Footy Hub Articles",
+    tileTitle: "Local Footy Hub Articles",
     category: "sport",
+    additionalChannels: ["gameface"],
     year: "2025 — now",
     role: "founder · builder",
     client: "independent",
     context: "Creating stats-based articles for Local Footy Hub, covering everything from team rankings and match previews to in-depth football analysis.",
-    cover: null,
+    cover: "assets/local-footy-hub-articles-hero.gif",
+    tileMedia: "assets/local-footy-hub-articles-hero.gif",
     body: ["I use stats to find interesting trends, compare teams and write articles that go beyond just the results. I turn facts into stories that are promoted on social media and published on the Local Footy Hub website."],
     pageModules: [
       { type: "overview" },
@@ -519,7 +523,8 @@ const PROJECTS = [
     role: "production team · camera",
     client: "GameFace and MPFNL",
     context: "Assisting with the weekly production of the MPFNL Footy Show, from studio setup and content preparation through to filming and coordinating the show.",
-    cover: null,
+    cover: "assets/mpfnl-footy-show-hero.gif",
+    tileMedia: "assets/mpfnl-footy-show-hero.gif",
     body: ["Each week, I worked alongside the production team to help bring the MPFNL Footy Show together. My role covered a bit of everything, from preparing the studio, hosts and statistics to operating cameras and helping run the show itself."],
     pageModules: [
       { type: "overview" },
@@ -642,7 +647,8 @@ const PROJECTS = [
     role: "creator",
     client: "GameFace",
     context: "An interactive local football stats website I built, allowing users to explore team rankings, track performances and compare teams from different leagues.",
-    cover: null,
+    cover: "assets/pound-for-pound-website-hero.gif",
+    tileMedia: "assets/pound-for-pound-website-hero.gif",
     body: ["After creating the Pound for Pound rankings for Local Footy Hub, I wanted to take the idea a step further and make the data more accessible. Rather than just reading the weekly articles, people could now explore the statistics themselves and make their own comparisons."],
     pageModules: [
       { type: "overview" },
@@ -664,7 +670,8 @@ const PROJECTS = [
     role: "vibe coded",
     client: "Personal",
     context: "A 10-step football data analyser I built to break down matchups, identify key statistics and predict which team is most likely to win.",
-    cover: null,
+    cover: "assets/how2win-analyser-hero.gif",
+    tileMedia: "assets/how2win-analyser-hero.gif",
     body: ["How2Win is a software tool I built to analyse local football matches using real match statistics. Through a 10-step process, I can import data, compare teams and identify the key areas that could decide a game. The software then produces a detailed report that helps predict the winner and explain why."],
     storyModules: [{
       title: "How it came about",
@@ -755,7 +762,8 @@ const PROJECTS = [
     role: "vibe coded",
     client: "GameFace",
     context: "On-screen live ladder which was used for the final game of the MPFNL season.",
-    cover: null,
+    cover: "assets/live-ladder-hero.gif",
+    tileMedia: "assets/live-ladder-hero.gif",
     body: [
       "It went down to the wire for Dromana in Division 1 for the MPFNL. They needed to make a certain percentage to make finals or even sneak into the top three. So I took the audience along for the journey.",
     ],
@@ -929,6 +937,8 @@ replaceProject("data-extraction", {
 Object.assign(PROJECTS.find((project) => project.slug === "match-analysis"), {
   title: "Team Analysis",
   tileTitle: "Team Analysis",
+  cover: "assets/team-analysis-hero.gif",
+  tileMedia: "assets/team-analysis-hero.gif",
   role: "analysis",
   client: "GameFace · Local Footy Hub",
   context: "Analysing local-football statistics to break down team and player performance, identify trends and provide useful insights for coaches, commentators and articles.",
@@ -973,7 +983,8 @@ replaceProject("fixture-difficulty", {
   role: "analysis · visualisation",
   client: "Local Footy Hub · GameFace",
   context: "An Excel-based ranking system that compares upcoming draws and shows which teams face the easiest and toughest starts to a season.",
-  cover: null,
+  cover: "assets/fixture-difficulty-hero.gif",
+  tileMedia: "assets/fixture-difficulty-hero.gif",
   body: ["Fixture Difficulty is a system I built in Excel to compare how challenging each team’s upcoming schedule is. It turns a list of opponents into a clear ranking that helps explain which clubs have a favourable draw and which face the toughest early stretch."],
   pageModules: [
     { type: "overview" },
@@ -1049,6 +1060,16 @@ replaceProject("data-visualisation", {
 /* These tools also belong in Software. Their primary category remains Data,
    so their case-study copy has one source of truth while both channels can
    surface the same project. */
+Object.assign(PROJECTS.find((project) => project.slug === "gf-studio"), {
+  cover: "assets/gf-studio-hero.gif",
+  tileMedia: "assets/gf-studio-hero.gif",
+});
+
+Object.assign(PROJECTS.find((project) => project.slug === "stat-deck"), {
+  cover: "assets/stat-deck-hero.gif",
+  tileMedia: "assets/stat-deck-hero.gif",
+});
+
 ["stat-deck", "pound-for-pound-website", "how2win-analyser", "live-ladder"].forEach((slug) => {
   const project = PROJECTS.find((item) => item.slug === slug);
   if (project) project.additionalChannels = [...new Set([...(project.additionalChannels || []), "software"])];

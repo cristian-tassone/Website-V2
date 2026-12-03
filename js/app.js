@@ -49,10 +49,18 @@ function mountPegMii() {
     const shadow = pegMiiHost.attachShadow({ mode: "open" });
     shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=136"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=20261202-pegmii-native"><div class="peg-mii-native-mount"><p class="peg-mii-loading">Loading Peg Mii…</p></div>`;
   }
+  window.__pegMiiStatus = (message) => {
+    const status = pegMiiHost?.shadowRoot?.querySelector(".peg-mii-loading");
+    if (status) status.textContent = message;
+  };
   pegMiiHost.dataset.theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   mount.append(pegMiiHost);
   if (!pegMiiModule) {
-    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=1")
+    // The original standalone page provides these browser shims before it
+    // imports the bundled creator. Provide the same runtime here.
+    window.global ||= {};
+    window.process ||= { env: { NODE_DEBUG: false } };
+    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=2")
       .catch((error) => {
         const target = pegMiiHost.shadowRoot?.querySelector(".peg-mii-native-mount");
         if (target) target.innerHTML = `<p class="peg-mii-error">Peg Mii could not start: ${esc(error.message || error)}</p>`;
@@ -92,7 +100,7 @@ function projFace(p, channel = p.category) {
   const c = CATEGORIES[channel] || CATEGORIES[p.category];
   const tileMedia = p.tileMedia || p.cover;
   if (tileMedia) {
-    return `<span class="face face--photo">
+    return `<span class="face face--photo" data-project="${esc(p.slug)}">
               <img src="${tileMedia}" alt="" draggable="false">
               <span class="face-label">${esc(p.tileTitle || p.title)}</span>
             </span>`;
@@ -603,7 +611,19 @@ function render(r) {
   else viewMenu();
 }
 
-const draw = () => render(parse());
+function trackPageView() {
+  if (typeof window.gtag !== "function") return;
+  const pagePath = `${location.pathname}${location.hash || "#/"}`;
+  window.gtag("event", "page_view", {
+    page_location: location.href,
+    page_path: pagePath,
+    page_title: document.title,
+  });
+}
+const draw = () => {
+  render(parse());
+  trackPageView();
+};
 
 function go(hash) {
   quiet = true;
@@ -813,16 +833,20 @@ window.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("about-body").innerHTML = `
-  <figure class="ab-portrait"><img src="${ABOUT.portrait}" alt="Cristian Tassone"></figure>
-  <p class="ab-lead">${esc(ABOUT.lead)}</p>
-  ${ABOUT.body.map((t) => `<p class="ab-p">${esc(t)}</p>`).join("")}
-  <h3>experience</h3>
-  ${ABOUT.experience.map((x) => `
-    <div class="ab-xp"><span>${esc(x.period)}</span><b>${esc(x.role)} — ${esc(x.org)}</b>
-      <ul>${x.points.map((pt) => `<li>${esc(pt)}</li>`).join("")}</ul></div>`).join("")}
-  ${SITE.resume ? `<p><a class="tag" href="${SITE.resume}" target="_blank" rel="noopener">resume ↗</a></p>` : ""}
-  <h3>tools</h3>
-  <div class="ab-tools">${ABOUT.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>`;
+  <section class="ab-mini">
+    <figure class="ab-portrait"><img src="${ABOUT.portrait}" alt="Cristian Tassone"></figure>
+    <div class="ab-copy">
+      <p class="ab-lead">${esc(ABOUT.lead)}</p>
+      ${ABOUT.body.map((t) => `<p class="ab-p">${esc(t)}</p>`).join("")}
+    </div>
+    <div class="ab-more-wrap"><button class="btn btn--sm ab-more" type="button" data-about-more>Learn more</button></div>
+  </section>`;
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest("[data-about-more]")) return;
+  overlay("ov-about", false);
+  go("#/about/start");
+});
 
 const SOCIAL_ICONS = {
   instagram: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.15"/><circle cx="17.6" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>`,

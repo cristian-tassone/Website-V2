@@ -164,6 +164,9 @@ body.is-transitioning * { cursor: var(--cursor-busy); }
   width: 100%; height: 100%; object-fit: cover; object-position: center;
   -webkit-user-drag: none; user-select: none;
 }
+/* This animation has generous empty framing; a small tile-only crop lets the
+   matchup interface fill its project pill without altering the hero asset. */
+.face--photo[data-project="how2win-analyser"] img { transform: scale(1.16); }
 .face--photo::before {           /* keeps the top label legible over art */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46%;
   background: linear-gradient(rgba(0, 0, 0, .48), transparent);
@@ -779,6 +782,11 @@ html[data-theme="dark"] .experience-item li { color: #c2d4da; }
   transition: transform .3s cubic-bezier(.3, .7, .25, 1);
 }
 .ov.open .ov-panel { transform: none; }
+.ov:has(#about-body) .ov-panel {
+  width: min(92vw, 720px);
+  max-height: none;
+  overflow: hidden;
+}
 .ov--player { z-index: 600; }
 .ov--player { background: rgba(10, 14, 17, .84); -webkit-backdrop-filter: blur(13px); backdrop-filter: blur(13px); }
 .ov--image { z-index: 600; background: rgba(10, 14, 17, .88); -webkit-backdrop-filter: blur(13px); backdrop-filter: blur(13px); }
@@ -808,6 +816,12 @@ body.v-case:has(#ov-player.open), body.v-case:has(#ov-image.open) { overflow: hi
 .ab-portrait img { display: block; width: 100%; height: auto; }
 .ab-lead { font-weight: 800; font-size: 1.14rem; color: #4f575c; margin-bottom: .7rem; }
 .ab-p { color: #61686e; margin-bottom: .7rem; font-size: .96rem; }
+.ab-mini { display: grid; grid-template-columns: minmax(13rem, 220px) minmax(0, 1fr); gap: 0 1.5rem; align-items: center; }
+.ab-mini .ab-portrait { width: 100%; float: none; margin: 0; }
+.ab-copy { min-width: 0; }
+.ab-mini .ab-p:last-child { margin-bottom: 0; }
+.ab-more-wrap { grid-column: 1 / -1; display: flex; justify-content: center; margin-top: 1.35rem; padding-top: 1.15rem; border-top: 2px solid rgba(146, 152, 158, .22); }
+.ab-more { min-width: 9.5rem; }
 .ab-xp { padding: .75rem 0; border-top: 2px solid rgba(146, 152, 158, .28); clear: both; }
 .ab-xp span { font-size: .78rem; font-weight: 700; color: #9aa0a5; }
 .ab-xp b { display: block; font-weight: 800; color: #5d656b; margin: .1rem 0 .3rem; }
@@ -943,6 +957,7 @@ html[data-theme="dark"] .project-quick-btn { color: #dcebef; background: linear-
 html[data-theme="dark"] .ov { background: rgba(3, 8, 10, .68); }
 html[data-theme="dark"] .ov-panel { color: #d4e3e7; background: linear-gradient(180deg, #2d3a40, #1b2429); box-shadow: 0 0 0 4px #70d6f1, 0 26px 70px rgba(0,0,0,.56); }
 html[data-theme="dark"] .ab-xp { border-color: rgba(165, 207, 219, .2); }
+html[data-theme="dark"] .ab-more-wrap { border-color: rgba(165, 207, 219, .2); }
 html[data-theme="dark"] .ab-portrait { box-shadow: 0 0 0 4px #35464d, 0 8px 22px rgba(0,0,0,.34); }
 html[data-theme="dark"] .image-nav { color: #dbeef3; background: rgba(44, 57, 64, .96); border-color: rgba(188,228,239,.85); }
 html[data-theme="dark"] .image-close { background: #35454c; }
@@ -1077,6 +1092,13 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
   .splash-btns .btn { width: min(65cqw, 18rem); min-width: min(65cqw, 18rem); height: max(4.5rem, 10.5cqh); }
   .splash-btns [data-home] { height: max(3.85rem, 9cqh); }
   .ab-portrait { float: none; width: 62%; margin: 0 auto .9rem; }
+  .ov:has(#about-body) { align-items: center; padding: max(.8rem, env(safe-area-inset-top)) 1rem max(.8rem, env(safe-area-inset-bottom)); }
+  .ov:has(#about-body) .ov-panel { width: min(100%, 31rem); padding: 1.1rem; border-radius: 1.45rem; }
+  .ab-mini { grid-template-columns: 1fr; gap: 0; }
+  .ab-mini .ab-portrait { width: min(42vw, 10rem); margin: 0 auto .85rem; }
+  .ab-mini .ab-lead { font-size: 1.03rem; line-height: 1.35; }
+  .ab-mini .ab-p { font-size: .9rem; line-height: 1.45; }
+  .ab-more-wrap { margin-top: 1rem; padding-top: .9rem; }
   .case-pn { flex-direction: column; align-items: flex-start; gap: .55rem; margin-top: 2.15rem; padding-top: 1.15rem; }
   .case-pn .btn { width: auto; min-width: 0; max-width: 100%; height: 2.9rem; padding: 0 1.05rem; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .project-quick-nav { right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); left: 1rem; }
