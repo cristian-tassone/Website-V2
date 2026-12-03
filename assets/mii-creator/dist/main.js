@@ -131123,7 +131123,7 @@ class SoundManager {
     document.addEventListener("theme-change", () => {
       const theme2 = document.documentElement.dataset.theme;
       if (theme2 !== currentTheme) {
-        loadBaseSounds("./assets/audio/miiMakerSwitch.zip");
+        loadBaseSounds(root + "assets/audio/miiMakerSwitch.zip");
         this.previousVolume = 0.28;
         this.setVolume(0.28);
         this.previousVolume = 0.28;
@@ -131179,7 +131179,7 @@ class SoundManager {
   }
 }
 var sm = new SoundManager;
-var loadBaseSounds = async (path = "./assets/audio/miiMakerSwitch.zip", smRef = sm) => {
+var loadBaseSounds = async (path = root + "assets/audio/miiMakerSwitch.zip", smRef = sm) => {
   const data2 = await fetch(path).then((j2) => j2.blob());
   const zip = await import_jszip2.default.loadAsync(data2);
   let promises = [];
@@ -134092,7 +134092,7 @@ function ensureFFLReady() {
 }
 async function prepareFFLAsync() {
   if (FFLReadyPromise)
-    return;
+    return FFLReadyPromise;
   window.__pegMiiStatus?.("Preparing Peg Mii…");
   FFLReadyPromise = (async () => {
     if (Config.renderer.useRendererServer !== false) {
@@ -134117,6 +134117,7 @@ async function prepareFFLAsync() {
     console.log("Ready!");
     window.__pegMiiStatus?.("Opening editor…");
   })();
+  return FFLReadyPromise;
 }
 
 // src/util/MiiRendering.ts
@@ -134288,12 +134289,12 @@ class Mii3DScene {
       if (type === "none") {
         const cubeTextureLoader = new THREE15.CubeTextureLoader;
         const environmentMap = cubeTextureLoader.load([
-          "./cube_map.png",
-          "./cube_map.png",
-          "./cube_map.png",
-          "./cube_map.png",
-          "./cube_map.png",
-          "./cube_map.png"
+          root + "cube_map.png",
+          root + "cube_map.png",
+          root + "cube_map.png",
+          root + "cube_map.png",
+          root + "cube_map.png",
+          root + "cube_map.png"
         ]);
         this.#scene.environment = environmentMap;
         this.#scene.environmentIntensity = 1.25;
@@ -134536,8 +134537,8 @@ class Mii3DScene {
     await this.#addBody();
     this.updateBody(1 /* ClothingUpdate */);
     this.swapAnimation("Wait", true);
-    await this.#loadZip("./assets/models/hat_models_bundle.zip", "hatModels", false, "gltf");
-    await this.#loadZip("./assets/images/mii_clothes_textures_bundle.zip", "clothingTextures", true, "texture");
+    await this.#loadZip(root + "assets/models/hat_models_bundle.zip", "hatModels", false, "gltf");
+    await this.#loadZip(root + "assets/images/mii_clothes_textures_bundle.zip", "clothingTextures", true, "texture");
     this.ready = true;
     this.preparing = false;
     this.resize();
@@ -134688,8 +134689,8 @@ class Mii3DScene {
     };
     const bodyModel = await getSetting("bodyModel");
     const loaders = [
-      setupMiiBody(`./assets/models/miiBodyM_${bodyModel}.glb`, "m"),
-      setupMiiBody(`./assets/models/miiBodyF_${bodyModel}.glb`, "f")
+      setupMiiBody(`${root}assets/models/miiBodyM_${bodyModel}.glb`, "m"),
+      setupMiiBody(`${root}assets/models/miiBodyF_${bodyModel}.glb`, "f")
     ];
     await Promise.all(loaders);
     console.log("READY");
@@ -135033,7 +135034,7 @@ class Mii3DScene {
       return;
     }
     this.lastSparkleTime = performance.now();
-    this.#textureLoader.load("./assets/images/star.png", (texture) => {
+    this.#textureLoader.load(root + "assets/images/star.png", (texture) => {
       const pos = new THREE15.Vector3;
       const box = new THREE15.Box3;
       if (this.#scene.getObjectByName("MiiHead") !== undefined) {
@@ -136786,7 +136787,9 @@ class MiiEditor2 {
     }
     const useAccessibility = await getSetting("accessibilityFeature");
     this.useAccessibility = useAccessibility;
-    this.icons = await fetch("./dist/icons.json?t=" + Date.now()).then((j2) => j2.json());
+    // This bundle is imported by the portfolio, so a document-relative path
+    // points at /dist/icons.json. Resolve from this module instead.
+    this.icons = await fetch(new URL("./icons.json", import.meta.url).href + "?t=" + Date.now()).then((j2) => j2.json());
     this.ui = {};
     this.#setupBase();
     this.#updateCssVars();
@@ -138636,9 +138639,9 @@ var makeQrCodeImage = async (mii) => {
 var getBackground = async (extended) => {
   let url = "";
   if (extended) {
-    url = "./assets/images/bg_qr_miic.png";
+    url = root + "assets/images/bg_qr_miic.png";
   } else {
-    url = "./assets/images/bg_qr_wiiu.png";
+    url = root + "assets/images/bg_qr_wiiu.png";
   }
   const blob = await (await fetch(url)).blob();
   const img = new Image(1280, 720);

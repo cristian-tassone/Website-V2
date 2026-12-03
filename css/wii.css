@@ -1008,11 +1008,15 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
     grid-template-rows: none;
     grid-auto-rows: min-content;
     gap: 3cqw;
+    padding: .5rem;
+    box-sizing: border-box;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-x: none;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
+  .grid::-webkit-scrollbar { display: none; }
   /* Home tiles never need the desktop hover-label overflow on a touch screen. */
   .v-menu .chan:has(.face--hover-preview), .v-menu .face--hover-preview { overflow: hidden; }
   .grid--sub { top: 9cqh; }
@@ -1080,12 +1084,12 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
   .v-menu .grid { bottom: 0; padding-bottom: calc(18.5cqh + 1rem); scroll-padding-bottom: calc(18.5cqh + 1rem); }
   .v-menu .dock::before { display: none; }
   .v-menu .dock-wave { display: block; }
-  .v-menu .dock .orb { bottom: max(1.15cqh, env(safe-area-inset-bottom)); width: max(3.3rem, 15cqw); height: max(3.3rem, 15cqw); box-shadow: 0 0 0 2px #8ed3ec, 0 .3rem .7rem rgba(40, 57, 65, .2), inset 0 .25rem .55rem rgba(255, 255, 255, .95); }
+  .v-menu .dock .orb { bottom: max(2.05cqh, calc(env(safe-area-inset-bottom) + .3rem)); width: max(3.55rem, 16cqw); height: max(3.55rem, 16cqw); box-shadow: 0 0 0 2px #8ed3ec, 0 .3rem .7rem rgba(40, 57, 65, .2), inset 0 .25rem .55rem rgba(255, 255, 255, .95); }
   .v-menu .dock .orb--l { left: 4cqw; }
   .v-menu .dock .orb--r { right: 4cqw; }
-  .v-menu .dock .sd, .v-menu .dock .theme-toggle { display: block; bottom: max(3.35cqh, calc(env(safe-area-inset-bottom) + .7rem)); width: 2.35rem; height: 2.35rem; }
-  .v-menu .dock .sd { left: 27%; }
-  .v-menu .dock .theme-toggle { right: 27%; }
+  .v-menu .dock .sd, .v-menu .dock .theme-toggle { display: block; bottom: max(3.6cqh, calc(env(safe-area-inset-bottom) + .85rem)); width: 2.45rem; height: 2.45rem; }
+  .v-menu .dock .sd { left: 23.5%; }
+  .v-menu .dock .theme-toggle { right: 23.5%; }
   .v-menu .dock .sd:hover, .v-menu .dock .theme-toggle:hover { transform: translateY(-.15rem); }
   .v-menu .dock .clock { top: 8.6cqh; }
   .v-menu .dock .clock-time { height: 4.5cqh; gap: .7cqw; }
@@ -1111,13 +1115,13 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
   .arw--r { right: 4cqw; }
   .arw--l:hover, .arw--r:hover { transform: none; }
 
-  .splash-title { font-size: 11cqw; top: 9cqh; white-space: normal; -webkit-text-stroke-width: 1.1cqw; }
+  .splash-title { font-size: 13.2cqw; top: 8cqh; white-space: normal; -webkit-text-stroke-width: 1.18cqw; }
   .splash-banner { top: 34cqh; height: 26cqh; }
   .splash-banner .bn--txt { font-size: 3.2cqw; }
   /* Start is the primary action, so it sits above Home on every channel splash. */
   .splash-btns { top: 64cqh; flex-direction: column-reverse; align-items: center; gap: 1.6cqh; }
   .btn { width: min(62cqw, 17rem); height: max(3.25rem, 7.4cqh); font-size: clamp(1rem, 4.3cqw, 1.2rem); }
-  .splash-btns .btn { width: min(65cqw, 18rem); min-width: min(65cqw, 18rem); height: max(4.5rem, 10.5cqh); }
+  .splash-btns .btn { width: min(65cqw, 18rem); min-width: min(65cqw, 18rem); height: max(4.5rem, 10.5cqh); font-size: clamp(1.3rem, 5.8cqw, 1.62rem); }
   .splash-btns [data-home] { height: max(3.85rem, 9cqh); }
   .ab-portrait { float: none; width: 62%; margin: 0 auto .9rem; }
   .ov:has(#about-body) { align-items: center; padding: max(.8rem, env(safe-area-inset-top)) 1rem max(.8rem, env(safe-area-inset-bottom)); }

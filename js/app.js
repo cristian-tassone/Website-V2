@@ -64,6 +64,9 @@ function mountPegMii() {
       .catch((error) => {
         const target = pegMiiHost.shadowRoot?.querySelector(".peg-mii-native-mount");
         if (target) target.innerHTML = `<p class="peg-mii-error">Peg Mii could not start: ${esc(error.message || error)}</p>`;
+        // An import rejection is cached by browsers. Clear our reference too so
+        // reopening Peg Mii gets a genuine retry instead of a permanent loader.
+        pegMiiModule = null;
         throw error;
       });
   }
