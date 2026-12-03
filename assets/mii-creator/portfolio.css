@@ -48,8 +48,8 @@
   --icon-glasses-fill: #ecfaff;
 }
 
-:host { display: block; width: 100%; height: 100%; overflow: hidden; background: transparent; color: var(--text); }
-.peg-mii-native-mount { width: 100%; height: 100%; }
+:host { position: relative; isolation: isolate; display: block; width: 100%; height: 100%; overflow: hidden; background: transparent; color: var(--text); }
+.peg-mii-native-mount { position: relative; width: 100%; height: 100%; }
 .peg-mii-loading, .peg-mii-error { display: grid; place-items: center; min-height: 100%; margin: 0; padding: 2rem; box-sizing: border-box; color: var(--text); font: 700 1rem/1.45 system-ui, sans-serif; text-align: center; }
 .peg-mii-error { color: #a22d3e; }
 :host([data-theme="dark"]) .peg-mii-error { color: #ff9cab; }

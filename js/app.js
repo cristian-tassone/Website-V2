@@ -47,7 +47,7 @@ function mountPegMii() {
     pegMiiHost.id = "peg-mii-root";
     pegMiiHost.className = "peg-mii-native-root";
     const shadow = pegMiiHost.attachShadow({ mode: "open" });
-    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=136"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=20261202-pegmii-native"><div class="peg-mii-native-mount"><p class="peg-mii-loading">Loading Peg Mii…</p></div>`;
+    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=136"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=20261203-pegmii-boundary"><div class="peg-mii-native-mount"><p class="peg-mii-loading">Loading Peg Mii…</p></div>`;
   }
   window.__pegMiiStatus = (message) => {
     const status = pegMiiHost?.shadowRoot?.querySelector(".peg-mii-loading");

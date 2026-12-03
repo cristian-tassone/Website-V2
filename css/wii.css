@@ -267,9 +267,10 @@ body.is-transitioning * { cursor: var(--cursor-busy); }
 
 /* Wave to Mii -------------------------------------------------- */
 .v-mii-creator #scr { display: none; }
-.case--peg-mii { max-width: min(1240px, 94vw); }
-.peg-mii-workspace { min-height: min(77vh, 820px); overflow: visible; }
-.peg-mii-native-root { display: block; width: 100%; height: min(77vh, 820px); min-height: 620px; }
+.case--peg-mii { max-width: min(1120px, 92vw); }
+.case--peg-mii .feature-nav { margin-bottom: clamp(1rem, 2.2vw, 1.55rem); }
+.peg-mii-workspace { min-height: min(69vh, 720px); overflow: visible; }
+.peg-mii-native-root { display: block; width: 100%; height: min(69vh, 720px); min-height: 580px; }
 
 .orb {
   position: absolute; bottom: 9.26cqh;
@@ -1174,6 +1175,7 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
   .case--peg-mii { max-width: 100%; }
   .peg-mii-workspace { min-height: calc(100svh - 7.25rem); }
   .peg-mii-native-root { height: calc(100svh - 7.25rem); min-height: 540px; }
+  .case-bar > [data-home], .feature-nav [data-home] { display: none; }
   .contact-email { grid-template-columns: 1fr; gap: .6rem; }
   .ov:has(#contact-body) { align-items: end; padding: max(.75rem, env(safe-area-inset-top)) 1rem max(.9rem, env(safe-area-inset-bottom)); }
   .ov:has(#contact-body) .ov-panel { width: min(100%, 31rem); max-height: min(76svh, 39rem); padding: 1.15rem 1.1rem max(1.25rem, env(safe-area-inset-bottom)); border-radius: 1.45rem; overscroll-behavior: contain; }
