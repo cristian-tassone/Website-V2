@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 const { execFile, spawn } = require("child_process");
 const root = __dirname;
 const assets = path.join(root, "assets");
@@ -11,6 +12,28 @@ const maxBytes = 300 * 1024 * 1024;
 const port = Number(process.env.PORT || 8126);
 const uploadJobs = new Map();
 const send = (res, code, body, type = "text/plain") => { res.writeHead(code, { "Content-Type": type }); res.end(body); };
+const isCompressible = (type) => /^(text\/|application\/(?:javascript|json|wasm)|image\/svg\+xml)/.test(type);
+const staticCacheControl = (file) => path.relative(root, file).replace(/\\/g, "/").startsWith("assets/")
+  ? "public, max-age=604800"
+  : "no-cache";
+const serveStatic = (req, res, file, data) => {
+  const type = types[path.extname(file).toLowerCase()] || "application/octet-stream";
+  const stat = fs.statSync(file);
+  const etag = `W/\"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}\"`;
+  const headers = { "Content-Type": type, "Cache-Control": staticCacheControl(file), ETag: etag, Vary: "Accept-Encoding" };
+  if (req.headers["if-none-match"] === etag) { res.writeHead(304, headers); res.end(); return; }
+  const accepted = String(req.headers["accept-encoding"] || "");
+  if (isCompressible(type) && /(?:^|,)\s*br\b/.test(accepted)) {
+    zlib.brotliCompress(data, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }, (error, body) => {
+      if (error) { res.writeHead(200, headers); res.end(data); return; }
+      res.writeHead(200, { ...headers, "Content-Encoding": "br", "Content-Length": body.length });
+      res.end(body);
+    });
+    return;
+  }
+  res.writeHead(200, { ...headers, "Content-Length": data.length });
+  res.end(data);
+};
 const run = (command, args) => new Promise((resolve, reject) => execFile(command, args, { windowsHide: true }, (error, stdout, stderr) => error ? reject(new Error(stderr || error.message)) : resolve(stdout)));
 const probeDuration = input => run(ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", input]).then(value => Number.parseFloat(value) || 0);
 const runFfmpeg = (args, onProgress) => new Promise((resolve, reject) => {
@@ -83,5 +106,5 @@ http.createServer(async (req, res) => {
   if (requested === "/") requested = "/index.html";
   const file = path.normalize(path.join(root, requested));
   if (!file.startsWith(root)) return send(res, 403, "Forbidden");
-  fs.readFile(file, (error, data) => error ? send(res, 404, "Not found") : send(res, 200, data, types[path.extname(file)] || "application/octet-stream"));
+  fs.readFile(file, (error, data) => error ? send(res, 404, "Not found") : serveStatic(req, res, file, data));
 }).listen(port, "127.0.0.1", () => console.log(`Portfolio workspace ready at http://127.0.0.1:${port}/project-creator.html`));

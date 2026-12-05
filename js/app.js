@@ -11,6 +11,21 @@ const dockMenu = document.querySelector(".dock-menu");
 const HOME_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9.5a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5z"/><path d="M9.2 21v-6h5.6v6"/></svg>`;
 const THEME_ICON = `<svg viewBox="0 0 44 54" aria-hidden="true"><g class="theme-sun"><circle cx="22" cy="27" r="8"/><path d="M22 7v5M22 42v5M7 27h5M32 27h5M11.4 16.4l3.5 3.5M29.1 34.1l3.5 3.5M32.6 16.4l-3.5 3.5M14.9 34.1l3.5 3.5"/></g><path class="theme-moon" d="M29.7 10.7A17.2 17.2 0 1 0 33.3 39 15.4 15.4 0 0 1 29.7 10.7Z"/></svg>`;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+/* Verified lossless WebP delivery copies. Originals remain in /assets; these
+   four GIFs stay original because their lossless copies were larger. */
+const GIF_DELIVERY_FALLBACKS = new Set([
+  "assets/fixture-difficulty-hero.gif",
+  "assets/local-footy-hub-articles-hero.gif",
+  "assets/local-footy-hub-design-hero.gif",
+  "assets/scorebug-hero.gif",
+]);
+function deliveryMedia(source) {
+  const asset = String(source || "");
+  if (!asset.startsWith("assets/")) return asset;
+  if (/\.png$/i.test(asset)) return asset.replace(/^assets\//, "assets/optimized/").replace(/\.png$/i, ".webp");
+  if (/\.gif$/i.test(asset) && !GIF_DELIVERY_FALLBACKS.has(asset)) return asset.replace(/^assets\//, "assets/optimized/").replace(/\.gif$/i, ".webp");
+  return asset;
+}
 const inCat = (cat) => {
   const channel = CATEGORIES[cat];
   if (channel?.layout === "split" && Array.isArray(channel.projectSlots) && channel.projectSlots.length) {
@@ -101,10 +116,10 @@ function catFace(id) {
 }
 function projFace(p, channel = p.category) {
   const c = CATEGORIES[channel] || CATEGORIES[p.category];
-  const tileMedia = p.tileMedia || p.cover;
+  const tileMedia = deliveryMedia(p.tileMedia || p.cover);
   if (tileMedia) {
     return `<span class="face face--photo" data-project="${esc(p.slug)}">
-              <img src="${tileMedia}" alt="" draggable="false">
+              <img src="${tileMedia}" alt="" draggable="false" loading="lazy">
               <span class="face-label">${esc(p.tileTitle || p.title)}</span>
             </span>`;
   }
@@ -256,6 +271,21 @@ function pad(tiles) {
   return out.join("");
 }
 
+/* Off-screen tiles should not compete with the first paint. When someone
+   points at or taps a project, warm the exact same original asset so opening
+   the project retains the existing immediate transition. */
+const warmedProjectMedia = new Set();
+function warmProjectMedia(tile) {
+  const projectSlug = tile?.querySelector?.(".face--photo")?.dataset.project;
+  if (!projectSlug || warmedProjectMedia.has(projectSlug)) return;
+  const project = PROJECTS.find((item) => item.slug === projectSlug);
+  const source = deliveryMedia(project?.tileMedia || project?.cover);
+  if (!source) return;
+  warmedProjectMedia.add(projectSlug);
+  const image = new Image();
+  image.src = source;
+}
+
 function viewMenu() {
   clearProjectQuickNav();
   document.title = "Cristian Tassone";
@@ -274,7 +304,7 @@ let splashSwapTimer = 0;
 function scheduleSplashSwap(projects) {
   window.clearTimeout(splashSwapTimer);
   if (REDUCED) return;
-  const covers = projects.filter((project) => project.cover).map((project) => project.cover);
+  const covers = projects.filter((project) => project.cover).map((project) => deliveryMedia(project.cover));
   if (covers.length < 2) return;
   const swap = () => {
     if (!document.body.classList.contains("v-splash")) return;
@@ -306,7 +336,7 @@ function viewSplash(id) {
 
   /* the banner mirrors the Mii crowd — covers where they exist, name plates where they don't */
   let cells = list.map((p) => p.cover
-    ? `<span class="bn"><img src="${p.cover}" alt=""></span>`
+    ? `<span class="bn"><img src="${deliveryMedia(p.cover)}" alt=""></span>`
     : `<span class="bn bn--txt">${esc(p.title)}</span>`);
   while (cells.length && cells.length < 7) cells = cells.concat(cells);   // fill the strip
   cells = cells.slice(0, 9);
@@ -396,9 +426,9 @@ function viewCase(p, channel = p.category) {
 
   const meta = [["year", p.year], ["role", p.role], ["client", p.client]]
     .filter(([, v]) => v).map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join("");
-  const gallery = (p.gallery || []).map((s) => `<figure><img src="${s}" alt="" loading="lazy"></figure>`).join("");
+  const gallery = (p.gallery || []).map((s) => `<figure><img src="${deliveryMedia(s)}" alt="" loading="lazy"></figure>`).join("");
   const sections = (p.content || []).map((section) => section.type === "image"
-    ? `<figure><img src="${section.src}" alt="${esc(section.caption || p.title)}" loading="lazy">${section.caption ? `<figcaption>${esc(section.caption)}</figcaption>` : ""}</figure>`
+    ? `<figure><img src="${deliveryMedia(section.src)}" alt="${esc(section.caption || p.title)}" loading="lazy">${section.caption ? `<figcaption>${esc(section.caption)}</figcaption>` : ""}</figure>`
     : `<section class="case-copy">${section.heading ? `<h2>${esc(section.heading)}</h2>` : ""}<p>${esc(section.text || "")}</p></section>`).join("");
   const credits = (p.credits || []).map(([k, v]) => `<div class="credit"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
   const links = (p.links || []).map((l) => `<a class="tag" href="${l.url}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("");
@@ -414,7 +444,7 @@ function viewCase(p, channel = p.category) {
       <h1>${esc(p.title)}</h1>
       <ul class="case-meta">${meta}</ul>
       <p class="case-context">${esc(p.context)}</p>
-      ${p.cover ? `<figure class="case-cover"><img src="${p.cover}" alt="${esc(p.title)}"></figure>` : ""}
+      ${p.cover ? `<figure class="case-cover"><img src="${deliveryMedia(p.cover)}" alt="${esc(p.title)}"></figure>` : ""}
       <div class="case-body">${sections || (p.body || []).map((t) => `<p>${esc(t)}</p>`).join("")}</div>
       ${p.embed ? `<div class="case-embed"><button class="btn btn--sm" data-embed="${p.embed}">▶ play on spotify</button></div>` : ""}
       ${gallery ? `<div class="case-gallery">${gallery}</div>` : ""}
@@ -440,7 +470,7 @@ function viewFeatureCase(p, channel = p.category) {
   const i = sib.indexOf(p);
   const prev = sib[(i + sib.length - 1) % sib.length];
   const next = sib[(i + 1) % sib.length];
-  const hero = p.tileMedia || p.cover;
+  const hero = deliveryMedia(p.tileMedia || p.cover);
   const facts = [["Year", p.year], ["Role", p.role], ["Client", p.client]]
     .filter(([, value]) => value)
     .map(([label, value]) => `<div class="feature-fact"><span>${label}</span><b>${esc(value)}</b></div>`).join("");
@@ -470,7 +500,7 @@ function viewFeatureCase(p, channel = p.category) {
   const renderMedia = (module) => {
     const layoutClass = mediaPosition++ % 2 === 0 ? " project-media--flipped" : "";
     const kind = module.type === "media" ? module.kind : module.type;
-    const url = String(module.url || "").trim();
+    const url = deliveryMedia(String(module.url || "").trim());
     const squareArtwork = ["cover-art", "map-posters"].includes(p.slug);
     const image = `<img src="${esc(url)}" alt="${esc(p.title)} image" loading="lazy">`;
     if (kind === "image") return `<section class="project-media project-media--player project-media--image project-media--image-${esc(p.slug)}${layoutClass}">
@@ -505,7 +535,7 @@ function viewFeatureCase(p, channel = p.category) {
     </div>
   </section>`;
   const renderGallery = (images) => {
-    const allImages = (images || []).map((item) => typeof item === "string" ? { src: item, context: "" } : { src: item?.src || item?.path || "", context: item?.context || item?.caption || item?.text || "" }).filter((item) => item.src);
+    const allImages = (images || []).map((item) => typeof item === "string" ? { src: deliveryMedia(item), context: "" } : { src: deliveryMedia(item?.src || item?.path || ""), context: item?.context || item?.caption || item?.text || "" }).filter((item) => item.src);
     const visibleImages = allImages.slice(0, 6);
     const remaining = Math.max(0, allImages.length - visibleImages.length);
     const galleryData = encodeURIComponent(JSON.stringify(allImages));
@@ -682,6 +712,7 @@ document.addEventListener("click", (e) => {
   if (tile) {
     e.preventDefault();
     if (busy) return;
+    warmProjectMedia(tile);
     const project = PROJECTS.find((p) => `p:${p.slug}` === tile.dataset.tile);
     if (project?.slug === "contact-me") {
       SFX.select();
@@ -733,6 +764,8 @@ document.addEventListener("click", (e) => {
 
 /* cursor ticks */
 document.addEventListener("pointerenter", (e) => {
+  const projectTile = e.target instanceof Element ? e.target.closest(".chan[data-tile^='p:']") : null;
+  if (projectTile) warmProjectMedia(projectTile);
   if (e.target instanceof Element && e.target.matches(".chan[data-tile], .orb, .sd, .theme-toggle, .btn, .feature-icon-btn, .arw, .tag")) SFX.hover();
 }, true);
 
