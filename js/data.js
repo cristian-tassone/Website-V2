@@ -34,7 +34,7 @@ const ICONS = {
   data: `<path d="M4 19V9M10 19V5M16 19v-7M22 19V3"/><circle cx="4" cy="9" r="1.5"/><circle cx="10" cy="5" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="22" cy="3" r="1.5"/>`,
   business: `<path d="M4 20V8.5h16V20M8.5 8.5V5h7v3.5M3 20h18M9 13h6"/>`,
   about: `<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 20c.9-4 3.4-6 7.5-6s6.6 2 7.5 6"/>`,
-  wave: `<path d="M7 21V10.2c0-1.6 2.4-1.6 2.4 0v5.4M9.4 9.7V5.3c0-1.7 2.6-1.7 2.6 0v4.1M12 9.1V4c0-1.7 2.6-1.7 2.6 0v5.1M14.6 9.7V5.8c0-1.7 2.5-1.7 2.5 0V12l1.2-1.2c1.3-1.3 3.1.5 1.8 1.8l-3.6 4.2c-1.1 1.3-2.2 2.6-4.9 2.6H10"/>`,
+  wave: `<path d="M5.3 10.2c0-4.5 2.6-7.1 6.7-7.1s6.7 2.6 6.7 7.1v2.1c0 5.1-2.7 8.6-6.7 8.6s-6.7-3.5-6.7-8.6z"/><path d="M5.4 10.5V8.7c0-3.5 2.8-5.6 6.6-5.6s6.6 2.1 6.6 5.6v1.8l-2.6-2.5-2.3 2.1-2.2-3-2.5 3-2.6-2.2z"/><path d="M8.7 13.5h.1M15.2 13.5h.1M9.1 16.6c1.8 1.2 4 1.2 5.8 0"/>`,
 };
 
 const CATEGORIES = {
@@ -59,7 +59,7 @@ const CATEGORIES = {
     introTitle: "Hi, I’m Cristian.",
     introText: "I’m a Melbourne-based creative who enjoys working where ideas, technology and storytelling overlap. My work moves between music production, video, design, sports media, data analysis and the custom tools that help bring those things together.\n\nI’m at my best when I can take an idea from a rough concept through to something useful, whether that means producing a track, filming a story, creating a graphic, analysing a game or building software to solve a problem. I like learning by making, experimenting with new tools and finding practical ways to improve a process.\n\nThis portfolio is a snapshot of the work I’ve made so far and the direction I want to keep heading in. The tiles on the left cover the skills, experience and goals that sit behind the projects across the rest of the site."
   },
-  wave: { label: "Peg Mii", tagline: "create a Mii · send a wave", g1: "#65bbed", g2: "#2b71c0", accent: "#3f94d1", icon: ICONS.wave },
+  wave: { label: "The Plaza", tagline: "create a character · join the crowd", g1: "#65bbed", g2: "#2b71c0", accent: "#3f94d1", icon: ICONS.wave },
 };
 /* Business is intentionally retained in the data, but temporarily hidden from the home channel screen. */
 const CATEGORY_ORDER = ["music", "video", "software", "sport", "data", "university", "gameface", "design", "wave", "about"];
@@ -67,7 +67,7 @@ const CHANNEL_PROJECT_ORDER = {
   music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "song-second-life", "movie-score"],
   design: ["cover-art", "local-footy-hub-graphics", "map-posters", "music-posters"],
   sport: ["local-footy-hub", "sport-filming", "mpfnl-footy-show", "grand-final-coverage", "commentary-support", "multi-sport-experience"],
-  software: ["scorebug", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
+  software: ["scorebug", "dreamteam", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
   data: ["data-extraction", "match-analysis", "how2win-analyser", "fixture-difficulty", "stat-indexes", "data-visualisation", "pound-for-pound-website", "live-ladder"],
   business: ["broadcast-solutions", "custom-software", "music-services", "creative-services", "business-case-studies", "work-with-me"],
   about: ["skills-capabilities", "achievements", "career-ambitions", "contact-me", "experience"],
@@ -187,28 +187,20 @@ const PROJECTS = [
   {
     slug: "khaled-rohaim",
     title: "Khaled Rohaim — EP",
+    tileTitle: "Khaled Rohaim — EP",
     category: "music",
     year: "2023",
     role: "executive producer · creative director",
     client: "Nastrokid",
     context: "An EP I worked on with Nastrokid, contributing to its production, creative direction and release.",
     cover: "assets/khaled-rohaim-hero.gif",
-    gallery: ["assets/khaled-rohaim-alt.jpg"],
-    embed: "https://open.spotify.com/album/3k8ZZE23Rnued4ed5gDU4K?si=_nldUCdsSmGl-cUT7v7XEg",
-    embedNote: "Listen and view the original project here",
-    mediaModules: [
-      { type: "spotify", url: "https://open.spotify.com/album/3NODDyIZ0RgfJglCtncIIS?si=3WYjxltSTL2FTp6YMCE7Jw", text: "Listen to the 2RRR Radio spot here!" },
-      { type: "youtube", url: "https://www.youtube.com/shorts/DyzrjgxEUAY", text: "Quickly view and listen the tracklist here" },
-    ],
     body: ["I worked alongside my mate Nastrokid on his EP Khaled Rohaim, helping with the creative direction, production, mixing, mastering and promotion. The project was named after an Australian music producer we hoped to catch the attention of, and one of our biggest highlights was getting played on Triple R radio."],
-    storyModules: [{
-      title: "About the project",
-      text: "Nastrokid is one of my great mates, and we've worked on music together for a while. For this EP, my role was mainly helping with the creative direction and shaping the overall style of the project. It wasn't really a managerial role, more just having creative input as a mate and helping bring everything together.\n\nOn the production side, I mixed and mastered the tracks, as well as producing the instrumentals for 'Hidden Feelings', 'Simulation' and the outro track, completely from scratch. Most of the other songs were made using beats from YouTube.\n\nI also helped with the release itself, creating visuals and promotional content to help get the music out there.\n\nOne of my biggest contributions to the project was actually coming up with the project name, 'Khaled Rohaim'. Khaled Rohaim is an Australian music producer who makes music in a similar style to what we were creating. The idea was pretty simple. Rather than releasing just another EP and messaging him asking to listen, we thought naming the entire project after him might be a better way to catch his attention.\n\nIn theory, we thought it was a great idea, and we had pretty high hopes for it. Unfortunately, his response wasn't quite what we were hoping for, and he wasn't particularly appreciative of the gesture, to say the least.\n\nDespite that, one of the biggest highlights of the project was getting our music played on Triple R, a Melbourne radio station. It was a pretty cool achievement and something we were both really happy with.\n\nOverall, it was a fun project to be involved in, especially getting to contribute to so many different parts of the process, from the initial creative direction and production through to the final release and promotion.",
-    }],
-    credits: [
-      ["artist", "Nastrokid"],
-      ["exec production · mix · master", "Cristian Tassone"],
-      ["artwork · canvas · promo", "Cristian Tassone"],
+    pageModules: [
+      { type: "overview" },
+      { type: "media", kind: "spotify", url: "https://open.spotify.com/album/3k8ZZE23Rnued4ed5gDU4K?si=_nldUCdsSmGl-cUT7v7XEg", text: "Listen and view the original project here" },
+      { type: "media", kind: "spotify", url: "https://open.spotify.com/album/3NODDyIZ0RgfJglCtncIIS?si=3WYjxltSTL2FTp6YMCE7Jw", text: "Listen to the 2RRR Radio spot here!" },
+      { type: "media", kind: "youtube", url: "https://www.youtube.com/shorts/DyzrjgxEUAY", text: "Quickly view and listen the tracklist here" },
+      { type: "story", title: "About the project", text: "Nastrokid is one of my great mates, and we've worked on music together for a while. For this EP, my role was mainly helping with the creative direction and shaping the overall style of the project. It wasn't really a managerial role, more just having creative input as a mate and helping bring everything together.\n\nOn the production side, I mixed and mastered the tracks, as well as producing the instrumentals for 'Hidden Feelings', 'Simulation' and the outro track, completely from scratch. Most of the other songs were made using beats from YouTube.\n\nI also helped with the release itself, creating visuals and promotional content to help get the music out there.\n\nOne of my biggest contributions to the project was actually coming up with the project name, 'Khaled Rohaim'. Khaled Rohaim is an Australian music producer who makes music in a similar style to what we were creating. The idea was pretty simple. Rather than releasing just another EP and messaging him asking to listen, we thought naming the entire project after him might be a better way to catch his attention.\n\nIn theory, we thought it was a great idea, and we had pretty high hopes for it. Unfortunately, his response wasn't quite what we were hoping for, and he wasn't particularly appreciative of the gesture, to say the least.\n\nDespite that, one of the biggest highlights of the project was getting our music played on Triple R, a Melbourne radio station. It was a pretty cool achievement and something we were both really happy with.\n\nOverall, it was a fun project to be involved in, especially getting to contribute to so many different parts of the process, from the initial creative direction and production through to the final release and promotion." },
     ],
   },
   {
@@ -683,6 +675,37 @@ const PROJECTS = [
       { type: "story", title: "How it works", text: "This single page website is a companion site to the main scorebug I created. As each score is plotted, the Stat Deck site updates with stats and auto-generates notes. The idea is that the commentator can have this in front of them during the game and, at a glance, have access to stats and game notes without having to do any extra work themselves." },
     ],
     credits: [["design & build", "Cristian Tassone"]],
+  },
+  {
+    slug: "dreamteam",
+    title: "Dreamteam",
+    tileTitle: "Dreamteam",
+    category: "software",
+    year: "2026",
+    role: "creator",
+    client: "business opportunity",
+    context: "An interactive fantasy football platform that allows users to build their own local football team using real player statistics and a salary cap.",
+    cover: "assets/dreamteam-hero.gif",
+    body: ["Inspired by the popularity of AFL SuperCoach and fantasy football, I wanted to bring a similar experience to the local football community."],
+    pageModules: [
+      { type: "overview" },
+      { type: "story", title: "The concept", text: "Fantasy football is such a big part of how people engage with the AFL, and I wanted to explore whether that same level of engagement could be replicated at a local level. With the amount of player data available through Premier Data, I saw an opportunity to create a platform where people could select their own team of local footballers, follow their performances and compete against others. It also gives people a reason to take an interest in players and clubs outside of their own." },
+      { type: "media", kind: "youtube", url: "https://www.youtube.com/watch?v=1U6A6YrNanA", text: "Watch the short beta demo here, or have a play around yourself below..." },
+      { type: "links", items: [
+        { label: "Beta Site", url: "https://local-footy-dream-team.vercel.app/" },
+      ] },
+      { type: "story", title: "Development", text: "A large part of this project was developing the mechanics behind the game itself, including establishing a salary cap, creating a player pricing system based on Ranking Points, determining positional requirements and introducing features such as captain selection, trades and projected scores. I then brought these mechanics together through an interactive website featuring a visual team builder, player filtering and statistical comparisons. I wanted the experience to feel intuitive and familiar to anyone who had previously played fantasy football, while ensuring there was a genuine strategic element to building a team and presenting a large amount of statistical information in a clean and accessible way." },
+      { type: "media", kind: "image", url: "assets/dreamteam-image-6.png", text: "Designed to function like fantasy football, visually and mechanically." },
+      { type: "story", title: "Business opportunity", text: "Beyond the software itself, I saw this as a potential business opportunity for Local Footy Hub, or any sport league. One of the biggest advantages of fantasy football is that it encourages people to return every week, creating ongoing engagement rather than relying solely on individual articles or social media posts. The project also opens up potential opportunities for sponsorship, competitions and further statistical content. It's a project that brings together several of my interests and skills, including football, data analysis, software development, design and business strategy." },
+      { type: "media", kind: "image", url: "assets/dreamteam-image-8.png", text: "Build your customised local sport Dreamteam system, with some example rules below..." },
+      { type: "gallery", items: [
+        { src: "assets/dreamteam-gallery-9-1.png", context: "Rules" },
+        { src: "assets/dreamteam-gallery-9-2.png", context: "Rules" },
+        { src: "assets/dreamteam-gallery-9-3.png", context: "Rules" },
+        { src: "assets/dreamteam-gallery-9-4.png", context: "Rules" },
+      ] },
+    ],
+    credits: [],
   },
   {
     slug: "pound-for-pound-website",
@@ -1171,10 +1194,10 @@ replaceProject("experience", {
 /* ------------------------------------------------------------ */
 const ABOUT = {
   portrait: "assets/portrait.jpg",
-  lead: "I'm Cristian Tassone — a Melbourne-based creative working across music, video, design and sport.",
+  lead: "I'm Cristian Tassone, a Melbourne-based creative working across music, video, design and sport.",
   body: [
-    "I hold a Bachelor of Arts in Music Production and a Certificate III in Sport and Recreation — a double life I have no plans to simplify.",
-    "I'm always experimenting with new things and writing ideas down in my notes to one day put into action. Everything on this site comes from that list.",
+    "I hold a Bachelor of Arts in Music Production and a Certificate III in Sport and Recreation.",
+    "I'm passionate about experimenting with new ideas, branching out creatively, and finding ways to bring them together. By combining my formal education with the skills I've taught myself, I'm always on the lookout for ways to elevate my personal projects and improve the way I work.",
   ],
   experience: [
     { role: "Team Leader", org: "GameFace Media", period: "2025 — now",

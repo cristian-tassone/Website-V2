@@ -14,15 +14,24 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 /* Verified lossless WebP delivery copies. Originals remain in /assets; these
    four GIFs stay original because their lossless copies were larger. */
 const GIF_DELIVERY_FALLBACKS = new Set([
+  "assets/dreamteam-hero.gif",
   "assets/fixture-difficulty-hero.gif",
   "assets/local-footy-hub-articles-hero.gif",
   "assets/local-footy-hub-design-hero.gif",
   "assets/scorebug-hero.gif",
 ]);
+const IMAGE_DELIVERY_FALLBACKS = new Set([
+  "assets/dreamteam-gallery-9-1.png",
+  "assets/dreamteam-gallery-9-2.png",
+  "assets/dreamteam-gallery-9-3.png",
+  "assets/dreamteam-gallery-9-4.png",
+  "assets/dreamteam-image-6.png",
+  "assets/dreamteam-image-8.png",
+]);
 function deliveryMedia(source) {
   const asset = String(source || "");
   if (!asset.startsWith("assets/")) return asset;
-  if (/\.png$/i.test(asset)) return asset.replace(/^assets\//, "assets/optimized/").replace(/\.png$/i, ".webp");
+  if (/\.png$/i.test(asset) && !IMAGE_DELIVERY_FALLBACKS.has(asset)) return asset.replace(/^assets\//, "assets/optimized/").replace(/\.png$/i, ".webp");
   if (/\.gif$/i.test(asset) && !GIF_DELIVERY_FALLBACKS.has(asset)) return asset.replace(/^assets\//, "assets/optimized/").replace(/\.gif$/i, ".webp");
   return asset;
 }
@@ -54,15 +63,110 @@ function hideDockMenuControl() {
 let clearProjectQuickNav = () => {};
 let pegMiiHost = null;
 let pegMiiModule = null;
+const PEG_MII_STORAGE_KEY = "ct-peg-mii-save";
+
+function readPegMiiSave() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PEG_MII_STORAGE_KEY) || "null");
+    return saved && typeof saved === "object" ? saved : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function setPegMiiFinishStatus(message, state = "") {
+  const status = doc.querySelector("[data-peg-mii-status]");
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.state = state;
+}
+
+function getPegMiiCanvas() {
+  return pegMiiHost?.shadowRoot?.querySelector("canvas") || null;
+}
+
+function savePegMii() {
+  const editor = window.editor;
+  const nameInput = doc.querySelector("[data-peg-mii-name]");
+  const messageInput = doc.querySelector("[data-peg-mii-speech]");
+  const name = String(nameInput?.value || "").trim();
+  const message = String(messageInput?.value || "").trim();
+  if (!editor?.mii || typeof editor.mii.exportBase64 !== "function") {
+    setPegMiiFinishStatus("Your character is still loading. Try again in a moment.", "error");
+    return null;
+  }
+  try {
+    if (name) editor.mii.nickname = name;
+    const saved = {
+      version: 1,
+      name,
+      message,
+      mii: editor.mii.exportBase64("miic"),
+      savedAt: new Date().toISOString()
+    };
+    localStorage.setItem(PEG_MII_STORAGE_KEY, JSON.stringify(saved));
+    setPegMiiFinishStatus(name ? `${name} is ready for the Plaza.` : "Your anonymous character is ready for the Plaza.", "saved");
+    SFX.select();
+    return saved;
+  } catch (error) {
+    console.error("Could not save Plaza character", error);
+    setPegMiiFinishStatus("Could not save this character. Please try again.", "error");
+    return null;
+  }
+}
+
+async function downloadPegMiiJpeg() {
+  const source = getPegMiiCanvas();
+  if (!source || !source.width || !source.height) {
+    setPegMiiFinishStatus("Your character is still loading. Try again in a moment.", "error");
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = source.width;
+  canvas.height = source.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  // Keep the export deliberately literal: it is the live Mii preview.
+  ctx.drawImage(source, 0, 0);
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", .94));
+  if (!blob) {
+    setPegMiiFinishStatus("Could not make the JPEG. Please try again.", "error");
+    return;
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${(name || "peg-mii").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "peg-mii"}.jpg`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  setPegMiiFinishStatus("Your JPEG is downloading now.", "saved");
+  SFX.select();
+}
+
 function mountPegMii() {
   const mount = doc.querySelector(".peg-mii-workspace");
   if (!mount) return;
+  const revealSkeleton = () => doc.querySelector(".peg-mii-loading-shell")?.classList.add("is-ready");
+  let frameChecks = 0;
+  const waitForCreator = () => {
+    if (!doc.querySelector(".peg-mii-loading-shell")) return;
+    const shadow = pegMiiHost?.shadowRoot;
+    if (shadow?.querySelector(".ui-base") && shadow.querySelector("canvas")) {
+      requestAnimationFrame(revealSkeleton);
+      return;
+    }
+    if (++frameChecks < 900) requestAnimationFrame(waitForCreator);
+  };
   if (!pegMiiHost) {
     pegMiiHost = document.createElement("div");
     pegMiiHost.id = "peg-mii-root";
     pegMiiHost.className = "peg-mii-native-root";
     const shadow = pegMiiHost.attachShadow({ mode: "open" });
-    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=139"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=20261206-pegmii-visible"><div class="peg-mii-native-mount"></div>`;
+    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=20261206-pegmii-finish"><div class="peg-mii-native-mount"></div>`;
   }
   window.__pegMiiStatus = () => {
     const status = pegMiiHost?.shadowRoot?.querySelector(".peg-mii-loading");
@@ -70,17 +174,19 @@ function mountPegMii() {
   };
   pegMiiHost.dataset.theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   mount.append(pegMiiHost);
+  waitForCreator();
   if (!pegMiiModule) {
     // The original standalone page provides these browser shims before it
     // imports the bundled creator. Provide the same runtime here.
     window.global ||= {};
     window.process ||= { env: { NODE_DEBUG: false } };
-    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=9")
+    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=11")
       .catch((error) => {
         const target = pegMiiHost.shadowRoot?.querySelector(".peg-mii-native-mount");
-        if (target) target.innerHTML = `<p class="peg-mii-error">Peg Mii could not start: ${esc(error.message || error)}</p>`;
+        if (target) target.innerHTML = `<p class="peg-mii-error">The Plaza could not start: ${esc(error.message || error)}</p>`;
+        revealSkeleton();
         // An import rejection is cached by browsers. Clear our reference too so
-        // reopening Peg Mii gets a genuine retry instead of a permanent loader.
+        // reopening The Plaza gets a genuine retry instead of a permanent loader.
         pegMiiModule = null;
         throw error;
       });
@@ -109,9 +215,12 @@ const isFeatureProject = () => true;
 function catFace(id) {
   const c = CATEGORIES[id];
   const name = id === "wave" ? c.label : `${c.label} Channel`;
+  const icon = id === "gameface"
+    ? `<span class="face-icon face-icon--gameface"><img src="assets/gameface-mark.png" alt="" draggable="false"></span>`
+    : `<span class="face-icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span>`;
   return `<span class="face face--art" style="--g1:${c.g1};--g2:${c.g2}">
             <span class="face-label">${name}</span>
-            <span class="face-icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span>
+            ${icon}
           </span>`;
 }
 function projFace(p, channel = p.category) {
@@ -294,7 +403,7 @@ function viewMenu() {
   const tiles = CATEGORY_ORDER.map((id) =>
     `<a class="chan" href="#/${id}" data-tile="c:${id}" aria-label="${CATEGORIES[id].label} Channel">${catFace(id)}</a>`);
   /* The two final home slots surface selected work without creating another channel. */
-  ["scorebug", "brady-series"].map((slug) => PROJECTS.find((project) => project.slug === slug)).filter(Boolean).forEach((featured) => {
+  ["dreamteam", "brady-series"].map((slug) => PROJECTS.find((project) => project.slug === slug)).filter(Boolean).forEach((featured) => {
     tiles.push(`<a class="chan chan--featured" href="#/${featured.category}/${featured.slug}" data-tile="p:${featured.slug}" aria-label="Featured project: ${esc(featured.title)}">${projFace(featured)}<span class="featured-badge">Featured</span></a>`);
   });
   scr.innerHTML = `<div class="grid">${pad(tiles)}</div>`;
@@ -384,17 +493,18 @@ function viewGrid(id) {
     <a class="arw arw--r" href="#/${next}/start" aria-label="${CATEGORIES[next].label}">${ARROW}</a>`;
 }
 
-/* Wave to Mii is intentionally a single-purpose channel: Start opens the
+/* The Plaza is intentionally a single-purpose channel: Start opens the
    embedded creator directly, rather than another grid of portfolio tiles. */
 function viewMiiCreator() {
   clearProjectQuickNav();
-  document.title = "Peg Mii — Cristian Tassone";
+  document.title = "The Plaza — Cristian Tassone";
   document.body.className = "v-case v-mii-creator";
   setDockHomeControl();
+  const saved = readPegMiiSave();
   doc.innerHTML = `
     <article class="case case--feature case--peg-mii" style="--acc:${CATEGORIES.wave.accent};--g1:${CATEGORIES.wave.g1};--g2:${CATEGORIES.wave.g2}">
-      <nav class="feature-nav" aria-label="Peg Mii navigation">
-        <a class="feature-icon-btn" href="#/wave" aria-label="Back to Peg Mii">
+      <nav class="feature-nav" aria-label="The Plaza navigation">
+        <a class="feature-icon-btn" href="#/wave" aria-label="Back to The Plaza">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
         </a>
         <div class="feature-nav-actions">
@@ -402,7 +512,33 @@ function viewMiiCreator() {
           <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
         </div>
       </nav>
-      <section class="peg-mii-workspace" aria-label="Peg Mii creator"></section>
+      <div class="peg-mii-loading-shell">
+        <section class="peg-mii-workspace" aria-label="Character creator"></section>
+        <section class="peg-mii-finish" aria-labelledby="peg-mii-finish-title">
+          <div class="peg-mii-finish-copy">
+            <h1 id="peg-mii-finish-title">Step into the Plaza.</h1>
+            <p>Make a character, give them a name and message, then get them ready for the Plaza.</p>
+            <p class="peg-mii-finish-note">Leave the name blank to stay anonymous.</p>
+          </div>
+          <div class="peg-mii-finish-controls">
+            <label class="peg-mii-field">Name your character <span>optional</span>
+              <input data-peg-mii-name type="text" maxlength="32" autocomplete="off" placeholder="Anonymous" value="${esc(saved?.name || "")}">
+            </label>
+            <label class="peg-mii-field">Speech bubble <span>optional</span>
+              <input data-peg-mii-speech type="text" maxlength="110" autocomplete="off" placeholder="Say something memorable" value="${esc(saved?.message || "")}">
+            </label>
+            <div class="peg-mii-finish-actions">
+              <button class="peg-mii-action" type="button" data-peg-mii-save>Save character</button>
+              <button class="peg-mii-action peg-mii-action--primary" type="button" data-peg-mii-download>Download JPEG</button>
+            </div>
+            <p class="peg-mii-finish-status" data-peg-mii-status aria-live="polite"></p>
+          </div>
+        </section>
+        <div class="peg-mii-skeleton" aria-hidden="true">
+          <div class="peg-mii-skeleton-creator"><span></span><i></i><i></i></div>
+          <div class="peg-mii-skeleton-panel"><span></span><i></i><i></i><b></b><b></b></div>
+        </div>
+      </div>
     </article>`;
   scr.innerHTML = "";
   mountPegMii();
@@ -760,6 +896,16 @@ document.addEventListener("click", (e) => {
   const frame = embed.querySelector("iframe");
   frame.addEventListener("load", () => embed.classList.remove("is-loading"), { once: true });
   frame.addEventListener("error", () => embed.classList.remove("is-loading"), { once: true });
+});
+
+document.addEventListener("click", (event) => {
+  const saveButton = event.target.closest("[data-peg-mii-save]");
+  if (saveButton) {
+    savePegMii();
+    return;
+  }
+  const downloadButton = event.target.closest("[data-peg-mii-download]");
+  if (downloadButton) void downloadPegMiiJpeg();
 });
 
 /* cursor ticks */
