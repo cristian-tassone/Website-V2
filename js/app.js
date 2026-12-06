@@ -62,11 +62,11 @@ function mountPegMii() {
     pegMiiHost.id = "peg-mii-root";
     pegMiiHost.className = "peg-mii-native-root";
     const shadow = pegMiiHost.attachShadow({ mode: "open" });
-    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=136"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=20261203-pegmii-boundary"><div class="peg-mii-native-mount"><p class="peg-mii-loading">Loading Peg Mii…</p></div>`;
+    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=139"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=20261206-pegmii-visible"><div class="peg-mii-native-mount"></div>`;
   }
-  window.__pegMiiStatus = (message) => {
+  window.__pegMiiStatus = () => {
     const status = pegMiiHost?.shadowRoot?.querySelector(".peg-mii-loading");
-    if (status) status.textContent = message;
+    status?.remove();
   };
   pegMiiHost.dataset.theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   mount.append(pegMiiHost);
@@ -75,7 +75,7 @@ function mountPegMii() {
     // imports the bundled creator. Provide the same runtime here.
     window.global ||= {};
     window.process ||= { env: { NODE_DEBUG: false } };
-    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=2")
+    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=9")
       .catch((error) => {
         const target = pegMiiHost.shadowRoot?.querySelector(".peg-mii-native-mount");
         if (target) target.innerHTML = `<p class="peg-mii-error">Peg Mii could not start: ${esc(error.message || error)}</p>`;
