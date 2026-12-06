@@ -22,6 +22,17 @@ body {
   left: 0;
   bottom: 0;
   right: 0;
+}
+html[data-theme=default], html[data-theme=default] > body,
+body[data-theme=default],
+body[data-theme=default] > body {
+  background-image: url("../assets/images/main_bg.svg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+html,
+body {
   --root: #ffffffee;
   --root-solid: #ffffff;
   --text: #000000;
@@ -50,14 +61,6 @@ body {
   --icon-glasses-shade: #606060;
   --icon-lip-color-top: #712a04;
   --icon-lip-color-bottom: #be4e26;
-}
-html[data-theme=default], html[data-theme=default] > body,
-body[data-theme=default],
-body[data-theme=default] > body {
-  background-image: url("../assets/images/main_bg.svg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
 }
 @media (prefers-color-scheme: dark) {
   html,
@@ -332,6 +335,11 @@ h6 {
 }
 .modal .modal-content .modal-header .close-button {
   background: var(--error-color);
+}
+.modal .modal-content .modal-header .close-button:hover {
+  filter: brightness(0.8);
+}
+.modal .modal-content .modal-header .close-button {
   /*
   border-width: 0.1rem;
   border-radius: 50%;
@@ -347,9 +355,6 @@ h6 {
   top: 47%;
   right: 0.5rem;
   transform: translateY(-50%);
-}
-.modal .modal-content .modal-header .close-button:hover {
-  filter: brightness(0.8);
 }
 .modal .modal-content .modal-body {
   padding: 16px 18px;
@@ -637,10 +642,6 @@ select[type=checkbox]:checked {
     gap: 0.5rem;
     padding: 8px;
   }
-  .ui-base .tab-list .tab {
-    width: auto !important;
-    height: auto !important;
-  }
   .ui-base .tab-list .tab.tab-square {
     min-width: 64px;
     min-height: 64px;
@@ -652,6 +653,10 @@ select[type=checkbox]:checked {
   .ui-base .tab-list .tab.tab-rectangle {
     min-width: 64px;
     padding: 14px 24px;
+  }
+  .ui-base .tab-list .tab {
+    width: auto !important;
+    height: auto !important;
   }
   .ui-base .tab-content {
     max-height: 30vmax;
@@ -727,6 +732,17 @@ canvas.scene {
   background-color: var(--container-solid);
 }
 
+.tab-details {
+  width: max-content !important;
+  gap: 8px;
+  padding: 0 12px;
+  background-color: var(--container-solid);
+  font-weight: 700;
+}
+.tab-details span {
+  font-size: 0.8rem;
+}
+
 .tab-list {
   display: flex;
   background-color: var(--container);
@@ -739,8 +755,6 @@ canvas.scene {
   align-items: center;
   border-radius: 12px;
   cursor: pointer;
-  overflow: visible;
-  position: relative;
 }
 .tab-list .tab:hover {
   background-color: var(--hover);
@@ -754,6 +768,10 @@ canvas.scene {
 }
 .tab-list .tab.active {
   background-color: var(--focus);
+}
+.tab-list .tab {
+  overflow: visible;
+  position: relative;
 }
 .tab-list .tab::after {
   content: "";
@@ -777,12 +795,14 @@ canvas.scene {
 
 .tab-content {
   background-color: var(--sub-container);
-  display: flex;
-  flex-direction: column;
 }
 .tab-content .tab-content {
   background-color: unset !important;
   backdrop-filter: unset !important;
+}
+.tab-content {
+  display: flex;
+  flex-direction: column;
 }
 .tab-content .feature-set-container {
   display: flex;
@@ -1079,4 +1099,3 @@ canvas.scene {
   justify-content: center;
   align-items: center;
 }
-.tab-save { display: none !important; }
