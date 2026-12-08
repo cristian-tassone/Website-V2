@@ -150,8 +150,8 @@ const PROJECTS = [
     role: "producer",
     client: "Nastrokid",
     context: "My close mate who I often make music alongside.",
-    cover: "assets/nastrokid-hero.gif",
-    tileMedia: "assets/nastrokid-hero.gif",
+    cover: "assets/hero-placeholder.svg",
+    tileMedia: "assets/hero-placeholder.svg",
     body: ["Nastrokid is a Melbourne-based melodic rapper-singer with pop-inspired production. What sets him apart from other artists is the high standards he sets for himself when it comes to the presentation and creation of his music."],
     pageModules: [
       { type: "overview" },
@@ -337,8 +337,8 @@ const PROJECTS = [
     role: "direction · camera · edit",
     client: "with Tyler",
     context: "A school assignment that ended up being a hilarious mockumentary.",
-    cover: "assets/the-bullying-hero.gif",
-    tileMedia: "assets/the-bullying-hero.gif",
+    cover: "assets/hero-placeholder.svg",
+    tileMedia: "assets/hero-placeholder.svg",
     tileTitle: "bullying.com Documentary",
     caseStyle: "feature",
     body: [
@@ -852,8 +852,8 @@ const PROJECTS = [
     role: "photographer",
     client: "Collarts",
     context: "A smartphone photography assignment exploring perspective, scale and atmosphere through a series of photographs of Melbourne landmarks.",
-    cover: "assets/smartphone-hero.gif",
-    tileMedia: "assets/smartphone-hero.gif",
+    cover: "assets/hero-placeholder.svg",
+    tileMedia: "assets/hero-placeholder.svg",
     body: ["For this Collarts assignment, I created a six-image photography folio titled ‘There's Always a Bigger Fish’. Using only a smartphone, I photographed recognisable Melbourne landmarks from different perspectives, using the surrounding sky to emphasise their scale and create a darker, more atmospheric look."],
     pageModules: [
       { type: "overview" },
@@ -900,8 +900,8 @@ const PROJECTS = [
     role: "producer",
     client: "Collarts",
     context: "A five-track EP created for my final trimester at Collarts, exploring my own electronic production style through short, atmospheric, drumless interludes.",
-    cover: "assets/t-hero.gif",
-    tileMedia: "assets/t-hero.gif",
+    cover: "assets/hero-placeholder.svg",
+    tileMedia: "assets/hero-placeholder.svg",
     body: ["For my Trimester 6 Production assignment at Collarts, I created my Tri 6 - Portfolio, a five-track EP featuring short, experimental electronic interludes. Working one-on-one with my lecturer throughout the trimester, I focused on developing my own sound through thick basses, halftime influences, creative sound design and vocal contributions from Nastrokid, alongside a track featuring sampled Juice WRLD vocals."],
     pageModules: [
       { type: "overview" },
