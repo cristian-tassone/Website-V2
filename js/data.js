@@ -64,7 +64,7 @@ const CATEGORIES = {
 /* Business is intentionally retained in the data, but temporarily hidden from the home channel screen. */
 const CATEGORY_ORDER = ["music", "video", "software", "sport", "data", "university", "gameface", "design", "wave", "about"];
 const CHANNEL_PROJECT_ORDER = {
-  music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "song-second-life", "movie-score"],
+  music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "song-second-life", "movie-score", "genre-composition", "tri6production", "music-distribution"],
   design: ["cover-art", "local-footy-hub-graphics", "map-posters", "music-posters"],
   sport: ["local-footy-hub", "sport-filming", "mpfnl-footy-show", "grand-final-coverage", "commentary-support", "multi-sport-experience"],
   software: ["scorebug", "dreamteam", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
@@ -89,6 +89,25 @@ Object.assign(CATEGORIES.gameface, {
 const PROJECTS = [
 
   /* ================= MUSIC ================= */
+  {
+    slug: "music-distribution",
+    title: "Music Distribution",
+    category: "music",
+    year: "2020",
+    role: "Admin",
+    client: "Various",
+    context: "Managing independent music releases from distribution and quality checks through to catalogue upkeep and audience analysis.",
+    cover: null,
+    pageModules: [
+      { type: "overview", copy: "There’s a fair bit of work that goes into getting music onto streaming platforms beyond simply uploading a song. Over the years, I’ve independently managed numerous releases for myself and Nastrokid, and even helped a few artists at school distribute their music back in high school. The process involves preparing audio and artwork deliverables, meeting technical file specifications and managing metadata, artist information, contributor credits and copyright details, all of which need to meet certain requirements before a release can be approved." },
+      { type: "media", kind: "image", url: "", text: "Distribution" },
+      { type: "story", title: "Release Management", text: "Having gone through this process numerous times, I’ve developed an efficient workflow for preparing, reviewing and submitting releases. This includes conducting the necessary data and quality checks, scheduling releases and accounting for approval times. I also manage the post-release side of things, including catalogue management, lyric synchronisation and ensuring releases are correctly presented across streaming platforms." },
+      { type: "media", kind: "image", url: "", text: "Artists" },
+      { type: "story", title: "Spotify for Artists", text: "I use Spotify for Artists to monitor the performance of my releases and gain a better understanding of my audience. The platform gives me access to a range of data, including streams, listeners, followers, saves, playlist additions and audience demographics. I particularly enjoy looking at where in the world people are listening, how they’re discovering my music and how individual releases perform over time. Given my interest in data and statistics, it’s another aspect of releasing music that I genuinely enjoy." },
+      { type: "media", kind: "image", url: "", text: "Spotify for Artists dashboard" },
+      { type: "gallery", items: [], placeholder: "Gallery screenshots coming soon" },
+    ],
+  },
   {
     slug: "xaxtl",
     title: "xaxtl",

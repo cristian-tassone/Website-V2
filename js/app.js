@@ -758,7 +758,9 @@ function viewFeatureCase(p, channel = p.category) {
       if (module.type === "media") return renderMedia(module);
       if (module.type === "story") return renderStory(module);
       if (module.type === "experience") return renderExperience(module);
-      if (module.type === "gallery") return renderGallery(module.items);
+      if (module.type === "gallery") return renderGallery(module.items) || (module.placeholder
+        ? `<section class="project-media project-media--gallery" aria-label="Gallery"><div class="media-frame media-frame--image"><div class="media-placeholder"><span>${esc(module.placeholder)}</span></div></div></section>`
+        : "");
       if (module.type === "links") return renderLinks(module.items);
       return "";
     }).join("")
