@@ -35,6 +35,31 @@ function deliveryMedia(source) {
   if (/\.gif$/i.test(asset) && !GIF_DELIVERY_FALLBACKS.has(asset)) return asset.replace(/^assets\//, "assets/optimized/").replace(/\.gif$/i, ".webp");
   return asset;
 }
+const loopFor = (source) => typeof HERO_MEDIA === "undefined" ? null : HERO_MEDIA[source];
+function heroMarkup(source, { alt = "", eager = false } = {}) {
+  const loop = loopFor(source);
+  if (!loop?.poster) return `<img src="${esc(loop?.src || deliveryMedia(source))}" alt="${esc(alt)}" draggable="false"${eager ? "" : ' loading="lazy"'}>`;
+  const label = alt ? `role="img" aria-label="${esc(alt)}"` : 'aria-hidden="true"';
+  return `<video class="hero-loop" data-loop-src="${esc(loop.src)}" poster="${esc(loop.poster)}" ${label} autoplay muted loop playsinline preload="none" draggable="false"></video>`;
+}
+function playHero(video) {
+  video.muted = true;
+  if (!video.hasAttribute("src")) video.src = video.dataset.loopSrc;
+  video.play()?.catch(() => {}); // The poster stays visible when autoplay is denied.
+}
+const heroVisibility = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    if (!target.isConnected) heroVisibility.unobserve(target);
+    else if (isIntersecting && !target.closest(".is-morph-target")) playHero(target);
+    else if (!target.closest(".zoomer")) target.pause();
+  }
+}) : null;
+function observeHeroes(container) {
+  container.querySelectorAll("video[data-loop-src]").forEach((video) => {
+    if (heroVisibility) heroVisibility.observe(video);
+    else playHero(video);
+  });
+}
 const inCat = (cat) => {
   const channel = CATEGORIES[cat];
   if (channel?.layout === "split" && Array.isArray(channel.projectSlots) && channel.projectSlots.length) {
@@ -228,7 +253,7 @@ function projFace(p, channel = p.category) {
   const tileMedia = deliveryMedia(p.tileMedia || p.cover);
   if (tileMedia) {
     return `<span class="face face--photo" data-project="${esc(p.slug)}">
-              <img src="${tileMedia}" alt="" draggable="false" loading="lazy">
+              ${heroMarkup(p.tileMedia || p.cover)}
               <span class="face-label">${esc(p.tileTitle || p.title)}</span>
             </span>`;
   }
@@ -251,7 +276,7 @@ function clone(html) {
 }
 function morphingClone(tile, html) {
   const z = clone("");
-  const media = tile.querySelector(".face--photo img");
+  const media = tile.querySelector(".face--photo :is(img, video)");
   if (media) {
     z.classList.add("zoomer--media");
     z.appendChild(media);
@@ -281,8 +306,15 @@ function zoomIn(tile, html, go, targetSelector = "") {
       z.style.borderRadius = getComputedStyle(target).borderRadius;
     }
     setTimeout(() => {
-      const bannerImage = target?.querySelector("img");
-      if (z.movingMedia && bannerImage) bannerImage.replaceWith(z.movingMedia);
+      const bannerImage = target?.querySelector("img, video");
+      if (z.movingMedia && bannerImage) {
+        for (const attribute of ["alt", "role", "aria-label", "aria-hidden"]) {
+          if (bannerImage.hasAttribute(attribute)) z.movingMedia.setAttribute(attribute, bannerImage.getAttribute(attribute));
+          else z.movingMedia.removeAttribute(attribute);
+        }
+        bannerImage.replaceWith(z.movingMedia);
+      }
+      if (target) observeHeroes(target);
       z.remove();
       document.body.classList.replace("is-feature-morphing", "is-feature-morph-complete");
       setTimeout(() => document.body.classList.remove("is-feature-morph-complete"), 850);
@@ -323,7 +355,7 @@ function zoomOut(html, selector, go, sourceSelector = "") {
   busy = true;
   if (sourceSelector) {
     const source = document.querySelector(sourceSelector);
-    const sourceMedia = source?.querySelector("img");
+    const sourceMedia = source?.querySelector("img, video");
     const z = clone("");
     if (sourceMedia) {
       z.classList.add("zoomer--media", "zoomer--reverse");
@@ -345,10 +377,21 @@ function zoomOut(html, selector, go, sourceSelector = "") {
       z.style.borderRadius = "1.56vw";
     }
     setTimeout(() => {
-      const tileImage = tile?.querySelector(".face--photo img");
-      if (z.movingMedia && tileImage) tileImage.replaceWith(z.movingMedia);
+      const tileImage = tile?.querySelector(".face--photo :is(img, video)");
+      if (z.movingMedia && tileImage) {
+        if (z.movingMedia.matches("video")) {
+          heroVisibility?.unobserve(tileImage);
+          z.movingMedia.removeAttribute("role");
+          z.movingMedia.removeAttribute("aria-label");
+          z.movingMedia.setAttribute("aria-hidden", "true");
+        } else {
+          z.movingMedia.alt = "";
+        }
+        tileImage.replaceWith(z.movingMedia);
+      }
       z.remove();
       tile?.classList.remove("is-morph-target");
+      if (tile) observeHeroes(tile);
       document.body.classList.remove("is-feature-reversing");
       busy = false;
       setBusyCursor(false);
@@ -388,7 +431,9 @@ function warmProjectMedia(tile) {
   const projectSlug = tile?.querySelector?.(".face--photo")?.dataset.project;
   if (!projectSlug || warmedProjectMedia.has(projectSlug)) return;
   const project = PROJECTS.find((item) => item.slug === projectSlug);
-  const source = deliveryMedia(project?.tileMedia || project?.cover);
+  const original = project?.tileMedia || project?.cover;
+  const loop = loopFor(original);
+  const source = loop?.poster || loop?.src || deliveryMedia(original);
   if (!source) return;
   warmedProjectMedia.add(projectSlug);
   const image = new Image();
@@ -413,18 +458,34 @@ let splashSwapTimer = 0;
 function scheduleSplashSwap(projects) {
   window.clearTimeout(splashSwapTimer);
   if (REDUCED) return;
-  const covers = projects.filter((project) => project.cover).map((project) => deliveryMedia(project.cover));
+  const banner = scr.querySelector(".splash-banner");
+  const isCurrent = () => banner?.isConnected && document.body.classList.contains("v-splash");
+  const covers = [...new Set(projects.map((project) => project.cover).filter(Boolean))];
   if (covers.length < 2) return;
-  const swap = () => {
-    if (!document.body.classList.contains("v-splash")) return;
-    const images = [...scr.querySelectorAll(".splash-banner .bn img")];
-    if (images.length) {
-      const image = images[Math.floor(Math.random() * images.length)];
-      const choices = covers.filter((cover) => cover !== image.getAttribute("src"));
-      const next = choices[Math.floor(Math.random() * choices.length)] || covers[0];
-      const cell = image.closest(".bn");
-      cell.classList.add("is-swapping");
-      window.setTimeout(() => { image.src = next; cell.classList.remove("is-swapping"); }, 520);
+  const swap = async () => {
+    if (!isCurrent()) return;
+    const cells = [...banner.querySelectorAll(".bn[data-cover]")];
+    if (cells.length) {
+      const cell = cells[Math.floor(Math.random() * cells.length)];
+      const choices = covers.filter((cover) => cover !== cell.dataset.cover);
+      const next = choices[Math.floor(Math.random() * choices.length)];
+      const loop = loopFor(next);
+      const preview = new Image();
+      preview.src = loop?.poster || loop?.src || deliveryMedia(next);
+      try {
+        await preview.decode();
+        if (!isCurrent()) return;
+        cell.classList.add("is-swapping");
+        window.setTimeout(() => {
+          if (!isCurrent()) return;
+          if (cell.firstElementChild?.matches("video")) heroVisibility?.unobserve(cell.firstElementChild);
+          cell.innerHTML = heroMarkup(next, { eager: true });
+          cell.dataset.cover = next;
+          observeHeroes(cell);
+          cell.classList.remove("is-swapping");
+        }, 520);
+      } catch { /* Leave the current artwork in place if the next one fails. */ }
+      if (!isCurrent()) return;
     }
     splashSwapTimer = window.setTimeout(swap, 1000 + Math.random() * 1000);
   };
@@ -445,7 +506,7 @@ function viewSplash(id) {
 
   /* the banner mirrors the Mii crowd — covers where they exist, name plates where they don't */
   let cells = list.map((p) => p.cover
-    ? `<span class="bn"><img src="${deliveryMedia(p.cover)}" alt=""></span>`
+    ? `<span class="bn" data-cover="${esc(p.cover)}">${heroMarkup(p.cover)}</span>`
     : `<span class="bn bn--txt">${esc(p.title)}</span>`);
   while (cells.length && cells.length < 7) cells = cells.concat(cells);   // fill the strip
   cells = cells.slice(0, 9);
@@ -580,7 +641,7 @@ function viewCase(p, channel = p.category) {
       <h1>${esc(p.title)}</h1>
       <ul class="case-meta">${meta}</ul>
       <p class="case-context">${esc(p.context)}</p>
-      ${p.cover ? `<figure class="case-cover"><img src="${deliveryMedia(p.cover)}" alt="${esc(p.title)}"></figure>` : ""}
+      ${p.cover ? `<figure class="case-cover">${heroMarkup(p.cover, { alt: p.title, eager: true })}</figure>` : ""}
       <div class="case-body">${sections || (p.body || []).map((t) => `<p>${esc(t)}</p>`).join("")}</div>
       ${p.embed ? `<div class="case-embed"><button class="btn btn--sm" data-embed="${p.embed}">▶ play on spotify</button></div>` : ""}
       ${gallery ? `<div class="case-gallery">${gallery}</div>` : ""}
@@ -723,7 +784,7 @@ function viewFeatureCase(p, channel = p.category) {
         </div>
       </nav>
       <figure class="feature-banner feature-banner--${p.slug}${hero ? "" : " feature-banner--art"}" style="--g1:${c.g1};--g2:${c.g2}">
-        ${hero ? `<img src="${hero}" alt="${esc(p.title)}">` : ""}
+        ${hero ? heroMarkup(p.tileMedia || p.cover, { alt: p.title, eager: true }) : ""}
         <figcaption>
           <h1>${esc(p.title)}</h1>
           ${p.client ? `<p>${esc(p.client)}</p>` : ""}
@@ -793,11 +854,19 @@ function parse() {
 }
 
 function render(r) {
+  window.clearTimeout(splashSwapTimer);
+  heroVisibility?.disconnect();
+  for (const container of [scr, doc]) container.querySelectorAll(".hero-loop").forEach((video) => video.pause());
   if (r.name === "case") viewCase(r.p, r.cat);
   else if (r.name === "mii") viewMiiCreator();
   else if (r.name === "grid") viewGrid(r.cat);
   else if (r.name === "splash") viewSplash(r.cat);
   else viewMenu();
+  if (r.name === "case") {
+    if (!document.body.classList.contains("is-feature-morphing")) observeHeroes(doc);
+  } else {
+    observeHeroes(scr);
+  }
 }
 
 function trackPageView() {

@@ -158,7 +158,7 @@ body.is-transitioning * { cursor: var(--cursor-busy); }
   content: ""; position: absolute; inset: 0;
   background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 4px);
 }
-.face--photo img {
+.face--photo :is(img, video) {
   position: absolute; inset: 0;
   display: block;
   width: 100%; height: 100%; object-fit: cover; object-position: center;
@@ -166,8 +166,8 @@ body.is-transitioning * { cursor: var(--cursor-busy); }
 }
 /* This animation has generous empty framing; a small tile-only crop lets the
    matchup interface fill its project pill without altering the hero asset. */
-.face--photo[data-project="how2win-analyser"] img { transform: scale(1.16); }
-.face--photo[data-project="cover-art"] img { transform: scale(1.12); }
+.face--photo[data-project="how2win-analyser"] :is(img, video) { transform: scale(1.16); }
+.face--photo[data-project="cover-art"] :is(img, video) { transform: scale(1.12); }
 .face--photo::before {           /* keeps the top label legible over art */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46%;
   background: linear-gradient(rgba(0, 0, 0, .48), transparent);
@@ -179,7 +179,7 @@ body.is-transitioning * { cursor: var(--cursor-busy); }
   border-radius: inherit;
 }
 .face--hover-preview::before { display: none; }
-.face--hover-preview img { border-radius: inherit; }
+.face--hover-preview :is(img, video) { border-radius: inherit; }
 .tile-hover-title {
   position: absolute;
   left: 50%; bottom: -2.5cqh;
@@ -496,7 +496,7 @@ html[data-theme="dark"] .feature-theme-btn .theme-sun { display: block; }
 .splash-banner .bn { position: relative; flex: 1 1 0; min-width: 0; }
 .splash-banner .bn.is-swapping { opacity: 0; }
 .splash-banner .bn { transition: opacity .5s ease; }
-.splash-banner .bn img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.splash-banner .bn :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .splash-banner .bn--txt {
   display: grid; place-items: center;
   background: linear-gradient(168deg, var(--g1), var(--g2));
@@ -566,7 +566,7 @@ html[data-theme="dark"] .feature-theme-btn .theme-sun { display: block; }
   overflow: hidden;
   box-shadow: 0 0 0 3px var(--line), 0 20px 60px rgba(0, 0, 0, .3);
 }
-.zoomer--media > img {
+.zoomer--media > :is(img, video) {
   position: absolute; inset: 0;
   display: block;
   width: 100%; height: 100%;
@@ -637,7 +637,7 @@ html[data-theme="dark"] .feature-theme-btn .theme-sun { display: block; }
 }
 .case figure img { display: block; width: 100%; height: auto; }
 .case-cover { margin-bottom: 1.8rem; }
-.case-cover img { max-height: 70vh; object-fit: cover; }
+.case-cover :is(img, video) { max-height: 70vh; object-fit: cover; }
 .case-body { max-width: 44em; }
 .case-body p { margin-bottom: 1em; color: #61686e; }
 .case-embed { margin: 1.5rem 0; }
@@ -724,7 +724,7 @@ html[data-theme="dark"] .feature-theme-btn .theme-sun { display: block; }
   background: linear-gradient(90deg, rgba(10, 16, 20, .76), rgba(10, 16, 20, .28) 62%, rgba(10, 16, 20, .08));
 }
 /* A hero is always cropped into its frame, never stretched into it. */
-.case .feature-banner > img {
+.case .feature-banner > :is(img, video) {
   position: absolute; inset: 0;
   display: block;
   width: 100%; height: 100%;
@@ -732,7 +732,7 @@ html[data-theme="dark"] .feature-theme-btn .theme-sun { display: block; }
   object-position: center;
 }
 /* Cover Art's square source is intentionally pushed in rather than fitted. */
-.case .feature-banner--cover-art > img { transform: scale(1.16); object-position: 52% 50%; }
+.case .feature-banner--cover-art > :is(img, video) { transform: scale(1.16); object-position: 52% 50%; }
 .is-feature-morphing .feature-banner { visibility: hidden; }
 .is-feature-reversing .chan.is-morph-target .face { visibility: hidden; }
 .is-feature-morph-complete .feature-banner { animation: feature-frame-in .34s ease-out both; }

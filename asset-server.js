@@ -17,11 +17,26 @@ const staticCacheControl = (file) => path.relative(root, file).replace(/\\/g, "/
   ? "public, max-age=604800"
   : "no-cache";
 const serveStatic = (req, res, file, data) => {
-  const type = types[path.extname(file).toLowerCase()] || "application/octet-stream";
+  const extension = path.extname(file).toLowerCase();
+  const type = extension === ".mp4" ? "video/mp4" : types[extension] || "application/octet-stream";
   const stat = fs.statSync(file);
   const etag = `W/\"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}\"`;
   const headers = { "Content-Type": type, "Cache-Control": staticCacheControl(file), ETag: etag, Vary: "Accept-Encoding" };
   if (req.headers["if-none-match"] === etag) { res.writeHead(304, headers); res.end(); return; }
+  if (extension === ".mp4") {
+    headers["Accept-Ranges"] = "bytes";
+    const range = typeof req.headers.range === "string" && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, data.length - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(data.length - 1, Number(range[2])) : data.length - 1;
+      if (start > end || start >= data.length) {
+        res.writeHead(416, { ...headers, "Content-Range": `bytes */${data.length}` });
+        return res.end();
+      }
+      res.writeHead(206, { ...headers, "Content-Range": `bytes ${start}-${end}/${data.length}`, "Content-Length": end - start + 1 });
+      return res.end(req.method === "HEAD" ? undefined : data.subarray(start, end + 1));
+    }
+  }
   const accepted = String(req.headers["accept-encoding"] || "");
   if (isCompressible(type) && /(?:^|,)\s*br\b/.test(accepted)) {
     zlib.brotliCompress(data, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }, (error, body) => {
