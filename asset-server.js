@@ -23,7 +23,7 @@ const serveStatic = (req, res, file, data) => {
   const etag = `W/\"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}\"`;
   const headers = { "Content-Type": type, "Cache-Control": staticCacheControl(file), ETag: etag, Vary: "Accept-Encoding" };
   if (req.headers["if-none-match"] === etag) { res.writeHead(304, headers); res.end(); return; }
-  if (extension === ".mp4") {
+  if (extension === ".mp4" || extension === ".mp3") {
     headers["Accept-Ranges"] = "bytes";
     const range = typeof req.headers.range === "string" && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
     if (range && (range[1] || range[2])) {

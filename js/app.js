@@ -239,9 +239,9 @@ const isFeatureProject = () => true;
 /* ---------------- channel faces ---------------- */
 function catFace(id) {
   const c = CATEGORIES[id];
-  const name = id === "wave" ? c.label : `${c.label} Channel`;
+  const name = ["wave", "genre-playground"].includes(id) ? c.label : `${c.label} Channel`;
   const icon = id === "gameface"
-    ? `<span class="face-icon face-icon--gameface"><img src="assets/gameface-mark.png" alt="" draggable="false"></span>`
+    ? `<span class="face-icon face-icon--gameface"><img src="assets/gameface-mark.png?v=1" alt="" draggable="false"></span>`
     : `<span class="face-icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span>`;
   return `<span class="face face--art" style="--g1:${c.g1};--g2:${c.g2}">
             <span class="face-label">${name}</span>
@@ -447,8 +447,8 @@ function viewMenu() {
   hideDockMenuControl();
   const tiles = CATEGORY_ORDER.map((id) =>
     `<a class="chan" href="#/${id}" data-tile="c:${id}" aria-label="${CATEGORIES[id].label} Channel">${catFace(id)}</a>`);
-  /* The two final home slots surface selected work without creating another channel. */
-  ["dreamteam", "brady-series"].map((slug) => PROJECTS.find((project) => project.slug === slug)).filter(Boolean).forEach((featured) => {
+  /* The final home slot surfaces a featured project. */
+  ["brady-series"].map((slug) => PROJECTS.find((project) => project.slug === slug)).filter(Boolean).forEach((featured) => {
     tiles.push(`<a class="chan chan--featured" href="#/${featured.category}/${featured.slug}" data-tile="p:${featured.slug}" aria-label="Featured project: ${esc(featured.title)}">${projFace(featured)}<span class="featured-badge">Featured</span></a>`);
   });
   scr.innerHTML = `<div class="grid">${pad(tiles)}</div>`;
@@ -495,7 +495,8 @@ function scheduleSplashSwap(projects) {
 function viewSplash(id) {
   clearProjectQuickNav();
   const c = CATEGORIES[id];
-  const channelName = id === "wave" ? c.label : `${c.label} Channel`;
+  const standaloneTitle = ["wave", "genre-playground"].includes(id);
+  const channelName = standaloneTitle ? c.label : `${c.label} Channel`;
   document.title = `${channelName} — Cristian Tassone`;
   document.body.className = "v-splash";
   setDockHomeControl();
@@ -513,7 +514,7 @@ function viewSplash(id) {
 
   scr.innerHTML = `
     <div class="splash" style="--acc:${c.accent};--g1:${c.g1};--g2:${c.g2}">
-      <h1 class="splash-title">${id === "wave" ? c.label : `The ${c.label} Channel`}</h1>
+      <h1 class="splash-title">${standaloneTitle ? c.label : `The ${c.label} Channel`}</h1>
       <div class="splash-banner">${cells.join("")}</div>
       <div class="splash-btns">
         <button class="btn" type="button" data-home>Home</button>
@@ -546,7 +547,7 @@ function viewGrid(id) {
   const next = CATEGORY_ORDER[(i + 1) % CATEGORY_ORDER.length];
   scr.innerHTML = `
     <div class="strip" style="--dot:${c.accent}">
-      <span class="strip-name"><em>${c.label}</em>${id === "wave" ? "" : " Channel"}</span>
+      <span class="strip-name"><em>${c.label}</em>${["wave", "genre-playground"].includes(id) ? "" : " Channel"}</span>
       <button class="btn btn--sm channel-home" type="button" data-home aria-label="Home"><span>Home</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9.5a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5z"/><path d="M9.2 21v-6h5.6v6"/></svg></button>
     </div>
     ${isSplitLayout ? `<div class="grid grid--sub grid--channel-intro"><div class="channel-project-grid">${splitTiles.join("")}</div><aside class="channel-intro"><h1>${esc(c.introTitle || c.label)}</h1>${String(c.introText || "Placeholder text.").split(/\n\s*\n/).filter(Boolean).map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}</aside></div>` : `<div class="grid grid--sub">${pad(tiles)}</div>`}
@@ -556,6 +557,36 @@ function viewGrid(id) {
 
 /* The Plaza is intentionally a single-purpose channel: Start opens the
    embedded creator directly, rather than another grid of portfolio tiles. */
+let disposeCorolla;
+function viewGenrePlayground() {
+  clearProjectQuickNav();
+  document.title = "Genre Playground — Cristian Tassone";
+  document.body.className = "v-case v-genre-playground";
+  setDockHomeControl();
+  doc.innerHTML = `
+    <article class="case">
+      <nav class="feature-nav" aria-label="Genre Playground navigation">
+        <a class="feature-icon-btn" href="#/genre-playground" aria-label="Back to Genre Playground">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
+        </a>
+        <div class="feature-nav-actions">
+          <button class="feature-icon-btn feature-theme-btn" type="button" data-theme-toggle aria-label="enable dark mode">${THEME_ICON}</button>
+          <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
+        </div>
+      </nav>
+      <div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>
+    </article>`;
+  const stage = doc.querySelector(".corolla-stage");
+  const active = () => stage.isConnected && document.body.classList.contains("v-genre-playground");
+  import("../assets/corolla-gleam/bundle.js?v=15").then(({ mountCorolla }) => {
+    if (!active()) return;
+    disposeCorolla = mountCorolla(stage);
+    stage.classList.add("is-entering");
+  }).catch(() => {
+    if (active()) stage.textContent = "Corolla Gleam could not load.";
+  });
+}
+
 function viewMiiCreator() {
   clearProjectQuickNav();
   document.title = "The Plaza — Cristian Tassone";
@@ -714,7 +745,7 @@ function viewFeatureCase(p, channel = p.category) {
         <aside class="media-copy"><p>${esc(module.text || "A visual companion piece that carries the atmosphere of the project into a different space.")}</p></aside>
       </section>`
     : `<section class="project-media project-media--player project-media--spotify${layoutClass}">
-        <div class="media-frame media-frame--spotify${isSpotifyPlaylist(module.url) ? " media-frame--spotify-playlist" : ""}"><iframe src="${spotifyEmbed(module.url)}" title="${esc(p.title)} on Spotify" loading="lazy" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
+        <div class="media-frame media-frame--spotify${isSpotifyPlaylist(url) ? " media-frame--spotify-playlist" : ""}">${url ? `<iframe src="${esc(spotifyEmbed(url))}" title="${esc(p.title)} on Spotify" loading="lazy" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>` : '<div class="media-placeholder"><span>Spotify track coming soon</span></div>'}</div>
         <aside class="media-copy"><p>${esc(module.text || "A complete release, available to play here without leaving the project.")}</p></aside>
       </section>`;
   };
@@ -847,7 +878,7 @@ function parse() {
   const [cat, seg] = h.split("/");
   if (!CATEGORIES[cat]) return { name: "menu" };
   if (!seg) return { name: "splash", cat };
-  if (seg === "start") return cat === "wave" ? { name: "mii", cat } : { name: "grid", cat };
+  if (seg === "start") return { name: cat === "wave" ? "mii" : cat === "genre-playground" ? "genre-playground" : "grid", cat };
   // Slugs are the canonical project identity. Keeping the category check as
   // a fallback guard made browser-created projects open their channel when
   // metadata came from a different admin version.
@@ -856,11 +887,14 @@ function parse() {
 }
 
 function render(r) {
+  disposeCorolla?.();
+  disposeCorolla = null;
   window.clearTimeout(splashSwapTimer);
   heroVisibility?.disconnect();
   for (const container of [scr, doc]) container.querySelectorAll(".hero-loop").forEach((video) => video.pause());
   if (r.name === "case") viewCase(r.p, r.cat);
   else if (r.name === "mii") viewMiiCreator();
+  else if (r.name === "genre-playground") viewGenrePlayground();
   else if (r.name === "grid") viewGrid(r.cat);
   else if (r.name === "splash") viewSplash(r.cat);
   else viewMenu();

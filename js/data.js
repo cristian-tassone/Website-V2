@@ -62,9 +62,10 @@ const CATEGORIES = {
   wave: { label: "The Plaza", tagline: "create a character · join the crowd", g1: "#65bbed", g2: "#2b71c0", accent: "#3f94d1", icon: ICONS.wave },
 };
 /* Business is intentionally retained in the data, but temporarily hidden from the home channel screen. */
-const CATEGORY_ORDER = ["music", "video", "software", "sport", "data", "university", "gameface", "design", "wave", "about"];
+CATEGORIES["genre-playground"] = { label: "Genre Playground", tagline: "", g1: "#bd9df3", g2: "#6942a5", accent: "#8858c8", icon: '<path d="M7.7 8a4.4 4.4 0 0 1 8.8 0c0 3-4.5 3.4-4.5 6.3"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>' };
+const CATEGORY_ORDER = ["music", "video", "software", "sport", "data", "university", "gameface", "design", "wave", "about", "genre-playground"];
 const CHANNEL_PROJECT_ORDER = {
-  music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "song-second-life", "movie-score", "genre-composition", "tri6production", "music-distribution"],
+  music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "music-distribution", "lyric-synchronisation", "acoustic-sessions", "song-second-life", "movie-score", "genre-composition", "tri6production"],
   design: ["cover-art", "local-footy-hub-graphics", "map-posters", "music-posters"],
   sport: ["local-footy-hub", "sport-filming", "mpfnl-footy-show", "grand-final-coverage", "commentary-support", "multi-sport-experience"],
   software: ["scorebug", "dreamteam", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
@@ -90,6 +91,45 @@ const PROJECTS = [
 
   /* ================= MUSIC ================= */
   {
+    slug: "lyric-synchronisation",
+    title: "Lyric Sync",
+    tileTitle: "Lyric Sync",
+    category: "music",
+    year: "2020",
+    client: "admin",
+    role: "admin",
+    context: "Synchronising lyrics to my music releases across Spotify and other streaming platforms.",
+    cover: "assets/loops/lyric-synchronisation-hero.mp4",
+    body: ["As part of releasing music, I synchronise lyrics to my songs to create a more engaging and interactive listening experience across streaming platforms."],
+    pageModules: [
+      { type: "overview" },
+      { type: "story", title: "Lyric synchronisation", text: "As part of the music release process, I like to take the extra step of synchronising lyrics to my songs so listeners can follow along in real time on platforms such as Spotify. Although it's a relatively small part of releasing music, I think it adds another layer of engagement to a song and contributes to a more complete listening experience. The process involves carefully timing each line to match the vocal delivery, taking into consideration the phrasing, rhythm and pacing of the song." },
+      { type: "media", kind: "image", url: "assets/lyric-synchronisation-image-3.jpg", text: "Synced lyrics appear on streaming services" },
+      { type: "story", title: "Lyric videos", text: "Alongside synchronising lyrics for streaming platforms, I also create lyric videos using Final Cut Pro. This allows me to combine my music production and video editing skills, experimenting with typography, animations and visual styles that complement the sound and feel of each song." },
+      { type: "media", kind: "youtube", url: "https://www.youtube.com/watch?v=WLhzalJM6Lc&pp=ygUFeGF4dGw%3D", text: "A trippy lyric video I made" },
+    ],
+  },
+  {
+    slug: "acoustic-sessions",
+    title: "Acoustic Sessions",
+    tileTitle: "Acoustic Sessions",
+    category: "music",
+    year: "2026",
+    client: "personal",
+    role: "producer",
+    cover: "assets/loops/acoustic-sessions-hero.mp4",
+    context: "An ongoing exploration of acoustic music production through both traditional studio recording and AI-assisted experimentation.",
+    body: ["Acoustic Sessions is a collection of projects where I take a more stripped-back approach to music production. The project explores two very different workflows, with a particular focus on recording, mixing, mastering and creating natural-sounding acoustic music."],
+    pageModules: [
+      { type: "overview" },
+      { type: "story", title: "Studio sessions", text: "I'm revisiting a song I made a few years ago and building a new instrumental around a live acoustic guitar performance from a mate. This is the kind of studio work I love: shaping the arrangement with the player, finding the right microphone position and capturing a take that gives me something to build the mix around. I draw on the recording techniques I learnt at university, from getting the tone right at the source to deciding how much processing the performance actually needs. When I mix and master a recording like this, I'm listening for a clear, balanced sound that keeps the dynamics, texture and feel of the original take." },
+      { type: "media", kind: "spotify", url: "", text: "That song is coming soon..." },
+      { type: "story", title: 'AI acoustic "sessions"', text: "AI is a negative buzzword in the creative industry, particularly when it comes to music, and understandably so. However, for me, these projects were more of an exercise to challenge my mixing and mastering abilities. My most successful one involved recreating an existing acoustic cover using an AI-generated Olivia Rodrigo vocal. This left me with just two audio tracks to work with, a guitar and a vocal. Having fewer audio tracks doesn't necessarily make a song easier to mix and master. I'd argue that it can sometimes be harder because there's nowhere to hide imperfections, and there's a much greater emphasis on getting every little detail right. A lot of the enjoyment for me came from seeing how natural and realistic I could make the recording sound through my own mixing and mastering. I've experimented with a few other artists and songs with varying degrees of success, but ultimately, it's just a bit of fun and another way for me to exercise my skills as an audio engineer. I am making zero dollars from the AI music too so." },
+      { type: "media", kind: "spotify", url: "https://open.spotify.com/track/1ZMo85hv42v38Bb2SLOixW", text: "So the only AI here, is the converted vocal" },
+      { type: "media", kind: "youtube", url: "https://www.youtube.com/watch?v=6pmouy4GQXo&pp=ygUfdGhlIG5pZ2h0IHdlIG1ldCBhY291c3RpYyBjb3ZlctIHCQmoCAGHKiGM7w%3D%3D", text: "The source" },
+    ],
+  },
+  {
     slug: "music-distribution",
     title: "Music Distribution",
     category: "music",
@@ -97,15 +137,13 @@ const PROJECTS = [
     role: "Admin",
     client: "Various",
     context: "Managing independent music releases from distribution and quality checks through to catalogue upkeep and audience analysis.",
-    cover: null,
+    cover: "assets/loops/music-distribution-hero.mp4",
     pageModules: [
-      { type: "overview", copy: "There’s a fair bit of work that goes into getting music onto streaming platforms beyond simply uploading a song. Over the years, I’ve independently managed numerous releases for myself and Nastrokid, and even helped a few artists at school distribute their music back in high school. The process involves preparing audio and artwork deliverables, meeting technical file specifications and managing metadata, artist information, contributor credits and copyright details, all of which need to meet certain requirements before a release can be approved." },
-      { type: "media", kind: "image", url: "", text: "Distribution" },
+      { type: "overview", copy: "There’s a fair bit of work that goes into getting music onto streaming platforms beyond simply uploading a song. Over the years, I’ve independently managed numerous releases for myself and Nastrokid. The process involves preparing audio and artwork deliverables, meeting technical file specifications and managing metadata, artist information, contributor credits and copyright details." },
       { type: "story", title: "Release Management", text: "Having gone through this process numerous times, I’ve developed an efficient workflow for preparing, reviewing and submitting releases. This includes conducting the necessary data and quality checks, scheduling releases and accounting for approval times. I also manage the post-release side of things, including catalogue management, lyric synchronisation and ensuring releases are correctly presented across streaming platforms." },
-      { type: "media", kind: "image", url: "", text: "Artists" },
+      { type: "media", kind: "image", url: "assets/music-distribution-image-3.png", text: "Screenshot of the distribution software" },
       { type: "story", title: "Spotify for Artists", text: "I use Spotify for Artists to monitor the performance of my releases and gain a better understanding of my audience. The platform gives me access to a range of data, including streams, listeners, followers, saves, playlist additions and audience demographics. I particularly enjoy looking at where in the world people are listening, how they’re discovering my music and how individual releases perform over time. Given my interest in data and statistics, it’s another aspect of releasing music that I genuinely enjoy." },
-      { type: "media", kind: "image", url: "", text: "Spotify for Artists dashboard" },
-      { type: "gallery", items: [], placeholder: "Gallery screenshots coming soon" },
+      { type: "media", kind: "image", url: "assets/music-distribution-image-5.jpg", text: "Spotify for Artists app! Where I can see my listening data" },
     ],
   },
   {
@@ -169,8 +207,8 @@ const PROJECTS = [
     role: "producer",
     client: "Nastrokid",
     context: "My close mate who I often make music alongside.",
-    cover: "assets/hero-placeholder.svg",
-    tileMedia: "assets/hero-placeholder.svg",
+    cover: "assets/loops/nastrokid-hero.mp4",
+    tileMedia: "assets/loops/nastrokid-hero.mp4",
     body: ["Nastrokid is a Melbourne-based melodic rapper-singer with pop-inspired production. What sets him apart from other artists is the high standards he sets for himself when it comes to the presentation and creation of his music."],
     pageModules: [
       { type: "overview" },
@@ -356,8 +394,8 @@ const PROJECTS = [
     role: "direction · camera · edit",
     client: "with Tyler",
     context: "A school assignment that ended up being a hilarious mockumentary.",
-    cover: "assets/hero-placeholder.svg",
-    tileMedia: "assets/hero-placeholder.svg",
+    cover: "assets/loops/the-bullying-hero.mp4",
+    tileMedia: "assets/loops/the-bullying-hero.mp4",
     tileTitle: "bullying.com Documentary",
     caseStyle: "feature",
     body: [
@@ -871,8 +909,8 @@ const PROJECTS = [
     role: "photographer",
     client: "Collarts",
     context: "A smartphone photography assignment exploring perspective, scale and atmosphere through a series of photographs of Melbourne landmarks.",
-    cover: "assets/hero-placeholder.svg",
-    tileMedia: "assets/hero-placeholder.svg",
+    cover: "assets/loops/smartphone-hero.mp4",
+    tileMedia: "assets/loops/smartphone-hero.mp4",
     body: ["For this Collarts assignment, I created a six-image photography folio titled ‘There's Always a Bigger Fish’. Using only a smartphone, I photographed recognisable Melbourne landmarks from different perspectives, using the surrounding sky to emphasise their scale and create a darker, more atmospheric look."],
     pageModules: [
       { type: "overview" },
@@ -919,8 +957,8 @@ const PROJECTS = [
     role: "producer",
     client: "Collarts",
     context: "A five-track EP created for my final trimester at Collarts, exploring my own electronic production style through short, atmospheric, drumless interludes.",
-    cover: "assets/hero-placeholder.svg",
-    tileMedia: "assets/hero-placeholder.svg",
+    cover: "assets/loops/t-hero.mp4",
+    tileMedia: "assets/loops/t-hero.mp4",
     body: ["For my Trimester 6 Production assignment at Collarts, I created my Tri 6 - Portfolio, a five-track EP featuring short, experimental electronic interludes. Working one-on-one with my lecturer throughout the trimester, I focused on developing my own sound through thick basses, halftime influences, creative sound design and vocal contributions from Nastrokid, alongside a track featuring sampled Juice WRLD vocals."],
     pageModules: [
       { type: "overview" },
@@ -994,6 +1032,7 @@ PROJECTS.push(
   placeholderProject("equipment-software", "Equipment & Software", "about", "The cameras, production tools and software behind my work."),
   placeholderProject("contact-me", "Contact Me", "about", "Get in touch about creative work, sport media, software or a collaboration.")
 );
+PROJECTS.find((project) => project.slug === "contact-me").cover = "assets/loops/contact-me-hero.mp4";
 
 /* ---------------- DATA CHANNEL — first complete project pass ---------------- */
 function replaceProject(slug, replacement) {
@@ -1166,47 +1205,61 @@ Object.assign(PROJECTS.find((project) => project.slug === "stat-deck"), {
 /* ---------------- ABOUT CHANNEL ---------------- */
 replaceProject("skills-capabilities", {
   slug: "skills-capabilities", title: "Skills & Capabilities", tileTitle: "Skills & Capabilities", category: "about", year: "2017 — now", role: "creative · technical · analytical", client: "personal development",
-  context: "The creative, technical and analytical skills I have developed by studying, working and consistently making things.", cover: null, body: [],
+  context: "My skill set is deliberately broad.", cover: "assets/loops/skills-capabilities-hero.mp4",
+  body: ["I work across music production, filming, editing, graphic design, sports media, data analysis and the custom software that supports those areas. That range comes from being curious enough to try things, then sticking with them long enough to make them useful."],
   pageModules: [
-    { type: "overview", summary: "My skill set is deliberately broad. I work across music production, filming, editing, graphic design, sports media, data analysis and the custom software that supports those areas. That range comes from being curious enough to try things, then sticking with them long enough to make them useful." },
-    { type: "media", kind: "image", url: "assets/about-skills-image.png", text: "A Collarts studio session, where I developed hands-on recording, production and engineering skills." },
+    { type: "overview" },
     { type: "story", title: "Built by making", text: "Music production gave me a strong technical foundation: recording, mixing, mastering, sound design and working with tools such as Logic Pro and Pro Tools. From there, I kept expanding into visual work, learning to film, edit and build graphics that support the music and sport projects I was already involved in.\n\nMore recently, I have combined that creative side with sport statistics, Excel, AI-assisted development and web tools. I enjoy being able to move between the idea, the analysis and the finished result instead of treating each part as a completely separate job." },
+    { type: "media", kind: "image", url: "assets/skills-capabilities-image-3.jpg", text: "I make stuff" },
+    { type: "story", title: "Learn more", text: "Click through my project channels to see the kind of stuff I make in my spare time..." },
   ], credits: [],
 });
 
 replaceProject("achievements", {
-  slug: "achievements", title: "Achievements", tileTitle: "Achievements", category: "about", year: "2017 — now", role: "creative · technical", client: "personal milestones",
-  context: "A few milestones that reflect the skills, opportunities and projects I am most proud of so far.", cover: null, body: [],
+  slug: "achievements", title: "Achievements", tileTitle: "Achievements", category: "about", year: "2021–2023", role: "student", client: "university",
+  context: "The achievements I value most are the ones that have come from turning a personal interest into real work.",
+  cover: "assets/loops/achievements-hero.mp4",
+  body: ["That includes graduating from Collarts, contributing across GameFace broadcasts and production, building tools that get used in a live sporting context, and seeing music projects reach an audience."],
   pageModules: [
-    { type: "overview", summary: "The achievements I value most are the ones that have come from turning a personal interest into real work. That includes graduating from Collarts, contributing across GameFace broadcasts and production, building tools that get used in a live sporting context, and seeing music projects reach an audience." },
+    { type: "overview" },
     { type: "media", kind: "image", url: "assets/about-achievements-image.png", text: "Graduating from Collarts with a Bachelor of Arts in Music Production in 2023." },
-    { type: "story", title: "Moments that have mattered", text: "Completing my degree gave me confidence in the studio and a clearer sense of the kind of work I wanted to make. It also connected the technical side of music with the creative side, which has carried into every other project on this site.\n\nI am equally proud of the practical work since then: helping cover local football, getting music played on Triple R, making content with mates, and building software such as the Scorebug and How2Win tools. None of those moments happened in isolation, but together they show how much can come from following an idea and improving it over time." },
+    { type: "story", title: "My Bachelor’s degree", text: "Completing my degree gave me confidence in the studio and a clearer sense of the kind of work I wanted to make. It also connected the technical side of music with the creative side, which has carried into every other project on this site. Learning how the music industry works behind the scenes gave me a better idea of what to expect in my professional life." },
   ], credits: [],
 });
 
 replaceProject("career-ambitions", {
   slug: "career-ambitions", title: "Career Ambitions", tileTitle: "Career Ambitions", category: "about", year: "now → next", role: "creative · sport media · software", client: "the future",
-  context: "The kind of work I want to keep building towards across creative production, sport media and technology.", cover: null, body: [],
+  context: "I want to keep working in roles where creative production, sport and technology overlap. Keeping my scope broad will help that for sure.",
+  cover: "assets/loops/career-ambitions-hero.mp4",
+  body: ["I am interested in making the sports-media experience feel more thoughtful, whether that is through better broadcasts, stronger storytelling, useful analysis or tools that give people more information in the moment. And I'm a sucker for creating original content. Whether that be visually, or sonically."],
   pageModules: [
-    { type: "overview", summary: "I want to keep working in roles where creative production, sport and technology overlap. I am interested in making the local sports-media experience feel more thoughtful, whether that is through better broadcasts, stronger storytelling, useful analysis or tools that give people more information in the moment." },
-    { type: "media", kind: "image", url: "assets/about-ambitions-image.jpg", text: "Working in the commentary box during a GameFace local-football broadcast." },
-    { type: "story", title: "Keeping the range, going deeper", text: "My goal is not to narrow myself to one type of work too early. I like being able to film a game, prepare data for commentators, create the graphics, produce the edit and build a tool that makes part of the process better. The variety is what keeps me interested and gives me a more useful perspective on a project.\n\nOver time, I want to take on more responsibility in sports media and creative technology, keep developing products such as the Scorebug, and collaborate with people who care about improving local sport and creative work. I want the work to stay practical, original and genuinely useful." },
+    { type: "overview" },
+    { type: "story", title: "Making work my own", text: "Some of my favourite work at GameFace has come from ideas I took it upon myself to build, like the Scorebug and the tools I use to work with footy stats. I enjoy figuring out how to make a job easier or more interesting. If the tools I’m given don’t quite do what I need, I’d rather see if I can build my own. That could be something as simple as a rostering tool that helps me keep track of who’s worked which shifts." },
+    { type: "story", title: "The vision", text: "In ten years, I’d like to be doing work I enjoy enough that a good day hardly feels like work. I’d love for software and music to become part of how I make a living, and to have the flexibility to run with my own ideas. I don’t have a specific job title in mind. I’d rather be somewhere I can keep making things, solve problems my own way and still enjoy the process." },
+    { type: "media", kind: "image", url: "assets/career-ambitions-image-4.png", text: "Deal or No Deal" },
+    { type: "media", kind: "image", url: "assets/career-ambitions-image-5.png", text: "Ah" },
+    { type: "media", kind: "image", url: "assets/career-ambitions-image-6.png", text: "Sorry" },
+    { type: "media", kind: "image", url: "assets/career-ambitions-image-7.png", text: "Okay" },
   ], credits: [],
 });
 
 replaceProject("experience", {
   slug: "experience", title: "Experience", tileTitle: "Experience", category: "about", year: "2017 — now", role: "production · camera · data", client: "GameFace · independent",
-  context: "Hands-on experience across local sports production, creative projects, music and technical problem-solving.", cover: null, body: [],
+  context: "Most of my experience has been hands-on.", cover: "assets/loops/experience-hero.mp4",
+  body: ["At GameFace, I have worked across camera operation, studio and broadcast production, live scoring, graphics, statistics and content preparation. Outside those roles, I have kept building music, video, design and software projects independently."],
   pageModules: [
-    { type: "overview", summary: "Most of my experience has been hands-on. At GameFace, I have worked across camera operation, studio and broadcast production, live scoring, graphics, statistics and content preparation. Outside those roles, I have kept building music, video, design and software projects independently." },
+    { type: "overview" },
     { type: "experience", title: "Experience", items: [
       { period: "2025 — now", role: "Team Leader", org: "GameFace Media", points: ["Support camera operators across designated regions on game day", "Run camera-operation training for new team members", "Assist with producing the SFNL Footy Show on Monday nights"] },
       { period: "2024 — 2025", role: "Camera Operator", org: "GameFace Media", points: ["Film Australian Rules games across metro Melbourne leagues", "Deliver and upload game footage to the server on deadline", "Liaise with match-day officials and umpires"] },
       { period: "2022 — now", role: "Warehouse", org: "Nason Engine Parts", points: ["Order picking, finished-goods production and assembly", "Coordinate stock takes and work across departments"] },
       { period: "2017 — now", role: "Team Member", org: "Coles Supermarkets", points: ["Vendor-goods receipt and stock replenishment", "Cross-skilled across multiple departments"] },
     ] },
-    { type: "media", kind: "image", url: "assets/sport-filming-gallery-2-1.png", text: "In the MPFNL Grand Final commentary box, supporting the live broadcast." },
-    { type: "story", title: "Learning in real environments", text: "Working in local sport has taught me to be reliable on game day, communicate clearly and understand how many moving parts sit behind a finished broadcast. It has also given me a place to test ideas in the real world, from on-screen graphics and live ladders to data handoffs for commentators.\n\nAlongside that, my independent projects have kept me developing. Collaborating with musicians, filming friends, studying production and building small tools has meant I have never had to wait for a perfect brief before learning something new. That mix of structured work and self-directed projects is the experience I want to keep building on." },
+    { type: "story", title: "GameFace - Team Leader", text: "Working in local sport has taught me to be reliable on game day, communicate clearly and understand how many moving parts sit behind a finished broadcast. It has also given me a place to test ideas in the real world, from on-screen graphics and live ladders to data handoffs for commentators." },
+    { type: "media", kind: "image", url: "assets/experience-image-4.png", text: "View from the commentary box, MPFNL Grand Final Day" },
+    { type: "story", title: "Nason - Warehouse", text: "My main responsibilities in the warehouse are carrying out rolling stocktakes and putting stock away in the correct locations. Stocktake can be tedious, especially when counts don’t match, but it’s taught me to stay focused through repetitive work, double-check my counts and work through discrepancies." },
+    { type: "media", kind: "image", url: "assets/experience-image-6.png", text: "Exactly 1 tonne" },
+    { type: "story", title: "Coles - Supermarkets", text: "I've worked at Coles for 10 years. The only reason I want to highlight it is because it is a good example of my work ethic. Good staff discount too." },
   ], credits: [],
 });
 
