@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Pocket Radio</title>
+<base href="../../">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;500;700;800;900&display=swap" rel="stylesheet">
+<script>
+  /* Match the portfolio before first paint; the channel follows later toggles. */
+  (function () {
+    var dark = false;
+    try {
+      dark = window.parent !== window
+        ? window.parent.document.documentElement.dataset.theme === "dark"
+        : localStorage.getItem("ct-theme") === "dark";
+    } catch (e) {}
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<style>
+  /* =========================================================
+     Tokens
+     ========================================================= */
+  :root {
+    --font: "M PLUS Rounded 1c", "Nunito", "SF Pro Rounded", ui-rounded, "Segoe UI Rounded",
+            "Segoe UI", system-ui, -apple-system, sans-serif;
+    --cyan: #5cc4e8;
+    --needle: #ff5b3a;
+    --onair: #e5484d;
+    --accent: var(--cyan);
+  }
+  :root, :root[data-theme="light"] {
+    --page-1: #e9eaec; --page-2: #dbdcdf;
+    --case-hi: #fbfcfd; --case-lo: #dce0e5; --case-line: rgba(255, 255, 255, .7);
+    --ink: #434c52; --ink-soft: #5c656b; --ink-faint: #8f989e;
+    --bezel-hi: #ffffff; --bezel-lo: #c6ccd3;
+    --screen-1: #f4fafc; --screen-2: #dcecf3;
+    --scan: rgba(255, 255, 255, .3);
+    --scrim: rgba(249, 251, 252, .94); --scrim-mid: rgba(249, 251, 252, .62);
+    --read-ink: #263035; --read-soft: #485258; --lcd: #146a92; --lcd-bg: rgba(255, 255, 255, .75);
+    --panel-hi: #f9fafb; --panel-lo: #d3d9df;
+    --btn-hi: #ffffff; --btn-lo: #dde3e9; --btn-edge: rgba(110, 126, 140, .38); --btn-ink: #3f484e;
+    --gloss: rgba(255, 255, 255, .95);
+    --glass-1: #f6fbfd; --glass-2: #e2edf2; --tick: #6f7a80;
+    --focus: #0d6d99;
+    --shadow: rgba(55, 72, 88, .2);
+    --rim: rgba(92, 196, 232, .45);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --page-1: #0f141b; --page-2: #0b0f14;
+    --case-hi: #2a3441; --case-lo: #141a22; --case-line: rgba(140, 205, 240, .05);
+    --ink: #dce8f0; --ink-soft: #a9bbc7; --ink-faint: #6f8291;
+    --bezel-hi: #34404e; --bezel-lo: #0f141b;
+    --screen-1: #112130; --screen-2: #070d14;
+    --scan: rgba(0, 0, 0, .26);
+    --scrim: rgba(6, 12, 19, .9); --scrim-mid: rgba(6, 12, 19, .55);
+    --read-ink: #eef9ff; --read-soft: #bccdd8; --lcd: #84dfff; --lcd-bg: rgba(111, 214, 255, .1);
+    --panel-hi: #283340; --panel-lo: #131921;
+    --btn-hi: #3a4859; --btn-lo: #19212b; --btn-edge: rgba(111, 214, 255, .3); --btn-ink: #e3f0f7;
+    --gloss: rgba(255, 255, 255, .13);
+    --glass-1: #0d1821; --glass-2: #08111a; --tick: #8ea5b4;
+    --focus: #8fe3ff;
+    --shadow: rgba(0, 0, 0, .55);
+    --rim: rgba(111, 214, 255, .5);
+    color-scheme: dark;
+  }
+
+  /* =========================================================
+     Base
+     ========================================================= */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: var(--font);
+    color: var(--ink);
+    background: repeating-linear-gradient(180deg, var(--page-1) 0 2px, var(--page-2) 2px 4px);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+  svg { display: block; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+
+  /* =========================================================
+     The radio casing
+     ========================================================= */
+  .radio {
+    position: relative;
+    display: flex; flex-direction: column;
+    width: 100%; max-width: 440px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    background: linear-gradient(180deg, var(--case-hi), var(--case-lo));
+    isolation: isolate;
+  }
+  /* pale brushed scanlines on the casing */
+  .radio::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    border-radius: inherit;
+    background: repeating-linear-gradient(180deg, var(--case-line) 0 1px, transparent 1px 3px);
+  }
+
+  /* ---------- header ---------- */
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: max(8px, env(safe-area-inset-top)) 14px 6px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    font-size: 15px; font-weight: 800; letter-spacing: .02em; color: var(--ink-soft);
+  }
+  .brand-dot {
+    flex: none; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 0 3px rgba(92, 196, 232, .22), 0 0 8px var(--cyan);
+  }
+  .top-actions { display: flex; gap: 8px; flex: none; }
+
+  /* ---------- glossy buttons ---------- */
+  .gloss {
+    position: relative;
+    background:
+      radial-gradient(ellipse 80% 52% at 50% 6%, var(--gloss) 0 58%, transparent 62%),
+      linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
+    border: 1px solid var(--btn-edge);
+    box-shadow: 0 3px 8px var(--shadow), 0 1px 0 rgba(255, 255, 255, .35) inset;
+    color: var(--btn-ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .gloss:active { transform: translateY(1px) scale(.98); box-shadow: 0 1px 3px var(--shadow), inset 0 2px 6px var(--shadow); }
+  @media (hover: hover) {
+    .gloss:hover { box-shadow: 0 3px 8px var(--shadow), 0 0 0 2px var(--rim); }
+  }
+  .round-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .round-btn svg { width: 22px; height: 22px; }
+
+  /* =========================================================
+     The screen (the big preview)
+     ========================================================= */
+  main { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .screen-wrap {
+    flex: 1 1 auto; min-height: 168px;
+    display: flex;
+    padding: 2px 14px 14px;
+  }
+  .bezel {
+    flex: 1; display: flex; padding: 6px; border-radius: 30px;
+    background: linear-gradient(180deg, var(--bezel-lo), var(--bezel-hi));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .6), 0 6px 18px var(--shadow) inset;
+  }
+  .screen {
+    position: relative; flex: 1; overflow: hidden; isolation: isolate;
+    border-radius: 24px;
+    background: radial-gradient(130% 90% at 50% 30%, var(--screen-1), var(--screen-2));
+    box-shadow: inset 0 0 0 1px var(--cyan), inset 0 0 22px rgba(92, 196, 232, .25);
+  }
+  [data-theme="dark"] .screen {
+    box-shadow: inset 0 0 0 1px var(--cyan), inset 0 0 34px rgba(111, 214, 255, .28), 0 0 26px rgba(92, 196, 232, .18);
+  }
+  .art { position: absolute; inset: 0; transition: opacity .25s ease, filter .25s ease; }
+  .art-layer { position: absolute; inset: 0; opacity: 0; transition: opacity .22s ease; }
+  .art-layer.in { opacity: 1; }
+  .art svg, .art img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Artwork motion: slow loops that run only while a station is on air.
+     Stopped or paused they hold still; reduced motion removes them. */
+  .art .an { animation-play-state: paused !important; }
+  .screen[data-state="playing"] .art .an { animation-play-state: running !important; }
+  .art .fb { transform-box: fill-box; transform-origin: center; }
+  .art .vb { transform-box: view-box; }
+  @keyframes an-breathe { from { transform: scale(1); } to { transform: scale(1.05); } }
+  @keyframes an-halo    { from { transform: scale(.94); opacity: .7; } to { transform: scale(1.1); opacity: 1; } }
+  @keyframes an-drift   { from { transform: translate(-28px, 4px); } to { transform: translate(28px, -4px); } }
+  @keyframes an-rain    { to { transform: translate(-145px, 400px); } }
+  @keyframes an-rise    { from { transform: translateY(18px); } to { transform: translateY(-10px); } }
+  @keyframes an-floor   { from { transform: translateY(0); opacity: 0; } 18% { opacity: 1; } to { transform: translateY(160px); opacity: 1; } }
+  @keyframes an-stripes { to { transform: translateY(-13px); } }
+  @keyframes an-wander-a { from { transform: translate(-14px, 8px); } to { transform: translate(16px, -10px); } }
+  @keyframes an-wander-b { from { transform: translate(12px, 10px); } to { transform: translate(-16px, -8px); } }
+  @keyframes an-wander-c { from { transform: translate(0, -12px); } to { transform: translate(8px, 12px); } }
+  @keyframes an-ring    { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.07); opacity: .4; } }
+  @keyframes an-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+  @keyframes an-spin    { to { transform: rotate(360deg); } }
+  @keyframes an-glow    { from { opacity: .7; } to { opacity: 1; } }
+  @keyframes an-float   { from { transform: translateY(8px); } to { transform: translateY(-14px); } }
+  @keyframes an-sway    { from { transform: translateX(-22px); } to { transform: translateX(22px); } }
+  @keyframes an-rays    { from { transform: scale(.96); opacity: .7; } to { transform: scale(1.04); opacity: 1; } }
+  [data-theme="dark"] .art { filter: saturate(1.08) brightness(.82); }
+
+  /* scanlines + glass highlight over the art, under the text */
+  .scan {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 34%),
+      repeating-linear-gradient(180deg, var(--scan) 0 1px, transparent 1px 3px);
+  }
+  [data-theme="dark"] .scan {
+    background:
+      radial-gradient(90% 60% at 50% 35%, rgba(120, 220, 255, .14), transparent 70%),
+      linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 30%),
+      repeating-linear-gradient(180deg, var(--scan) 0 1px, transparent 1px 3px);
+  }
+
+  /* Readout: text sits straight on the artwork over a soft fade */
+  .readout {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    padding: 64px 18px 18px;
+    background: linear-gradient(0deg, var(--scrim) 0%, var(--scrim) 34%, var(--scrim-mid) 66%, transparent 100%);
+    color: var(--read-ink);
+  }
+  .readout-row {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    column-gap: 12px; row-gap: 4px;
+  }
+  .station { min-width: 0; min-height: 1.08em; transition: opacity .12s linear; font-size: 28px; line-height: 1.08; font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .freq {
+    flex: none; padding: 3px 8px 2px; border-radius: 8px;
+    font-size: 15px; line-height: 1.2; font-weight: 800; letter-spacing: .08em; font-variant-numeric: tabular-nums;
+    color: var(--lcd); background: var(--lcd-bg);
+    box-shadow: inset 0 0 0 1px rgba(92, 196, 232, .4);
+  }
+  [data-theme="dark"] .freq { text-shadow: 0 0 10px rgba(111, 214, 255, .6); }
+  .status {
+    display: flex; align-items: center; gap: 7px; margin-top: 7px;
+    font-size: 13px; font-weight: 700; color: var(--read-soft);
+  }
+  .status:empty { display: none; }   /* only problems get a line */
+
+  /* Between stations: rolling static over the artwork, under the text.
+     Opacity follows signal strength (set from JS). */
+  .snow {
+    position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px,
+      repeating-linear-gradient(180deg, rgba(255, 255, 255, .4) 0 1px, rgba(0, 0, 0, .28) 1px 3px),
+      #8fa3ad;
+  }
+  [data-theme="dark"] .snow { filter: brightness(.55) contrast(1.15); }
+  .snow.on { animation: snow-roll .42s steps(1, end) infinite; }
+  @keyframes snow-roll {
+    0%   { background-position: 0 0, 0 0, 0 0; }
+    25%  { background-position: -37px 21px, 0 1px, 0 0; }
+    50%  { background-position: 53px -41px, 0 2px, 0 0; }
+    75%  { background-position: -19px 66px, 0 1px, 0 0; }
+  }
+  .screen[data-state="error"] .status,
+  .screen[data-state="blocked"] .status { color: #b4232a; }
+  [data-theme="dark"] .screen[data-state="error"] .status,
+  [data-theme="dark"] .screen[data-state="blocked"] .status { color: #ff9a9e; }
+
+  /* thin non-interactive progress line */
+  .progress {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 3;
+    background: rgba(92, 196, 232, .2); opacity: 0; transition: opacity .2s;
+    pointer-events: none;
+  }
+  .screen[data-state="playing"] .progress,
+  .screen[data-state="paused"] .progress,
+  .screen[data-state="ended"] .progress { opacity: 1; }
+  .progress span {
+    display: block; height: 100%; background: var(--cyan);
+    transform-origin: 0 50%; transform: scaleX(0);
+    box-shadow: 0 0 6px var(--cyan);
+    transition: transform .25s linear;
+  }
+
+  /* tuning static: over the display only */
+  .static {
+    position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px 180px,
+      repeating-linear-gradient(180deg, rgba(255, 255, 255, .45) 0 1px, rgba(0, 0, 0, .3) 1px 3px),
+      #9fb3bd;
+  }
+  .static.is-static { animation: static-burst 360ms steps(1, end); }
+  .static.is-flicker { animation: static-flicker 200ms steps(1, end); }
+  @keyframes static-burst {
+    0%   { opacity: .96; background-position: 0 0, 0 0, 0 0; }
+    18%  { opacity: .88; background-position: -46px 31px, 0 2px, 0 0; }
+    36%  { opacity: .92; background-position: 63px -22px, 0 1px, 0 0; }
+    54%  { opacity: .66; background-position: -71px -54px, 0 3px, 0 0; }
+    72%  { opacity: .38; background-position: 24px 77px, 0 0, 0 0; }
+    88%  { opacity: .16; background-position: -12px 9px, 0 2px, 0 0; }
+    100% { opacity: 0; }
+  }
+  @keyframes static-flicker {
+    0%   { opacity: .32; background-position: 0 0, 0 0, 0 0; }
+    35%  { opacity: .12; background-position: 40px -30px, 0 2px, 0 0; }
+    65%  { opacity: .22; background-position: -50px 20px, 0 1px, 0 0; }
+    100% { opacity: 0; }
+  }
+
+  /* =========================================================
+     Control panel
+     ========================================================= */
+  .panel {
+    position: relative; flex: none;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 26px 16px max(14px, env(safe-area-inset-bottom));
+    border-radius: 50% 50% 0 0 / 30px 30px 0 0;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 22px),
+      linear-gradient(180deg, var(--panel-hi), var(--panel-lo));
+    box-shadow: 0 -1px 0 var(--btn-edge), 0 -10px 24px var(--shadow);
+  }
+  [data-theme="dark"] .panel {
+    background:
+      linear-gradient(180deg, rgba(111, 214, 255, .1), rgba(111, 214, 255, 0) 18px),
+      linear-gradient(180deg, var(--panel-hi), var(--panel-lo));
+    box-shadow: 0 -1px 0 rgba(111, 214, 255, .35), 0 -10px 24px var(--shadow);
+  }
+
+  /* ---------- tuning dial ---------- */
+  .tuner {
+    position: relative; height: 56px; border-radius: 28px;
+    background: linear-gradient(180deg, var(--glass-2), var(--glass-1));
+    box-shadow: inset 0 2px 6px var(--shadow), inset 0 0 0 1px var(--btn-edge), 0 1px 0 rgba(255, 255, 255, .5);
+    cursor: ew-resize;
+    touch-action: pan-y pinch-zoom;
+    -webkit-user-select: none; user-select: none;
+  }
+  .tuner:focus-visible { outline-offset: 4px; }
+  .tuner-track { position: absolute; left: 24px; right: 24px; top: 0; bottom: 0; }
+  .tick {
+    position: absolute; top: 13px; width: 1px; height: 7px;
+    background: var(--tick); opacity: .55; transform: translateX(-50%);
+  }
+  .tick.major { height: 12px; width: 2px; opacity: .85; }
+  .tick-label {
+    position: absolute; bottom: 7px; transform: translateX(-50%);
+    font-size: 10px; font-weight: 800; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+  }
+  .mark {
+    position: absolute; top: 5px; width: 6px; height: 6px; border-radius: 50%;
+    transform: translateX(-50%);
+    background: transparent; border: 1.5px solid var(--cyan);
+  }
+  .mark.on { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+  .needle {
+    position: absolute; top: 4px; bottom: 4px; left: 0; width: 3px; border-radius: 2px;
+    transform: translateX(-50%);
+    background: var(--needle); box-shadow: 0 0 8px rgba(255, 91, 58, .55);
+    transition: left .22s cubic-bezier(.3, 1.4, .5, 1);
+  }
+  .needle::before {
+    content: ""; position: absolute; top: -2px; left: 50%; width: 11px; height: 11px;
+    border-radius: 50%; transform: translateX(-50%);
+    background: radial-gradient(circle at 40% 35%, #fff 0 18%, var(--needle) 22%);
+    box-shadow: 0 1px 3px var(--shadow);
+  }
+  .tuner.dragging .needle { transition: none; }
+
+  /* ---------- play row ---------- */
+  .play-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .grille {
+    flex: 1; max-width: 110px; height: 46px; border-radius: 16px; opacity: .55;
+    background: radial-gradient(circle, var(--tick) 1.5px, transparent 2px) 0 0 / 9px 9px;
+  }
+  .play {
+    flex: none; width: 80px; height: 80px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    box-shadow: 0 0 0 5px var(--rim), 0 6px 14px var(--shadow), 0 1px 0 rgba(255, 255, 255, .35) inset;
+  }
+  .play:active { box-shadow: 0 0 0 5px var(--rim), inset 0 3px 8px var(--shadow); }
+  .play svg { width: 30px; height: 30px; }
+
+  /* ---------- presets ---------- */
+  .presets {
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px;
+    justify-items: center;
+  }
+  .preset {
+    position: relative;
+    width: 100%; max-width: 52px; min-width: 44px; aspect-ratio: 1;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  .preset[aria-pressed="true"] {
+    background: linear-gradient(#cef1ff, #8cd4ef);
+    color: #214a5c;
+    box-shadow: inset 0 1px 3px #ffffff9e, 0 0 0 1px #58bddf, 0 .2rem .45rem var(--shadow);
+  }
+  .preset.previewing:not([aria-pressed="true"]) { box-shadow: 0 0 0 1px var(--cyan), inset 0 0 .35rem var(--rim); }
+  .mark.near { transform: translateX(-50%) scale(1.5); }
+
+  /* Narrow phones: two rows of four keep each target at least 44 px. */
+  @media (max-width: 434px) {
+    .presets { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
+  }
+  /* Short screens: tighten the panel a little, the screen shrinks first */
+  @media (max-height: 640px) {
+    .panel { gap: 10px; padding-top: 24px; }
+    .tuner { height: 50px; }
+    .tick { top: 11px; }
+    .tick-label { bottom: 5px; }
+    .play { width: 70px; height: 70px; }
+    .play svg { width: 26px; height: 26px; }
+    .screen-wrap { min-height: 150px; padding-bottom: 12px; }
+    .readout { padding: 44px 14px 13px; }
+    .station { font-size: 22px; }
+    .freq { font-size: 13px; }
+    .status { margin-top: 5px; font-size: 12px; }
+    .grille { height: 34px; max-width: 72px; }
+  }
+
+  /* Desktop: same radio, sitting on the desk */
+  @media (min-width: 600px) and (min-height: 640px) {
+    body { display: grid; place-items: center; padding: 24px; }
+    .radio {
+      width: 420px;
+      min-height: min(860px, calc(100vh - 48px));
+      min-height: min(860px, calc(100dvh - 48px));
+      border-radius: 44px;
+      box-shadow: 0 0 0 1px var(--btn-edge), 0 30px 60px var(--shadow), 0 0 0 6px rgba(255, 255, 255, .25);
+    }
+    .top { padding-top: 16px; padding-left: 20px; padding-right: 20px; }
+    .panel { border-radius: 50% 50% 44px 44px / 30px 30px 44px 44px; padding-bottom: 20px; }
+  }
+  [data-theme="dark"] .radio { box-shadow: 0 0 0 1px rgba(111, 214, 255, .18), 0 30px 60px rgba(0, 0, 0, .6); }
+  @media (max-width: 599px), (max-height: 639px) {
+    [data-theme="dark"] .radio { box-shadow: none; }
+  }
+
+  /* Portfolio skin: the artwork, screen treatment and tuning logic are shared
+     with the original radio; only the surrounding controls are restyled. */
+  :root {
+    --font: "M PLUS Rounded 1c", "Nunito", "Segoe UI Rounded", system-ui, sans-serif;
+    --btn-hi: #fff; --btn-lo: #e1e4e7; --btn-ink: #667076;
+    --panel-hi: #eceef0; --panel-lo: #dcdee1;
+    --needle: #2785ac;
+  }
+  :root[data-theme="dark"] {
+    --btn-hi: #3a4a51; --btn-lo: #222b30; --btn-ink: #dcebef;
+    --panel-hi: #35464e; --panel-lo: #202b30;
+    --needle: #8fe2f8;
+  }
+  body { display: block; padding: 0; background: transparent; scrollbar-width: none; }
+  .radio, [data-theme="dark"] .radio {
+    width: 100%; max-width: 42rem; min-height: 100vh; min-height: 100dvh;
+    padding: 0; border-radius: 0; background: transparent; box-shadow: none;
+  }
+  .radio::before { display: none; }
+  .screen-wrap { padding: 3px 4px clamp(.55rem, 2vmin, 1rem); }
+  .bezel {
+    border-radius: clamp(1rem, 4vw, 1.6rem);
+    padding: clamp(3px, 1.2vw, 6px);
+    box-shadow: inset 0 6px 18px var(--shadow);
+  }
+  .screen, [data-theme="dark"] .screen {
+    border-radius: clamp(.8rem, 3.5vw, 1.25rem);
+    box-shadow: none;
+  }
+  .freq { font-family: inherit; font-variant-numeric: tabular-nums; }
+  .panel, [data-theme="dark"] .panel {
+    margin: 0 3px 3px;
+    gap: clamp(.55rem, 1.6vmin, .9rem);
+    padding: clamp(1rem, 3vmin, 1.65rem) clamp(.55rem, 3vw, 1.2rem) .7rem;
+    border-radius: 44% 44% 1.05rem 1.05rem / 16px 16px 1.05rem 1.05rem;
+    background: linear-gradient(var(--panel-hi), var(--panel-lo));
+    box-shadow: 0 .28rem .45rem var(--shadow);
+  }
+  .gloss {
+    border: 0; background: linear-gradient(var(--btn-hi), var(--btn-lo));
+    box-shadow: 0 0 0 1px var(--cyan), 0 .3rem .6rem var(--shadow), inset 0 .22rem .37rem var(--gloss);
+  }
+  .gloss:active { box-shadow: 0 0 0 1px var(--cyan), inset 0 2px 6px var(--shadow); }
+  @media (hover: hover) {
+    .gloss:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--cyan), 0 .4rem .75rem var(--shadow), inset 0 .22rem .37rem var(--gloss); }
+  }
+  .tuner {
+    background: linear-gradient(var(--btn-lo), var(--glass-1));
+    box-shadow: inset 0 2px 5px var(--shadow), inset 0 0 0 1px var(--rim);
+  }
+  .tuner-track::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 34%; height: 2px;
+    border-radius: 2px; background: var(--tick); opacity: .34;
+  }
+  .tuner-track .mark {
+    top: 34%; width: 5px; height: 5px;
+    border: 0; background: var(--tick); transform: translate(-50%, -30%);
+  }
+  .tuner-track .mark:is(.on, .near) { background: var(--cyan); }
+  .needle { top: 34%; bottom: auto; height: 0; box-shadow: none; }
+  .needle::before {
+    top: 1px; width: 15px; height: 15px; transform: translate(-50%, -50%);
+    background: linear-gradient(var(--btn-hi), var(--btn-lo));
+    box-shadow: 0 0 0 2px var(--needle), 0 2px 5px var(--shadow);
+  }
+  .play-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: .7rem; }
+  .play-row .grille {
+    width: min(78%, 5.25rem); height: auto; aspect-ratio: 21 / 8; margin: auto;
+    border-radius: .55rem; color: var(--tick); background: var(--glass-2);
+    box-shadow: inset 0 1px 3px var(--shadow); opacity: .62;
+  }
+  .play { width: clamp(56px, 12dvh, 72px); height: clamp(56px, 12dvh, 72px); }
+  .play svg { width: 48%; height: 48%; }
+  .preset { font-size: .92rem; max-width: 46px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="radio" id="radio">
+  <main>
+    <section class="screen-wrap" aria-label="Radio display">
+      <div class="bezel">
+        <div class="screen" id="screen" data-state="ready">
+          <div class="art" id="art" aria-hidden="true"></div>
+          <div class="scan" aria-hidden="true"></div>
+          <div class="snow" id="snow" aria-hidden="true"></div>
+          <div class="readout">
+            <div class="readout-row">
+              <h1 class="station" id="station">Soft Country</h1>
+              <p class="freq"><span id="freq">88.3</span> FM</p>
+            </div>
+            <p class="status" id="status">Ready</p>
+          </div>
+          <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+          <div class="static" id="static" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Radio controls">
+      <div class="tuner" id="tuner" role="slider" tabindex="0"
+           aria-label="Tuning dial" aria-orientation="horizontal"
+           aria-valuemin="87.5" aria-valuemax="108" aria-valuenow="88.3" aria-valuetext="88.3 FM, Soft Country">
+        <div class="tuner-track" id="tunerTrack" aria-hidden="true">
+          <span class="needle" id="needle" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="play-row">
+        <svg class="grille" viewBox="0 0 84 32" aria-hidden="true" focusable="false">
+          <defs><pattern id="speaker-holes" x="6" y="4" width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="4" r="1.25" fill="currentColor"/>
+          </pattern></defs>
+          <rect x="6" y="4" width="72" height="24" fill="url(#speaker-holes)"/>
+        </svg>
+        <button class="play gloss" id="play" type="button" aria-label="Play Soft Country">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="playIcon"></svg>
+        </button>
+        <svg class="grille" viewBox="0 0 84 32" aria-hidden="true" focusable="false">
+          <rect x="6" y="4" width="72" height="24" fill="url(#speaker-holes)"/>
+        </svg>
+      </div>
+
+      <div class="presets" id="presets" role="group" aria-label="Station presets"></div>
+    </section>
+  </main>
+
+  <p class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></p>
+  <audio id="song" preload="none"></audio>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     STATIONS — the one place to swap tracks or artwork.
+     src:   path relative to this file (expects radio.html at the portfolio root).
+     art:   key into ART below (inline SVG), or set `image: "path.jpg"` to use a picture instead.
+     accent: the station's colour, exposed to the display's CSS as --accent.
+     ========================================================= */
+  var STATIONS = [
+    { id: "soft-country", name: "Soft Country", freq: 88.3,  src: "assets/corolla-gleam/soft-country-softer-v2.mp3", art: "softCountry", accent: "#f2a65a" },
+    { id: "sad-country",  name: "Sad Country",  freq: 90.7,  src: "assets/corolla-gleam/sad-country.mp3",            art: "sadCountry",  accent: "#7f8fc4" },
+    { id: "techno",       name: "Techno",       freq: 93.1,  src: "assets/corolla-gleam/techno.mp3",                 art: "techno",      accent: "#ff3fb4" },
+    { id: "ambient",      name: "Ambient",      freq: 96.5,  src: "assets/corolla-gleam/ambient.mp3",                art: "ambient",     accent: "#62cdb5" },
+    { id: "etheral",      name: "Etheral",      freq: 99.3,  src: "assets/corolla-gleam/etheral.mp3",                art: "etheral",     accent: "#a68bff" },
+    { id: "happy-pop",    name: "Happy Pop",    freq: 102.7, src: "assets/corolla-gleam/happy-pop.mp3",              art: "happyPop",    accent: "#ff6fae" },
+    { id: "latin-swing",  name: "Latin Swing",  freq: 106.1, src: "assets/corolla-gleam/latin-swing.mp3",            art: "latinSwing",  accent: "#ff7a3d" },
+    { id: "pop",          name: "Pop",          freq: 107.9, src: "assets/corolla-gleam/pop-snippet.mp3",            art: "pop",         accent: "#6ce4d1" }
+  ];
+  var BAND_MIN = 87.5, BAND_MAX = 108.0;
+  var DEFAULT_ID = "soft-country";
+
+  /* =========================================================
+     Genre artwork — simple, replaceable inline SVG.
+     Square viewBox, focal shapes near the middle so it crops well
+     from wide (small phones) to tall (big phones).
+     ========================================================= */
+  function svg(body) {
+    return '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' + body + "</svg>";
+  }
+  function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+  /* an(): marks an element as animated. The loop only runs while playing (see .art .an in CSS).
+     anim = CSS animation shorthand, cls = "fb" (spin/scale about its own centre) or "vb" (about a
+     point in the 400×400 artwork, given in style), style = extra inline CSS. */
+  function an(anim, cls, style) {
+    return ' class="an' + (cls ? " " + cls : "") + '" style="animation:' + anim + ";" + (style || "") + '"';
+  }
+
+  var ART = {
+    softCountry: function () {
+      return svg(
+        '<defs><linearGradient id="a-sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a6"/><stop offset=".75" stop-color="#fff3df"/></linearGradient></defs>' +
+        '<rect width="400" height="400" fill="url(#a-sc)"/>' +
+        '<circle cx="200" cy="165" r="92" fill="#ffbf78" opacity=".28"' + an("an-halo 8s ease-in-out infinite alternate", "fb") + "/>" +
+        '<circle cx="200" cy="165" r="60" fill="#ffb86b"' + an("an-breathe 8s ease-in-out infinite alternate", "fb") + "/>" +
+        "<g" + an("an-drift 20s ease-in-out infinite alternate") + '><path d="M150 112q9-9 18 0q9-9 18 0M236 92q7-7 14 0q7-7 14 0" fill="none" stroke="#b07d58" stroke-width="3" stroke-linecap="round"/></g>' +
+        '<path d="M0 228C70 192 140 198 210 222S340 248 400 212V400H0Z" fill="#bad4a2"/>' +
+        '<path d="M0 270C90 236 170 246 250 270S360 292 400 266V400H0Z" fill="#8fbb8b"/>' +
+        '<g stroke="#8a6a4f" stroke-linecap="round"><path d="M118 300v-36M158 296v-36M198 294v-36M238 295v-36M278 298v-36" stroke-width="6"/>' +
+        '<path d="M110 274Q198 266 286 276M110 288Q198 280 286 290" stroke-width="4" fill="none"/></g>' +
+        '<path d="M0 316C100 298 220 302 400 326V400H0Z" fill="#6f9f78"/>'
+      );
+    },
+    sadCountry: function () {
+      // One 400-tall tile of rain plus a copy one tile up-and-right; sliding the pair by
+      // exactly that offset loops seamlessly along the slant of the drops.
+      var r = rng(7), rain = "";
+      for (var i = 0; i < 90; i++) {
+        var x = Math.round(r() * 725 - 165), y = Math.round(r() * 400);
+        rain += "M" + x + " " + y + "l-8 22";
+      }
+      return svg(
+        '<defs><linearGradient id="a-sd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4666"/><stop offset="1" stop-color="#9c97b6"/></linearGradient>' +
+        '<mask id="a-sd-m"><rect width="400" height="400" fill="#fff"/><circle cx="232" cy="134" r="32" fill="#000"/></mask></defs>' +
+        '<rect width="400" height="400" fill="url(#a-sd)"/>' +
+        "<g" + an("an-rise 40s ease-in-out infinite alternate") + '><circle cx="216" cy="146" r="36" fill="#e9e5f4" mask="url(#a-sd-m)"/></g>' +
+        "<g" + an("an-rain 9s linear infinite") + '><g stroke="#d4d6ea" stroke-width="2" stroke-linecap="round" opacity=".5">' +
+          '<path d="' + rain + '"/><path d="' + rain + '" transform="translate(145 -400)"/></g></g>' +
+        '<path d="M0 252C80 226 150 232 220 248S350 262 400 240V400H0Z" fill="#4b5274"/>' +
+        '<path d="M184 400L197 252h6l13 148Z" fill="#6a6f92" opacity=".75"/>' +
+        '<g stroke="#2a2f47" stroke-width="5" stroke-linecap="round"><path d="M128 300l4-46M160 298l2-44"/><path d="M122 268l44 -6" stroke-width="3"/></g>' +
+        '<path d="M0 312C110 292 250 300 400 318V400H0Z" fill="#2f3550"/>'
+      );
+    },
+    techno: function () {
+      var verticals = "";
+      for (var j = -8; j <= 8; j++) { verticals += "M" + (200 + j * 8) + " 240L" + (200 + j * 70) + " 400"; }
+      // Floor lines all run the same accelerating slide from the horizon down, staggered,
+      // so the grid reads as rolling toward you.
+      var floor = "";
+      for (var i = 0; i < 8; i++) {
+        floor += '<path d="M0 240H400"' + an("an-floor 8s cubic-bezier(.55,0,1,.45) " + (-i) + "s infinite") + "/>";
+      }
+      var bars = "";
+      for (var k = -1; k < 8; k++) { bars += '<rect x="110" y="' + (180 + k * 13) + '" width="180" height="4" fill="#000"/>'; }
+      return svg(
+        '<defs><linearGradient id="a-tc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140d2e"/><stop offset="1" stop-color="#3a1670"/></linearGradient>' +
+        '<linearGradient id="a-tc-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff3fb4"/></linearGradient>' +
+        '<clipPath id="a-tc-c"><rect x="100" y="176" width="200" height="110"/></clipPath>' +
+        '<mask id="a-tc-m"><rect width="400" height="400" fill="#fff"/><g clip-path="url(#a-tc-c)"><g' + an("an-stripes 3.2s linear infinite") + ">" + bars + "</g></g></mask></defs>" +
+        '<rect width="400" height="400" fill="url(#a-tc)"/>' +
+        '<circle cx="200" cy="176" r="74" fill="url(#a-tc-s)" mask="url(#a-tc-m)"/>' +
+        '<rect y="240" width="400" height="160" fill="#1a0b38"/>' +
+        '<g stroke="#3ef2e0" stroke-width="1.6" opacity=".75"><path d="' + verticals + '"/>' + floor + "</g>" +
+        '<path d="M0 240H400" stroke="#ff3fb4" stroke-width="2"/>'
+      );
+    },
+    ambient: function () {
+      return svg(
+        '<defs><linearGradient id="a-am" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f2ea"/><stop offset="1" stop-color="#c9d6f3"/></linearGradient>' +
+        '<filter id="a-am-b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter></defs>' +
+        '<rect width="400" height="400" fill="url(#a-am)"/>' +
+        '<g filter="url(#a-am-b)">' +
+          "<g" + an("an-wander-a 16s ease-in-out infinite alternate") + '><circle cx="150" cy="170" r="80" fill="#93ddc9"/></g>' +
+          "<g" + an("an-wander-b 19s ease-in-out infinite alternate") + '><circle cx="258" cy="150" r="70" fill="#b3c3f4"/></g>' +
+          "<g" + an("an-wander-c 23s ease-in-out infinite alternate") + '><circle cx="214" cy="236" r="64" fill="#f4d6e6"/></g>' +
+        "</g>" +
+        '<g fill="none" stroke="#ffffff" stroke-width="2" opacity=".75">' +
+          '<circle cx="200" cy="190" r="46"' + an("an-ring 9s ease-in-out infinite", "fb") + "/>" +
+          '<circle cx="200" cy="190" r="78" opacity=".6"' + an("an-ring 9s ease-in-out -3s infinite", "fb") + "/>" +
+          '<circle cx="200" cy="190" r="112" opacity=".35"' + an("an-ring 9s ease-in-out -6s infinite", "fb") + "/>" +
+        "</g>" +
+        '<path d="M0 292C70 280 130 300 200 292S330 280 400 290" fill="none" stroke="#ffffff" stroke-width="2" opacity=".7"/>'
+      );
+    },
+    etheral: function () {
+      var r = rng(42), groups = ["", "", ""];
+      for (var i = 0; i < 42; i++) {
+        groups[i % 3] += '<circle cx="' + Math.round(r() * 400) + '" cy="' + Math.round(r() * 320) + '" r="' + (r() * 1.6 + .6).toFixed(1) + '"/>';
+      }
+      function spark(x, y, s, dur) {
+        return "<g" + an("an-spin " + dur + "s linear infinite", "fb") + '><path d="M' + x + " " + (y - s) + "Q" + x + " " + y + " " + (x + s) + " " + y + "Q" + x + " " + y + " " + x + " " + (y + s) + "Q" + x + " " + y + " " + (x - s) + " " + y + "Q" + x + " " + y + " " + x + " " + (y - s) + 'Z"/></g>';
+      }
+      return svg(
+        '<defs><radialGradient id="a-et" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#f6e7ff"/><stop offset=".45" stop-color="#8c7bd6"/><stop offset="1" stop-color="#26205c"/></radialGradient>' +
+        '<filter id="a-et-b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter></defs>' +
+        '<rect width="400" height="400" fill="url(#a-et)"/>' +
+        '<circle cx="200" cy="170" r="60" fill="#ffe7a3" filter="url(#a-et-b)" opacity=".9"' + an("an-glow 6s ease-in-out infinite alternate") + "/>" +
+        '<g fill="none" stroke="#ffffff" opacity=".5"><ellipse cx="200" cy="175" rx="150" ry="44" stroke-width="2" transform="rotate(-12 200 175)"/><ellipse cx="200" cy="175" rx="110" ry="30" stroke-width="1.5" transform="rotate(14 200 175)"/></g>' +
+        '<g fill="#ffffff" opacity=".85">' +
+          "<g" + an("an-twinkle 3.4s ease-in-out infinite") + ">" + groups[0] + "</g>" +
+          "<g" + an("an-twinkle 4.8s ease-in-out -1.6s infinite") + ">" + groups[1] + "</g>" +
+          "<g" + an("an-twinkle 6.2s ease-in-out -3.1s infinite") + ">" + groups[2] + "</g>" +
+        "</g>" +
+        '<g fill="#fff6d6">' + spark(200, 172, 26, 30) + spark(128, 120, 10, 18) + spark(286, 232, 12, 22) + "</g>"
+      );
+    },
+    happyPop: function () {
+      var rays = "";
+      for (var i = 0; i < 16; i += 2) {
+        var a0 = (i / 16) * Math.PI * 2, a1 = ((i + 1) / 16) * Math.PI * 2;
+        rays += "M200 175L" + (200 + 400 * Math.cos(a0)).toFixed(1) + " " + (175 + 400 * Math.sin(a0)).toFixed(1) +
+                "L" + (200 + 400 * Math.cos(a1)).toFixed(1) + " " + (175 + 400 * Math.sin(a1)).toFixed(1) + "Z";
+      }
+      function bubble(cx, cy, rr, dur, delay) {
+        return "<g" + an("an-float " + dur + "s ease-in-out " + delay + "s infinite alternate") + '><circle cx="' + cx + '" cy="' + cy + '" r="' + rr + '"/></g>';
+      }
+      function confetti(x, y, rot, fill, dur, delay) {
+        return "<g" + an("an-float " + dur + "s ease-in-out " + delay + "s infinite alternate") + '><rect x="' + x + '" y="' + y + '" width="14" height="6" rx="3" fill="' + fill + '" transform="rotate(' + rot + " " + (x + 7) + " " + (y + 3) + ')"/></g>';
+      }
+      return svg(
+        '<rect width="400" height="400" fill="#ff7fb5"/>' +
+        '<path d="' + rays + '" fill="#ffa6cd"' + an("an-spin 90s linear infinite", "vb", "transform-origin:200px 175px") + "/>" +
+        '<circle cx="200" cy="175" r="62" fill="#ffe066"/>' +
+        '<circle cx="180" cy="164" r="7" fill="#7a2a55"/><circle cx="220" cy="164" r="7" fill="#7a2a55"/>' +
+        '<path d="M176 190q24 22 48 0" fill="none" stroke="#7a2a55" stroke-width="6" stroke-linecap="round"/>' +
+        '<g fill="#ffffff" opacity=".55">' + bubble(112, 110, 16, 6, 0) + bubble(300, 248, 22, 8, -2) + bubble(292, 98, 9, 5, -1) + bubble(104, 252, 11, 7, -3) + "</g>" +
+        confetti(128, 226, 30, "#59d8ff", 5, -1) + confetti(262, 132, -24, "#9b7bff", 6, -3) +
+        confetti(240, 276, 60, "#ffe066", 7, 0) + confetti(146, 88, -50, "#59d8ff", 5.5, -2)
+      );
+    },
+    pop: function () {
+      function reel(x, duration) {
+        return '<g' + an("an-spin " + duration + "s linear infinite", "vb", "transform-origin:" + x + "px 174px") + '>' +
+          '<circle cx="' + x + '" cy="174" r="19" fill="#e3fff4"/>' +
+          '<path d="M' + (x - 12) + ' 174h24M' + x + ' 162v24" stroke="#31656c" stroke-width="5" stroke-linecap="round"/>' +
+          '<circle cx="' + x + '" cy="174" r="5" fill="#233657"/></g>';
+      }
+      return svg(
+        '<defs><linearGradient id="a-pop" x2="0" y2="1"><stop stop-color="#7469bd"/><stop offset="1" stop-color="#293b6c"/></linearGradient></defs>' +
+        '<rect width="400" height="400" fill="url(#a-pop)"/>' +
+        '<g fill="none" stroke="#b5a9e8" opacity=".45" stroke-width="2"><circle cx="200" cy="178" r="129"/><circle cx="200" cy="178" r="152"/></g>' +
+        '<path d="M200 178 L34 236 L54 278Z" fill="#f4adbe" opacity=".6"/><path d="M200 178 L357 66 L380 112Z" fill="#a0ead9" opacity=".55"/>' +
+        '<g' + an("an-float 9s ease-in-out infinite alternate") + '>' +
+          '<rect x="86" y="119" width="228" height="139" rx="21" fill="#242f53" opacity=".4"/>' +
+          '<rect x="86" y="111" width="228" height="139" rx="21" fill="#a5efe0" stroke="#263759" stroke-width="4"/>' +
+          '<path d="M89 138h222M89 222h222" stroke="#66b6b8" stroke-width="3"/>' +
+          '<rect x="119" y="146" width="162" height="56" rx="28" fill="#355577"/>' + reel(153, 15) + reel(247, 18) +
+          '<path d="M175 174h50m-50 6h50" stroke="#8fcfce" stroke-width="2" opacity=".65"/>' +
+          '<path d="M161 250l12-23h54l12 23" fill="#74cbc9" stroke="#3a929e" stroke-width="2"/>' +
+        '</g>' +
+        '<path d="M116 79v18m-9-9h18M286 269v22m-11-11h22" stroke="#fff0d8" stroke-width="3" stroke-linecap="round"/>'
+      );
+    },
+    latinSwing: function () {
+      var rays = "";
+      for (var i = 0; i < 11; i++) {
+        var a = Math.PI + (i + .5) * (Math.PI / 11);
+        rays += "M" + (200 + 84 * Math.cos(a)).toFixed(1) + " " + (236 + 84 * Math.sin(a)).toFixed(1) +
+                "L" + (200 + 128 * Math.cos(a)).toFixed(1) + " " + (236 + 128 * Math.sin(a)).toFixed(1);
+      }
+      // Waves run past both edges so they can sway sideways without showing an end.
+      function wave(y, fill, dur, delay) {
+        var d = "M-100 " + y + "q25-14 50 0";
+        for (var k = 0; k < 11; k++) d += "t50 0";
+        return '<path d="' + d + 'V400H-100Z" fill="' + fill + '"' + an("an-sway " + dur + "s ease-in-out " + delay + "s infinite alternate") + "/>";
+      }
+      return svg(
+        '<defs><linearGradient id="a-ls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc061"/><stop offset="1" stop-color="#ff6a45"/></linearGradient></defs>' +
+        '<rect width="400" height="400" fill="url(#a-ls)"/>' +
+        '<g fill="#ffe3a1" opacity=".35"' + an("an-twinkle 5s ease-in-out infinite") + '><circle cx="110" cy="96" r="6"/><circle cx="150" cy="70" r="4"/><circle cx="290" cy="90" r="6"/><circle cx="252" cy="62" r="4"/><circle cx="330" cy="140" r="4"/><circle cx="70" cy="150" r="4"/></g>' +
+        '<path d="' + rays + '" stroke="#fff1c9" stroke-width="7" stroke-linecap="round"' + an("an-rays 4s ease-in-out infinite alternate", "vb", "transform-origin:200px 236px") + "/>" +
+        '<path d="M120 236a80 80 0 0 1 160 0Z" fill="#ffe08a"/>' +
+        wave(236, "#1fb5a8", 9, 0) + wave(270, "#14928f", 11, -4) + wave(306, "#0e6f73", 13, -7)
+      );
+    }
+  };
+
+  /* =========================================================
+     Icons
+     ========================================================= */
+  var ICON = {
+    play:   '<path d="M8 5.3v13.4L19 12z"/>',
+    pause:  '<path d="M6.8 5h3.7v14H6.8zM13.5 5h3.7v14h-3.7z"/>',
+    replay: '<path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>',
+    retry:  '<path d="M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>',
+    moon:   '<path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z" fill="currentColor"/>',
+    sun:    '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    sfxOn:  '<path d="M3.5 9h3.8L12 5v14l-4.7-4H3.5z" fill="currentColor"/><path d="M15 8.5l2.2 1.6-2.2 1.9 2.2 1.9-2.2 1.6M19 7l2 1.8-2 1.8 2 1.8-2 1.8-0 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    sfxOff: '<path d="M3.5 9h3.8L12 5v14l-4.7-4H3.5z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  };
+
+  /* =========================================================
+     Elements, storage, helpers
+     ========================================================= */
+  function $(id) { return document.getElementById(id); }
+  var el = {
+    screen: $("screen"), art: $("art"), freq: $("freq"), station: $("station"), status: $("status"),
+    progress: $("progressBar"), stat: $("static"), snow: $("snow"),
+    tuner: $("tuner"), track: $("tunerTrack"), needle: $("needle"),
+    play: $("play"), playIcon: $("playIcon"),
+    presets: $("presets"), announce: $("announce"), audio: $("song")
+  };
+  var audio = el.audio;
+  var reduceMotion = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+  var KEY = { freq: "gp-radio:freq", station: "gp-radio:station" };
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function pct(f) { return ((f - BAND_MIN) / (BAND_MAX - BAND_MIN)) * 100; }
+  function fmt(f) { return f.toFixed(1); }
+  function clampFreq(f) { return Math.round(Math.max(BAND_MIN, Math.min(BAND_MAX, f)) * 10) / 10; }
+
+  /* =========================================================
+     Signal model — how well the dial is tuned to the nearest station.
+     s = 0 outside FADE_RANGE, rises as you get closer, 1 inside CLEAR_RANGE.
+     ========================================================= */
+  var FADE_RANGE = 1.0;     // MHz either side of a station where it starts to come through
+  var CLEAR_RANGE = 0.15;   // MHz either side where it's fully clear
+  var SNAP_RANGE = 0.2;     // let go within this of a station and the dial settles on it
+  var STATIC_LEVEL = 0.05;  // loudness of the hiss between stations (songs are 1.0)
+  function signal(f) {
+    var best = 0, d = Infinity;
+    STATIONS.forEach(function (st, i) { var dd = Math.abs(st.freq - f); if (dd < d) { d = dd; best = i; } });
+    d = Math.round(d * 100) / 100;
+    var s = d >= FADE_RANGE ? 0 : d <= CLEAR_RANGE ? 1 : (FADE_RANGE - d) / (FADE_RANGE - CLEAR_RANGE);
+    return { i: best, d: d, s: s, station: STATIONS[best] };
+  }
+  function songLevel(s) { return Math.pow(s, 1.6); }   // gentle at the edge, full when clear
+
+  /* =========================================================
+     State
+     off: ready | paused | ended | blocked | error
+     on:  loading | playing | static
+     ========================================================= */
+  var freq = (function () {
+    var f = parseFloat(load(KEY.freq));
+    if (isFinite(f) && f >= BAND_MIN && f <= BAND_MAX) return clampFreq(f);
+    var id = load(KEY.station) || DEFAULT_ID, hit = null;
+    STATIONS.forEach(function (s) { if (s.id === id) hit = s; });
+    return (hit || STATIONS[0]).freq;
+  })();
+  var state = "ready";
+  var power = false;
+  var loadedId = null;     // which station's file is in the <audio> element
+  var seq = 0;             // bumps on every play request / pause; stale promises compare against it
+  var playPending = null;
+  var drag = null;         // active pointer drag on the dial
+  var announcePlay = false;
+
+  /* =========================================================
+     Rendering
+     ========================================================= */
+  function buildDial() {
+    var html = "";
+    [88, 98, 108].forEach(function (f) {
+      html += '<span class="tick-label" style="left:' + pct(f).toFixed(3) + '%">' + f + "</span>";
+    });
+    STATIONS.forEach(function (s, i) {
+      html += '<span class="mark" data-i="' + i + '" style="left:' + pct(s.freq).toFixed(3) + '%"></span>';
+    });
+    el.track.insertAdjacentHTML("afterbegin", html);
+  }
+
+  function buildPresets() {
+    STATIONS.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "preset gloss";
+      b.dataset.i = i;
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "Preset " + (i + 1) + ", " + s.name + ", " + fmt(s.freq) + " FM");
+      b.title = s.name;
+      b.textContent = String(i + 1);
+      b.addEventListener("click", function () {
+        unlockWebAudio();
+        jumpTo(s.freq, "preset");
+      });
+      el.presets.appendChild(b);
+    });
+  }
+
+  function setNeedle(f) { el.needle.style.left = pct(f) + "%"; }
+
+  /* Everything on screen follows the current frequency. */
+  function render() {
+    var sig = signal(freq), st = sig.station;
+    el.freq.textContent = fmt(freq);
+    el.station.textContent = sig.s > 0 ? st.name : "";
+    el.station.style.opacity = sig.s > 0 ? (0.3 + 0.7 * sig.s).toFixed(2) : "0";
+    if (sig.s > 0) { setArt(st); el.screen.style.setProperty("--accent", st.accent); }
+    var snow = state === "ended" && power ? 0.85 : 1 - sig.s;
+    el.snow.style.opacity = snow.toFixed(3);
+    el.snow.classList.toggle("on", snow > 0 && (power || !!drag));
+    setNeedle(freq);
+    Array.prototype.forEach.call(el.presets.children, function (b, i) {
+      var on = i === sig.i;
+      b.setAttribute("aria-pressed", on && sig.s >= 1 ? "true" : "false");
+      b.classList.toggle("previewing", on && sig.s > 0 && sig.s < 1);
+    });
+    Array.prototype.forEach.call(el.track.querySelectorAll(".mark"), function (m) {
+      var on = +m.dataset.i === sig.i;
+      m.classList.toggle("on", on && sig.s >= 1);
+      m.classList.toggle("near", on && sig.s > 0 && sig.s < 1);
+    });
+    renderPlayButton();
+  }
+
+  function describe() {
+    var sig = signal(freq);
+    if (sig.s <= 0) return fmt(freq) + " FM, static";
+    return sig.station.name + ", " + fmt(freq) + " FM" + (sig.s < 1 ? ", faint" : "");
+  }
+  function updateAria() {
+    el.tuner.setAttribute("aria-valuenow", fmt(freq));
+    el.tuner.setAttribute("aria-valuetext", describe());
+  }
+
+  /* Artwork: new layer fades in over the old one (instant on first paint / reduced motion).
+     Same station → nothing happens, so its animation doesn't restart. */
+  var artId = null;
+  function setArt(s) {
+    if (artId === s.id) return;
+    var first = artId === null;
+    artId = s.id;
+    var layer = document.createElement("div");
+    layer.className = "art-layer";
+    layer.innerHTML = s.image ? '<img src="' + s.image + '" alt="">' : (ART[s.art] ? ART[s.art]() : "");
+    var old = Array.prototype.slice.call(el.art.children);
+    el.art.appendChild(layer);
+    if (first || reduceMotion.matches) {
+      layer.classList.add("in");
+      old.forEach(function (n) { n.remove(); });
+      return;
+    }
+    void layer.offsetWidth;
+    layer.classList.add("in");
+    setTimeout(function () { old.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); }, 260);
+  }
+
+  // Only problems get a line under the name; normal states show nothing.
+  var STATUS = { blocked: "Tap Play to start", error: "Couldn’t load this station" };
+  function renderStatus() { el.status.textContent = STATUS[state] || ""; }
+
+  function renderPlayButton() {
+    var sig = signal(freq), name = sig.s > 0 ? sig.station.name : "static", icon, aria;
+    if (isOn()) { icon = "pause"; aria = "Pause"; }
+    else if (state === "ended") { icon = "replay"; aria = "Replay " + name; }
+    else if (state === "error") { icon = "retry"; aria = "Retry " + name; }
+    else { icon = "play"; aria = "Play " + name; }
+    el.playIcon.innerHTML = ICON[icon];
+    el.play.setAttribute("aria-label", aria);
+  }
+
+  function setState(next) {
+    var prev = state;
+    state = next;
+    el.screen.dataset.state = next;
+    renderStatus();
+    renderPlayButton();
+    if ("mediaSession" in navigator) {
+      try { navigator.mediaSession.playbackState = isOn() ? "playing" : (next === "paused" ? "paused" : "none"); } catch (e) {}
+    }
+    var name = signal(freq).station.name;
+    if (next === "playing" && announcePlay) { announcePlay = false; say("Playing " + name); }
+    else if (next === "static" && announcePlay) { announcePlay = false; say("Static"); }
+    else if (next === "paused" && prev !== "paused") say("Paused");
+    else if (next === "ended") say(name + " ended. Static. Replay available.");
+    else if (next === "error") say("Couldn’t load " + name + ". Retry available.");
+    else if (next === "blocked") say("Playback didn’t start. Press Play to start.");
+  }
+
+  var sayTimer = 0;
+  function say(text) {
+    clearTimeout(sayTimer);
+    el.announce.textContent = "";
+    sayTimer = setTimeout(function () { el.announce.textContent = text; }, 60);
+  }
+
+  function setProgress(r) { el.progress.style.transform = "scaleX(" + Math.max(0, Math.min(1, r)) + ")"; }
+
+  function flash(kind) {
+    if (reduceMotion.matches) return;
+    var s = el.stat;
+    s.classList.remove("is-static", "is-flicker");
+    void s.offsetWidth; // restart the animation
+    s.classList.add(kind === "static" ? "is-static" : "is-flicker");
+  }
+  el.stat.addEventListener("animationend", function () { el.stat.classList.remove("is-static", "is-flicker"); });
+
+  /* =========================================================
+     Web Audio: the hiss between stations, the preset crackle,
+     and (over http) the song's fader. iOS ignores audio.volume,
+     so the song is routed through a gain node to fade there too.
+     ========================================================= */
+  var actx = null, noiseBuf = null, burst = null, staticGain = null, songGain = null, fadeGain = null, routed = false;
+  var TRACK_FADE = 1; // seconds of media at each edge
+  function unlockWebAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      if (!actx) actx = new AC();
+      if (actx.state === "suspended") actx.resume();
+    } catch (e) { return null; }
+    ensureStatic();
+    ensureRouting();
+    return actx;
+  }
+  function getNoise() {
+    if (!noiseBuf) {
+      var len = Math.floor(actx.sampleRate * 2);
+      noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var v = (Math.random() * 2 - 1) * 0.45;
+        if (Math.random() < 0.0012) v = (Math.random() < .5 ? -1 : 1) * (0.7 + Math.random() * 0.3); // pops
+        d[i] = v;
+      }
+    }
+    return noiseBuf;
+  }
+  function ensureStatic() {
+    if (staticGain || !actx) return;
+    try {
+      var src = actx.createBufferSource(), bp = actx.createBiquadFilter();
+      src.buffer = getNoise(); src.loop = true;
+      bp.type = "bandpass"; bp.frequency.value = 2200; bp.Q.value = 0.6;
+      staticGain = actx.createGain(); staticGain.gain.value = 0;
+      src.connect(bp); bp.connect(staticGain); staticGain.connect(actx.destination);
+      src.start();
+    } catch (e) { staticGain = null; }
+  }
+  function ensureRouting() {
+    // file:// media counts as cross-origin to Web Audio (it would go silent), so only route over http(s).
+    if (routed || !actx || !/^https?:$/.test(location.protocol)) return;
+    try {
+      var src = actx.createMediaElementSource(audio);
+      songGain = actx.createGain();
+      songGain.gain.value = audio.volume;
+      fadeGain = actx.createGain();
+      fadeGain.gain.value = 0;
+      src.connect(fadeGain); fadeGain.connect(songGain); songGain.connect(actx.destination);
+      audio.volume = 1;
+      routed = true;
+    } catch (e) {}
+  }
+  function ramp(g, v) {
+    if (!g || !actx) return;
+    var t = actx.currentTime;
+    try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, 0.04); } catch (e) { g.gain.value = v; }
+  }
+  function setSongLevel(v) {
+    v = Math.max(0, Math.min(1, v));
+    if (routed) ramp(songGain, v); else audio.volume = v * fadeAt(audio.currentTime, audio.duration);
+  }
+  function setStaticLevel(v) { ramp(staticGain, v); }
+
+  function fadeAt(time, duration) {
+    var length = Number.isFinite(duration) && duration > 0 ? Math.min(TRACK_FADE, duration / 2) : TRACK_FADE;
+    return Math.max(0, Math.min(1, time / length, Number.isFinite(duration) ? (duration - time) / length : 1));
+  }
+
+  function scheduleTrackFade(hold) {
+    if (!routed || actx.state === "closed" || audio.paused || !power || loadedId !== currentStationId()) return;
+    var t = actx.currentTime, position = audio.currentTime, duration = audio.duration;
+    var length = Number.isFinite(duration) && duration > 0 ? Math.min(TRACK_FADE, duration / 2) : TRACK_FADE;
+    var shape = fadeGain.gain;
+    shape.cancelScheduledValues(t);
+    shape.setValueAtTime(fadeAt(position, duration), t);
+    if (hold || audio.seeking) return;
+    var points = Number.isFinite(duration) ? [length, duration - length, duration] : [length];
+    var last = position;
+    points.forEach(function (point) {
+      if (point <= last) return;
+      shape.linearRampToValueAtTime(fadeAt(point, duration), t + (point - position) / audio.playbackRate);
+      last = point;
+    });
+  }
+
+  function stopCrackle() {
+    if (!burst) return;
+    try { burst.src.stop(); } catch (e) {}
+    try { burst.gain.disconnect(); } catch (e) {}
+    burst = null;
+  }
+  function crackle() {
+    var c = unlockWebAudio();
+    if (!c) return;
+    stopCrackle();
+    var src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    src.buffer = getNoise();
+    bp.type = "bandpass"; bp.frequency.value = 1600 + Math.random() * 1400; bp.Q.value = 0.8;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.07, t + 0.012);
+    g.gain.setValueAtTime(0.07, t + 0.11);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.26);
+    src.connect(bp); bp.connect(g); g.connect(c.destination);
+    src.start(t, Math.random() * 1.6, 0.27);
+    var me = { src: src, gain: g };
+    burst = me;
+    src.onended = function () { try { g.disconnect(); } catch (e) {} if (burst === me) burst = null; };
+  }
+
+  /* =========================================================
+     Playback — one native <audio>, faded by signal strength.
+     Play/Pause is the radio's power. While on, the dial position
+     decides what you hear: a station, static, or a blend.
+     ========================================================= */
+  function isOn() { return state === "playing" || state === "loading" || state === "static"; }
+
+  function silenceSong() {
+    seq++;
+    playPending = null;
+    if (routed && actx.state !== "closed") {
+      songGain.gain.cancelScheduledValues(actx.currentTime);
+      songGain.gain.setValueAtTime(0, actx.currentTime);
+      fadeGain.gain.cancelScheduledValues(actx.currentTime);
+      fadeGain.gain.setValueAtTime(0, actx.currentTime);
+    }
+    audio.muted = true;
+    audio.pause();
+  }
+
+  function applyAudio() {
+    if (!power) { setStaticLevel(0); return; }
+    var sig = signal(freq);
+    setStaticLevel(STATIC_LEVEL * (1 - sig.s));
+    if (sig.s <= 0) {                                  // between stations: hiss only
+      if (playPending !== null || !audio.paused) silenceSong();
+      if (state !== "static") setState("static");
+      return;
+    }
+    var st = sig.station;
+    if (loadedId !== st.id) {                          // coming into a new station
+      // Stop the old source and abort its pending media request before the
+      // single player can start reading another file.
+      silenceSong();
+      loadedId = st.id;
+      audio.src = st.src;
+      audio.load();
+      setProgress(0);
+      playNow();
+    } else if (playPending === null && audio.paused) { // same station: resume only once
+      if (audio.ended) { audio.currentTime = 0; setProgress(0); }
+      playNow();
+    } else if (playPending === null) {
+      setSongLevel(songLevel(sig.s));
+    }
+  }
+
+  function confirmPlaying(my) {
+    var sig = signal(freq);
+    if (my !== seq || !power || audio.paused || loadedId !== currentStationId() ||
+        audio.currentSrc !== new URL(sig.station.src, document.baseURI).href) return;
+    playPending = null;
+    setSongLevel(songLevel(sig.s));
+    scheduleTrackFade(false);
+    setState("playing");
+  }
+
+  function playNow() {
+    if (playPending !== null) return;
+    var my = ++seq;
+    playPending = my;
+    setState("loading");
+    if (!routed) setSongLevel(songLevel(signal(freq).s));
+    audio.muted = false; // start from the same trusted gesture on mobile
+    var p;
+    try { p = audio.play(); } catch (e) { playFailed(e, my); return; }
+    if (p && typeof p.then === "function") {
+      p.then(function () { confirmPlaying(my); },
+             function (e) { playFailed(e, my); });
+    }
+  }
+
+  function playFailed(e, my) {
+    if (my !== seq) return;                       // superseded by a newer tune or a pause
+    playPending = null;
+    if (e && e.name === "AbortError") { powerOff("paused"); return; }
+    if (e && e.name === "NotAllowedError") { powerOff("blocked"); return; }
+    powerOff("error");
+  }
+
+  function powerOn() {
+    power = true;
+    if (state === "ended") {
+      audio.currentTime = 0;
+      setProgress(0);
+      setState("ready");
+    }
+    applyAudio();
+    if (state === "ready" || state === "paused" || state === "ended" || state === "blocked" || state === "error") {
+      setState(signal(freq).s > 0 ? "loading" : "static");
+    }
+    render();
+  }
+  function powerOff(next) {
+    power = false;
+    silenceSong();
+    setStaticLevel(0);
+    stopCrackle();
+    setState(next);
+    render();
+  }
+
+  el.play.addEventListener("click", function () {
+    unlockWebAudio();
+    if (isOn()) { powerOff(audio.currentTime > 0 && !audio.ended && loadedId ? "paused" : "ready"); return; }
+    if (state === "error") loadedId = null;       // retry reloads the file
+    announcePlay = true;
+    powerOn();
+  });
+
+  function currentStationId() { var sig = signal(freq); return sig.s > 0 ? sig.station.id : null; }
+
+  audio.addEventListener("playing", function () {
+    confirmPlaying(seq);
+  });
+  audio.addEventListener("pause", function () {
+    // Paused by the system (headphones out, call, lock screen…)
+    if (power && state === "playing" && audio.paused && !audio.ended) powerOff("paused");
+  });
+  audio.addEventListener("ended", function () {
+    if (!audio.ended || !power || loadedId !== currentStationId()) return;
+    setProgress(1);
+    silenceSong();
+    stopCrackle();
+    setStaticLevel(STATIC_LEVEL);
+    setState("ended");
+    render();
+  });
+  audio.addEventListener("error", function () {
+    if (!audio.error) return;
+    if (power && loadedId === currentStationId()) powerOff("error");
+    else loadedId = null;                         // failed while passing by: try again next time
+  });
+  function onTime() {
+    if (loadedId !== currentStationId()) return;
+    var d = audio.duration;
+    if (isFinite(d) && d > 0) setProgress(audio.currentTime / d);
+    if (!routed && power && !audio.paused) setSongLevel(songLevel(signal(freq).s));
+  }
+  audio.addEventListener("timeupdate", onTime);
+  audio.addEventListener("durationchange", function () {
+    onTime();
+    if (playPending === null) scheduleTrackFade(false);
+  });
+  audio.addEventListener("seeking", function () { scheduleTrackFade(true); });
+  audio.addEventListener("waiting", function () { scheduleTrackFade(true); });
+  audio.addEventListener("seeked", function () { scheduleTrackFade(false); });
+  audio.addEventListener("ratechange", function () { scheduleTrackFade(false); });
+
+  /* =========================================================
+     Tuning
+     ========================================================= */
+  // Live: every drag step goes through here (screen + sound follow straight away).
+  function setFreq(f) {
+    f = clampFreq(f);
+    if (f === freq) return false;
+    freq = f;
+    if (state === "ended" || (!power && (state === "error" || state === "blocked"))) {
+      if (state === "error") loadedId = null;
+      setState("ready");
+    }
+    applyAudio();
+    render();
+    return true;
+  }
+  // Settled: after release, a preset or a key. Saves it and announces it once.
+  function commitFreq(source) {
+    save(KEY.freq, fmt(freq));
+    updateAria();
+    setMediaSession();
+    if (source !== "key") say(describe());
+  }
+  // A jump (preset, arrow key, media key): crackle + static flash when it lands on a different station.
+  function jumpTo(f, source) {
+    f = clampFreq(f);
+    if (f === freq) return;
+    var a = signal(freq), b = signal(f);
+    var sameClearStation = a.s >= 1 && b.s >= 1 && a.i === b.i;
+    if (!sameClearStation) { if (power) { flash("static"); crackle(); } else flash("flicker"); }
+    setFreq(f);
+    commitFreq(source);
+  }
+  function stationAbove(f) { for (var i = 0; i < STATIONS.length; i++) if (STATIONS[i].freq > f + 0.05) return STATIONS[i].freq; return null; }
+  function stationBelow(f) { for (var i = STATIONS.length - 1; i >= 0; i--) if (STATIONS[i].freq < f - 0.05) return STATIONS[i].freq; return null; }
+
+  /* =========================================================
+     Dial: horizontal drag (no snapping), keyboard
+     ========================================================= */
+  function freqAt(clientX) {
+    var r = el.track.getBoundingClientRect();
+    var t = r.width ? (clientX - r.left) / r.width : 0;
+    t = Math.max(0, Math.min(1, t));
+    return BAND_MIN + t * (BAND_MAX - BAND_MIN);
+  }
+
+  function endDrag() {
+    var d = drag;
+    drag = null;
+    el.tuner.classList.remove("dragging");
+    if (d) { try { el.tuner.releasePointerCapture(d.id); } catch (e) {} }
+  }
+  function cancelDrag() {
+    if (!drag) return;
+    var back = drag.startFreq;
+    endDrag();
+    setFreq(back);                    // back to where the dial was before this gesture
+    render();
+  }
+
+  el.tuner.addEventListener("pointerdown", function (e) {
+    if (drag || (e.pointerType === "mouse" && e.button !== 0)) return;
+    drag = { id: e.pointerId, startFreq: freq };
+    try { el.tuner.setPointerCapture(e.pointerId); } catch (err) {}
+    el.tuner.classList.add("dragging");
+    if (document.activeElement !== el.tuner) el.tuner.focus({ preventScroll: true });
+    e.preventDefault();               // no text selection / ghost mouse events
+    unlockWebAudio();
+    if (!setFreq(freqAt(e.clientX))) render();
+  });
+  el.tuner.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    setFreq(freqAt(e.clientX));
+  });
+  el.tuner.addEventListener("pointerup", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    setFreq(freqAt(e.clientX));
+    // Let go close to a station → settle exactly on it, so no static is left over the top.
+    var near = signal(freq);
+    if (near.d > 0 && near.d <= SNAP_RANGE) setFreq(near.station.freq);
+    var moved = freq !== drag.startFreq;
+    endDrag();
+    render();
+    if (moved) commitFreq("dial");    // stays exactly where you let go
+  });
+  el.tuner.addEventListener("pointercancel", function (e) { if (drag && e.pointerId === drag.id) cancelDrag(); });
+  el.tuner.addEventListener("lostpointercapture", function (e) { if (drag && e.pointerId === drag.id) cancelDrag(); });
+  el.tuner.addEventListener("blur", cancelDrag);
+
+  el.tuner.addEventListener("keydown", function (e) {
+    if (drag) {
+      if (e.key === "Escape") { e.preventDefault(); cancelDrag(); }
+      return;
+    }
+    var f = null;
+    switch (e.key) {
+      case "ArrowRight": case "ArrowUp":    f = e.shiftKey ? freq + 0.1 : stationAbove(freq); break;
+      case "ArrowLeft":  case "ArrowDown":  f = e.shiftKey ? freq - 0.1 : stationBelow(freq); break;
+      case "PageUp":   f = stationAbove(freq); break;
+      case "PageDown": f = stationBelow(freq); break;
+      case "Home": f = STATIONS[0].freq; break;
+      case "End":  f = STATIONS[STATIONS.length - 1].freq; break;
+      default: return;
+    }
+    e.preventDefault();
+    if (f === null) return;
+    unlockWebAudio();
+    if (e.shiftKey && (e.key.indexOf("Arrow") === 0)) { if (setFreq(f)) commitFreq("key"); }
+    else jumpTo(f, "key");
+  });
+
+  /* =========================================================
+     Lock-screen / media keys (optional nicety)
+     ========================================================= */
+  function setMediaSession() {
+    if (!("mediaSession" in navigator) || typeof window.MediaMetadata !== "function") return;
+    var sig = signal(freq);
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: sig.s > 0 ? sig.station.name : "Static", artist: fmt(freq) + " FM", album: "Genre Playground"
+      });
+    } catch (e) {}
+  }
+  if ("mediaSession" in navigator) {
+    var ms = navigator.mediaSession;
+    var handle = function (action, fn) { try { ms.setActionHandler(action, fn); } catch (e) {} };
+    handle("play", function () { if (!isOn()) { announcePlay = true; powerOn(); } });
+    handle("pause", function () { if (power) powerOff("paused"); });
+    handle("previoustrack", function () { var f = stationBelow(freq); if (f !== null) jumpTo(f, "media"); });
+    handle("nexttrack", function () { var f = stationAbove(freq); if (f !== null) jumpTo(f, "media"); });
+  }
+
+  /* =========================================================
+     Boot — silent. Restores the dial position, never the playing state.
+     ========================================================= */
+  buildDial();
+  buildPresets();
+  setState("ready");
+  render();
+  updateAria();
+  setMediaSession();
+
+  // Small hook for manual testing in the console; harmless in production.
+  window.__pocketRadio = {
+    dispose: function () {
+      powerOff("paused");
+      audio.removeAttribute("src");
+      audio.load();
+      if (actx && actx.state !== "closed") actx.close().catch(function () {});
+    },
+    stations: STATIONS,
+    get state() { return state; }, get power() { return power; }, get freq() { return freq; },
+    get station() { return currentStationId(); }, signal: function () { return signal(freq); },
+    get levels() { return { song: routed ? songGain.gain.value * fadeGain.gain.value : audio.volume, hiss: staticGain ? staticGain.gain.value : 0, routed: routed }; }
+  };
+})();
+</script>
+</body>
+</html>

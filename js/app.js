@@ -557,14 +557,14 @@ function viewGrid(id) {
 
 /* The Plaza is intentionally a single-purpose channel: Start opens the
    embedded creator directly, rather than another grid of portfolio tiles. */
-let disposeCorolla;
+let disposeGenreRadio;
 function viewGenrePlayground() {
   clearProjectQuickNav();
   document.title = "Genre Playground — Cristian Tassone";
-  document.body.className = "v-case v-genre-playground";
+  document.body.className = "v-case v-genre-radio";
   setDockHomeControl();
   doc.innerHTML = `
-    <article class="case">
+    <article class="case case--radio">
       <nav class="feature-nav" aria-label="Genre Playground navigation">
         <a class="feature-icon-btn" href="#/genre-playground" aria-label="Back to Genre Playground">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
@@ -574,17 +574,21 @@ function viewGenrePlayground() {
           <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
         </div>
       </nav>
-      <div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>
+      <iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=5" title="Pocket Radio station player"></iframe>
     </article>`;
-  const stage = doc.querySelector(".corolla-stage");
-  const active = () => stage.isConnected && document.body.classList.contains("v-genre-playground");
-  import("../assets/corolla-gleam/bundle.js?v=15").then(({ mountCorolla }) => {
-    if (!active()) return;
-    disposeCorolla = mountCorolla(stage);
-    stage.classList.add("is-entering");
-  }).catch(() => {
-    if (active()) stage.textContent = "Corolla Gleam could not load.";
-  });
+  const frame = doc.querySelector(".genre-radio-frame");
+  const syncTheme = () => {
+    if (frame.contentDocument) frame.contentDocument.documentElement.dataset.theme =
+      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  };
+  const observer = new MutationObserver(syncTheme);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  frame.addEventListener("load", syncTheme);
+  disposeGenreRadio = () => {
+    observer.disconnect();
+    frame.contentWindow?.__pocketRadio?.dispose();
+    frame.remove();
+  };
 }
 
 function viewMiiCreator() {
@@ -878,7 +882,8 @@ function parse() {
   const [cat, seg] = h.split("/");
   if (!CATEGORIES[cat]) return { name: "menu" };
   if (!seg) return { name: "splash", cat };
-  if (seg === "start") return { name: cat === "wave" ? "mii" : cat === "genre-playground" ? "genre-playground" : "grid", cat };
+  if (cat === "genre-playground" && (seg === "start" || seg === "version-4")) return { name: "genre-playground", cat };
+  if (seg === "start") return { name: cat === "wave" ? "mii" : "grid", cat };
   // Slugs are the canonical project identity. Keeping the category check as
   // a fallback guard made browser-created projects open their channel when
   // metadata came from a different admin version.
@@ -887,8 +892,8 @@ function parse() {
 }
 
 function render(r) {
-  disposeCorolla?.();
-  disposeCorolla = null;
+  disposeGenreRadio?.();
+  disposeGenreRadio = null;
   window.clearTimeout(splashSwapTimer);
   heroVisibility?.disconnect();
   for (const container of [scr, doc]) container.querySelectorAll(".hero-loop").forEach((video) => video.pause());
