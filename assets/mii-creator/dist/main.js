@@ -74294,7 +74294,8 @@ class Mii3DScene {
     } else {
       this.#renderer = new THREE12.WebGLRenderer({
         alpha: true,
-        antialias: true
+        antialias: true,
+        preserveDrawingBuffer: true
       });
     }
     this.#renderer.outputColorSpace = THREE12.LinearSRGBColorSpace;
@@ -83669,7 +83670,14 @@ async function setupUi() {
       await updateSettings(true);
       await prepareFFLAsync();
       await ensureFFLReady();
-      new MiiEditor2(0, async () => {});
+      let savedMii;
+      try {
+        const saved = JSON.parse(localStorage.getItem("ct-peg-mii-save") || "null");
+        if (typeof saved?.mii === "string" && /^[A-Za-z0-9+/=]+$/.test(saved.mii) && saved.mii.length >= 100 && saved.mii.length <= 1024) {
+          savedMii = saved.mii;
+        }
+      } catch (_) {}
+      new MiiEditor2(0, async () => {}, savedMii);
       getSoundManager().setVolume(0.28);
       mm.setVolume(0.28);
     } catch (error) {

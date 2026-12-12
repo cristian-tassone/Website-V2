@@ -327,43 +327,72 @@
 
   /* ---------- tuning dial ---------- */
   .tuner {
-    position: relative; height: 56px; border-radius: 28px;
-    background: linear-gradient(180deg, var(--glass-2), var(--glass-1));
-    box-shadow: inset 0 2px 6px var(--shadow), inset 0 0 0 1px var(--btn-edge), 0 1px 0 rgba(255, 255, 255, .5);
-    cursor: ew-resize;
+    --dial-step: clamp(50px, 15.6vw, 80px);
+    position: relative; isolation: isolate; height: 74px; border-radius: 13px;
+    background: linear-gradient(var(--btn-hi), var(--btn-lo));
+    box-shadow: inset 0 0 0 1px var(--rim), inset 0 2px 2px var(--gloss), 0 3px 7px var(--shadow);
+    cursor: grab;
     touch-action: pan-y pinch-zoom;
     -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  .tuner:focus-visible { outline-offset: 4px; }
-  .tuner-track { position: absolute; left: 24px; right: 24px; top: 0; bottom: 0; }
+  .tuner.dragging { cursor: grabbing; }
+  .tuner:focus-visible { outline-offset: 3px; }
+  .tuner.pointer-focus:focus { outline: none; }
+  .tuner::before {
+    content: ""; position: absolute; inset: 5px; border-radius: 8px; pointer-events: none;
+    background: radial-gradient(ellipse at center, var(--dial-light), transparent 80%), var(--glass-2);
+    box-shadow: inset 0 2px 8px var(--shadow), inset 0 0 0 1px var(--rim);
+  }
+  .tuner-window {
+    position: absolute; inset: 6px 7px; border-radius: 7px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+    pointer-events: none;
+  }
+  .tuner-track {
+    position: absolute; left: 50%; inset-block: 0;
+    /* Print 70–130 so graduations remain visible beyond the tuning stops. */
+    width: calc(var(--dial-step) * 60);
+    transform: translateX(var(--dial-shift, 0%));
+    transition: transform .25s cubic-bezier(.18,.74,.28,1);
+  }
+  .tuner.dragging .tuner-track { transition: none; }
+  .tuner.spring-return .tuner-track { transition: transform .42s cubic-bezier(.22, 1.36, .42, 1); }
+  .tuner-track::before {
+    content: ""; position: absolute; inset: 51% 0 auto; height: 1px;
+    background: var(--tick); opacity: .58;
+  }
   .tick {
-    position: absolute; top: 13px; width: 1px; height: 7px;
-    background: var(--tick); opacity: .55; transform: translateX(-50%);
+    position: absolute; bottom: 49%; width: 1px; height: 5px;
+    background: var(--tick); opacity: .52; transform: translateX(-50%);
   }
-  .tick.major { height: 12px; width: 2px; opacity: .85; }
+  .tick.whole { height: 8px; opacity: .74; }
+  .tick.major { height: 13px; width: 2px; opacity: 1; border-radius: 1px 1px 0 0; }
   .tick-label {
-    position: absolute; bottom: 7px; transform: translateX(-50%);
-    font-size: 10px; font-weight: 800; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+    position: absolute; bottom: 11px; transform: translateX(-50%);
+    font-size: .76rem; font-weight: 800; line-height: 1; letter-spacing: .035em;
+    color: var(--ink-soft); font-variant-numeric: tabular-nums;
   }
-  .mark {
-    position: absolute; top: 5px; width: 6px; height: 6px; border-radius: 50%;
-    transform: translateX(-50%);
-    background: transparent; border: 1.5px solid var(--cyan);
+  .tuner::after {
+    content: ""; position: absolute; inset: 6px; border-radius: 7px;
+    background: linear-gradient(170deg, var(--dial-glint), transparent 42%);
+    box-shadow: inset 8px 0 10px -10px var(--shadow), inset -8px 0 10px -10px var(--shadow);
+    pointer-events: none;
   }
-  .mark.on { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
   .needle {
-    position: absolute; top: 4px; bottom: 4px; left: 0; width: 3px; border-radius: 2px;
-    transform: translateX(-50%);
-    background: var(--needle); box-shadow: 0 0 8px rgba(255, 91, 58, .55);
-    transition: left .22s cubic-bezier(.3, 1.4, .5, 1);
+    position: absolute; z-index: 2; top: 3px; bottom: 3px; left: 50%; width: 4px;
+    transform: translateX(-50%); border-radius: 2px; pointer-events: none;
+    background: linear-gradient(#ff9d90, var(--needle) 23%, var(--needle) 84%, #ff9888);
+    box-shadow: 0 0 5px var(--needle-glow), 0 0 12px var(--needle-glow), inset 1px 0 #ffe4dc80, 1px 0 2px #401b2533;
   }
-  .needle::before {
-    content: ""; position: absolute; top: -2px; left: 50%; width: 11px; height: 11px;
-    border-radius: 50%; transform: translateX(-50%);
-    background: radial-gradient(circle at 40% 35%, #fff 0 18%, var(--needle) 22%);
-    box-shadow: 0 1px 3px var(--shadow);
+  .needle::before, .needle::after {
+    content: ""; position: absolute; top: 1px; left: 50%; width: 8px; height: 10px;
+    border-radius: 2px 2px 5px 5px; transform: translateX(-50%);
+    background: linear-gradient(150deg, #ffa396, var(--needle) 70%);
+    box-shadow: inset 0 1px #ffffff83, 0 1px 4px var(--needle-glow);
   }
-  .tuner.dragging .needle { transition: none; }
+  .needle::after { top: auto; bottom: 1px; height: 5px; border-radius: 3px; }
 
   /* ---------- play row ---------- */
   .play-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -397,7 +426,6 @@
     box-shadow: inset 0 1px 3px #ffffff9e, 0 0 0 1px #58bddf, 0 .2rem .45rem var(--shadow);
   }
   .preset.previewing:not([aria-pressed="true"]) { box-shadow: 0 0 0 1px var(--cyan), inset 0 0 .35rem var(--rim); }
-  .mark.near { transform: translateX(-50%) scale(1.5); }
 
   /* Narrow phones: two rows of four keep each target at least 44 px. */
   @media (max-width: 434px) {
@@ -406,9 +434,9 @@
   /* Short screens: tighten the panel a little, the screen shrinks first */
   @media (max-height: 640px) {
     .panel { gap: 10px; padding-top: 24px; }
-    .tuner { height: 50px; }
-    .tick { top: 11px; }
-    .tick-label { bottom: 5px; }
+    .tuner { height: 60px; }
+    .tick.major { height: 9px; }
+    .tick-label { bottom: 7px; font-size: .68rem; }
     .play { width: 70px; height: 70px; }
     .play svg { width: 26px; height: 26px; }
     .screen-wrap { min-height: 150px; padding-bottom: 12px; }
@@ -443,20 +471,24 @@
     --font: "M PLUS Rounded 1c", "Nunito", "Segoe UI Rounded", system-ui, sans-serif;
     --btn-hi: #fff; --btn-lo: #e1e4e7; --btn-ink: #667076;
     --panel-hi: #eceef0; --panel-lo: #dcdee1;
-    --needle: #2785ac;
+    --needle: #d23532; --needle-glow: #d2353258;
+    --dial-light: #e8faff; --dial-glint: #ffffff78;
   }
   :root[data-theme="dark"] {
     --btn-hi: #3a4a51; --btn-lo: #222b30; --btn-ink: #dcebef;
     --panel-hi: #35464e; --panel-lo: #202b30;
-    --needle: #8fe2f8;
+    --needle: #ff675b; --needle-glow: #ff55446b;
+    --dial-light: #244b5b; --dial-glint: #b7dff21a;
   }
+  html, body { overflow: hidden; overscroll-behavior: none; }
   body { display: block; padding: 0; background: transparent; scrollbar-width: none; }
   .radio, [data-theme="dark"] .radio {
-    width: 100%; max-width: 42rem; min-height: 100vh; min-height: 100dvh;
+    width: 100%; max-width: 42rem; min-height: 0;
+    height: 100vh; height: 100dvh;
     padding: 0; border-radius: 0; background: transparent; box-shadow: none;
   }
   .radio::before { display: none; }
-  .screen-wrap { padding: 3px 4px clamp(.55rem, 2vmin, 1rem); }
+  .screen-wrap { min-height: 0; padding: 3px 4px clamp(.55rem, 2vmin, 1rem); }
   .bezel {
     border-radius: clamp(1rem, 4vw, 1.6rem);
     padding: clamp(3px, 1.2vw, 6px);
@@ -483,25 +515,6 @@
   @media (hover: hover) {
     .gloss:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--cyan), 0 .4rem .75rem var(--shadow), inset 0 .22rem .37rem var(--gloss); }
   }
-  .tuner {
-    background: linear-gradient(var(--btn-lo), var(--glass-1));
-    box-shadow: inset 0 2px 5px var(--shadow), inset 0 0 0 1px var(--rim);
-  }
-  .tuner-track::before {
-    content: ""; position: absolute; left: 0; right: 0; top: 34%; height: 2px;
-    border-radius: 2px; background: var(--tick); opacity: .34;
-  }
-  .tuner-track .mark {
-    top: 34%; width: 5px; height: 5px;
-    border: 0; background: var(--tick); transform: translate(-50%, -30%);
-  }
-  .tuner-track .mark:is(.on, .near) { background: var(--cyan); }
-  .needle { top: 34%; bottom: auto; height: 0; box-shadow: none; }
-  .needle::before {
-    top: 1px; width: 15px; height: 15px; transform: translate(-50%, -50%);
-    background: linear-gradient(var(--btn-hi), var(--btn-lo));
-    box-shadow: 0 0 0 2px var(--needle), 0 2px 5px var(--shadow);
-  }
   .play-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: .7rem; }
   .play-row .grille {
     width: min(78%, 5.25rem); height: auto; aspect-ratio: 21 / 8; margin: auto;
@@ -511,6 +524,17 @@
   .play { width: clamp(56px, 12dvh, 72px); height: clamp(56px, 12dvh, 72px); }
   .play svg { width: 48%; height: 48%; }
   .preset { font-size: .92rem; max-width: 46px; }
+  @media (max-height: 360px) and (min-width: 500px) {
+    .panel, [data-theme="dark"] .panel {
+      display: grid; grid-template-columns: 72px minmax(0, 1fr);
+      gap: .4rem .65rem; padding-top: .65rem;
+    }
+    .tuner { grid-column: 1 / -1; height: 44px; }
+    .play-row { display: flex; }
+    .play-row .grille { display: none; }
+    .play { width: 44px; height: 44px; }
+    .presets { align-items: center; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -541,10 +565,9 @@
     <section class="panel" aria-label="Radio controls">
       <div class="tuner" id="tuner" role="slider" tabindex="0"
            aria-label="Tuning dial" aria-orientation="horizontal"
-           aria-valuemin="87.5" aria-valuemax="108" aria-valuenow="88.3" aria-valuetext="88.3 FM, Soft Country">
-        <div class="tuner-track" id="tunerTrack" aria-hidden="true">
-          <span class="needle" id="needle" aria-hidden="true"></span>
-        </div>
+           aria-valuemin="80" aria-valuemax="120" aria-valuenow="88.3" aria-valuetext="88.3 FM, Soft Country">
+        <div class="tuner-window" aria-hidden="true"><div class="tuner-track" id="tunerTrack"></div></div>
+        <span class="needle" id="needle" aria-hidden="true"></span>
       </div>
 
       <div class="play-row">
@@ -590,7 +613,7 @@
     { id: "latin-swing",  name: "Latin Swing",  freq: 106.1, src: "assets/corolla-gleam/latin-swing.mp3",            art: "latinSwing",  accent: "#ff7a3d" },
     { id: "pop",          name: "Pop",          freq: 107.9, src: "assets/corolla-gleam/pop-snippet.mp3",            art: "pop",         accent: "#6ce4d1" }
   ];
-  var BAND_MIN = 87.5, BAND_MAX = 108.0;
+  var BAND_MIN = 80, BAND_MAX = 120, SCALE_MIN = 70, SCALE_MAX = 130;
   var DEFAULT_ID = "soft-country";
 
   /* =========================================================
@@ -801,7 +824,7 @@
   var el = {
     screen: $("screen"), art: $("art"), freq: $("freq"), station: $("station"), status: $("status"),
     progress: $("progressBar"), stat: $("static"), snow: $("snow"),
-    tuner: $("tuner"), track: $("tunerTrack"), needle: $("needle"),
+    tuner: $("tuner"), track: $("tunerTrack"),
     play: $("play"), playIcon: $("playIcon"),
     presets: $("presets"), announce: $("announce"), audio: $("song")
   };
@@ -812,17 +835,17 @@
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  function pct(f) { return ((f - BAND_MIN) / (BAND_MAX - BAND_MIN)) * 100; }
-  function fmt(f) { return f.toFixed(1); }
+  function pct(f) { return ((f - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100; }
+  function fmt(f) { return Number.isInteger(f) ? String(f) : f.toFixed(1); }
   function clampFreq(f) { return Math.round(Math.max(BAND_MIN, Math.min(BAND_MAX, f)) * 10) / 10; }
 
   /* =========================================================
      Signal model — how well the dial is tuned to the nearest station.
      s = 0 outside FADE_RANGE, rises as you get closer, 1 inside CLEAR_RANGE.
      ========================================================= */
-  var FADE_RANGE = 1.0;     // MHz either side of a station where it starts to come through
+  var FADE_RANGE = 1.0;     // faint signal as you pass a station
   var CLEAR_RANGE = 0.15;   // MHz either side where it's fully clear
-  var SNAP_RANGE = 0.2;     // let go within this of a station and the dial settles on it
+  var SNAP_RANGE = 0.4;     // let go within this of a station and the dial settles on it
   var STATIC_LEVEL = 0.05;  // loudness of the hiss between stations (songs are 1.0)
   function signal(f) {
     var best = 0, d = Infinity;
@@ -858,12 +881,11 @@
      ========================================================= */
   function buildDial() {
     var html = "";
-    [88, 98, 108].forEach(function (f) {
-      html += '<span class="tick-label" style="left:' + pct(f).toFixed(3) + '%">' + f + "</span>";
-    });
-    STATIONS.forEach(function (s, i) {
-      html += '<span class="mark" data-i="' + i + '" style="left:' + pct(s.freq).toFixed(3) + '%"></span>';
-    });
+    for (var f = SCALE_MIN; f <= SCALE_MAX; f += .5) {
+      var x = ' style="left:' + pct(f).toFixed(3) + '%">';
+      html += '<span class="tick' + (f % 2 === 0 ? " major" : f % 1 === 0 ? " whole" : "") + '"' + x + '</span>';
+      if (f % 2 === 0) html += '<span class="tick-label"' + x + f + '</span>';
+    }
     el.track.insertAdjacentHTML("afterbegin", html);
   }
 
@@ -879,13 +901,14 @@
       b.textContent = String(i + 1);
       b.addEventListener("click", function () {
         unlockWebAudio();
+        controlClick("preset");
         jumpTo(s.freq, "preset");
       });
       el.presets.appendChild(b);
     });
   }
 
-  function setNeedle(f) { el.needle.style.left = pct(f) + "%"; }
+  function positionDial(f) { el.track.style.setProperty("--dial-shift", -pct(f) + "%"); }
 
   /* Everything on screen follows the current frequency. */
   function render() {
@@ -894,19 +917,12 @@
     el.station.textContent = sig.s > 0 ? st.name : "";
     el.station.style.opacity = sig.s > 0 ? (0.3 + 0.7 * sig.s).toFixed(2) : "0";
     if (sig.s > 0) { setArt(st); el.screen.style.setProperty("--accent", st.accent); }
-    var snow = state === "ended" && power ? 0.85 : 1 - sig.s;
-    el.snow.style.opacity = snow.toFixed(3);
-    el.snow.classList.toggle("on", snow > 0 && (power || !!drag));
-    setNeedle(freq);
+    paintSnow(sig.s);
+    positionDial(drag ? drag.visualFreq : freq);
     Array.prototype.forEach.call(el.presets.children, function (b, i) {
       var on = i === sig.i;
       b.setAttribute("aria-pressed", on && sig.s >= 1 ? "true" : "false");
       b.classList.toggle("previewing", on && sig.s > 0 && sig.s < 1);
-    });
-    Array.prototype.forEach.call(el.track.querySelectorAll(".mark"), function (m) {
-      var on = +m.dataset.i === sig.i;
-      m.classList.toggle("on", on && sig.s >= 1);
-      m.classList.toggle("near", on && sig.s > 0 && sig.s < 1);
     });
     renderPlayButton();
   }
@@ -1035,6 +1051,35 @@
       src.start();
     } catch (e) { staticGain = null; }
   }
+  function controlClick(kind) {
+    if (!actx || actx.state === "closed") return;
+    var t = actx.currentTime, tick = kind === "tick";
+    // Short, filtered clicks: dry detents, a higher preset click and a
+    // heavier power switch. Keep these independent of the song's gain.
+    var hz = {tick: 3150, preset: 970, play: 660, pause: 415}[kind];
+    var length = tick ? .008 : kind === "preset" ? .052 : .075;
+    var click = actx.createOscillator(), gain = actx.createGain();
+    click.type = "triangle";
+    click.frequency.setValueAtTime(hz, t);
+    click.frequency.exponentialRampToValueAtTime(hz * (tick ? .70 : .47), t + length);
+    gain.gain.setValueAtTime(.0001, t);
+    gain.gain.linearRampToValueAtTime(tick ? .17 : .105, t + (tick ? .00065 : .002));
+    gain.gain.exponentialRampToValueAtTime(.0001, t + length);
+    click.connect(gain); gain.connect(actx.destination);
+    click.onended = function () { click.disconnect(); gain.disconnect(); };
+    click.start(t); click.stop(t + length);
+  }
+  var nextDialTick = 0;
+  function dialTicks(from, to) {
+    var a = from * 10, b = to * 10;
+    var count = b >= a ? Math.floor(b + 1e-8) - Math.floor(a + 1e-8)
+                      : Math.ceil(a - 1e-8) - Math.ceil(b - 1e-8);
+    // Drop crowded crossings rather than queueing them. At most one tick
+    // per 24 ms, with a silent gap after each 8 ms click.
+    if (count < 1 || !actx || actx.currentTime < nextDialTick) return;
+    nextDialTick = actx.currentTime + .024;
+    controlClick("tick");
+  }
   function ensureRouting() {
     // file:// media counts as cross-origin to Web Audio (it would go silent), so only route over http(s).
     if (routed || !actx || !/^https?:$/.test(location.protocol)) return;
@@ -1060,15 +1105,47 @@
   }
   function setStaticLevel(v) { ramp(staticGain, v); }
 
+  function outroAt(time, duration) {
+    if (!Number.isFinite(duration) || duration <= 0) return 0;
+    var length = Math.min(TRACK_FADE, duration / 2);
+    return Math.max(0, Math.min(1, 1 - (duration - time) / length));
+  }
+  function paintSnow(strength) {
+    var base = 1 - strength;
+    var tail = !power ? 0 : state === "ended" ? 1
+      : state === "playing" ? outroAt(audio.currentTime, audio.duration) : 0;
+    var snow = base + (Math.max(base, .85) - base) * tail;
+    var opacity = snow.toFixed(3);
+    if (el.snow.style.opacity !== String(Number(opacity))) el.snow.style.opacity = opacity;
+    el.snow.classList.toggle("on", snow > 0 && (power || !!drag));
+  }
+  var snowFrame = 0;
+  function animateSnow() {
+    snowFrame = 0;
+    if (!power || state !== "playing") return;
+    paintSnow(signal(freq).s);
+    snowFrame = requestAnimationFrame(animateSnow);
+  }
+
   function fadeAt(time, duration) {
     var length = Number.isFinite(duration) && duration > 0 ? Math.min(TRACK_FADE, duration / 2) : TRACK_FADE;
     return Math.max(0, Math.min(1, time / length, Number.isFinite(duration) ? (duration - time) / length : 1));
   }
 
   function scheduleTrackFade(hold) {
-    if (!routed || actx.state === "closed" || audio.paused || !power || loadedId !== currentStationId()) return;
+    if (!actx || actx.state === "closed" || audio.paused || !power || loadedId !== currentStationId()) return;
     var t = actx.currentTime, position = audio.currentTime, duration = audio.duration;
     var length = Number.isFinite(duration) && duration > 0 ? Math.min(TRACK_FADE, duration / 2) : TRACK_FADE;
+    if (staticGain) {
+      var hiss = staticGain.gain, base = 1 - signal(freq).s;
+      hiss.cancelScheduledValues(t);
+      hiss.setValueAtTime(STATIC_LEVEL * (base + (1 - base) * outroAt(position, duration)), t);
+      if (!hold && !audio.seeking && Number.isFinite(duration) && duration > position) {
+        if (position < duration - length) hiss.setValueAtTime(STATIC_LEVEL * base, t + (duration - length - position) / audio.playbackRate);
+        hiss.linearRampToValueAtTime(STATIC_LEVEL, t + (duration - position) / audio.playbackRate);
+      }
+    }
+    if (!routed) return;
     var shape = fadeGain.gain;
     shape.cancelScheduledValues(t);
     shape.setValueAtTime(fadeAt(position, duration), t);
@@ -1150,6 +1227,7 @@
       playNow();
     } else if (playPending === null) {
       setSongLevel(songLevel(sig.s));
+      scheduleTrackFade(false);
     }
   }
 
@@ -1161,6 +1239,7 @@
     setSongLevel(songLevel(sig.s));
     scheduleTrackFade(false);
     setState("playing");
+    if (!snowFrame) snowFrame = requestAnimationFrame(animateSnow);
   }
 
   function playNow() {
@@ -1210,6 +1289,7 @@
 
   el.play.addEventListener("click", function () {
     unlockWebAudio();
+    controlClick(isOn() ? "pause" : "play");
     if (isOn()) { powerOff(audio.currentTime > 0 && !audio.ended && loadedId ? "paused" : "ready"); return; }
     if (state === "error") loadedId = null;       // retry reloads the file
     announcePlay = true;
@@ -1280,6 +1360,7 @@
   }
   // A jump (preset, arrow key, media key): crackle + static flash when it lands on a different station.
   function jumpTo(f, source) {
+    el.tuner.classList.remove("spring-return");
     f = clampFreq(f);
     if (f === freq) return;
     var a = signal(freq), b = signal(f);
@@ -1292,19 +1373,30 @@
   function stationBelow(f) { for (var i = STATIONS.length - 1; i >= 0; i--) if (STATIONS[i].freq < f - 0.05) return STATIONS[i].freq; return null; }
 
   /* =========================================================
-     Dial: horizontal drag (no snapping), keyboard
+     Dial: the scale moves with the finger; the needle stays put.
      ========================================================= */
-  function freqAt(clientX) {
-    var r = el.track.getBoundingClientRect();
-    var t = r.width ? (clientX - r.left) / r.width : 0;
-    t = Math.max(0, Math.min(1, t));
-    return BAND_MIN + t * (BAND_MAX - BAND_MIN);
+  function dragDial(clientX) {
+    if (!drag.moved && Math.abs(clientX - drag.startX) < 4) return;
+    drag.moved = true;
+    var next = drag.rawFreq + (drag.lastX - clientX) / drag.step;
+    drag.rawFreq = Math.max(BAND_MIN - 96 / drag.step, Math.min(BAND_MAX + 96 / drag.step, next));
+    var tuned = Math.max(BAND_MIN, Math.min(BAND_MAX, drag.rawFreq));
+    var extra = (drag.rawFreq - tuned) * drag.step;
+    var flex = reduceMotion.matches ? 0 : 30 * extra / (30 + Math.abs(extra));
+    drag.visualFreq = tuned + flex / drag.step;
+    drag.lastX = clientX;
+    // Sound and readout still operate in tenths. Paint the scale at sub-tick
+    // precision so it tracks the finger even during a slow drag.
+    dialTicks(drag.lastTuned, tuned);
+    drag.lastTuned = tuned;
+    if (!setFreq(tuned)) positionDial(drag.visualFreq);
   }
 
   function endDrag() {
     var d = drag;
     drag = null;
     el.tuner.classList.remove("dragging");
+    if (d && (d.visualFreq < BAND_MIN || d.visualFreq > BAND_MAX)) el.tuner.classList.add("spring-return");
     if (d) { try { el.tuner.releasePointerCapture(d.id); } catch (e) {} }
   }
   function cancelDrag() {
@@ -1317,34 +1409,50 @@
 
   el.tuner.addEventListener("pointerdown", function (e) {
     if (drag || (e.pointerType === "mouse" && e.button !== 0)) return;
-    drag = { id: e.pointerId, startFreq: freq };
+    drag = { id: e.pointerId, startFreq: freq, rawFreq: freq, visualFreq: freq, startX: e.clientX, lastX: e.clientX, lastTuned: freq,
+      step: Math.max(1, el.track.getBoundingClientRect().width / (SCALE_MAX - SCALE_MIN)), moved: false };
     try { el.tuner.setPointerCapture(e.pointerId); } catch (err) {}
-    el.tuner.classList.add("dragging");
+    el.tuner.classList.remove("spring-return");
+    el.tuner.classList.add("dragging", "pointer-focus");
     if (document.activeElement !== el.tuner) el.tuner.focus({ preventScroll: true });
     e.preventDefault();               // no text selection / ghost mouse events
     unlockWebAudio();
-    if (!setFreq(freqAt(e.clientX))) render();
   });
   el.tuner.addEventListener("pointermove", function (e) {
     if (!drag || e.pointerId !== drag.id) return;
-    setFreq(freqAt(e.clientX));
+    dragDial(e.clientX);
   });
   el.tuner.addEventListener("pointerup", function (e) {
     if (!drag || e.pointerId !== drag.id) return;
-    setFreq(freqAt(e.clientX));
+    dragDial(e.clientX);
+    var d = drag;
+    var releaseFreq = Math.max(BAND_MIN, Math.min(BAND_MAX, d.rawFreq));
+    endDrag();
+    if (!d.moved) {
+      // A tap on a printed frequency pulls that spot under the needle.
+      var bounds = el.tuner.getBoundingClientRect();
+      var offset = e.clientX - (bounds.left + bounds.width / 2);
+      if (Math.abs(offset) > 4) {
+        releaseFreq = Math.max(BAND_MIN, Math.min(BAND_MAX, d.startFreq + offset / d.step));
+        setFreq(releaseFreq);
+      }
+    }
     // Let go close to a station → settle exactly on it, so no static is left over the top.
     var near = signal(freq);
-    if (near.d > 0 && near.d <= SNAP_RANGE) setFreq(near.station.freq);
-    var moved = freq !== drag.startFreq;
-    endDrag();
+    if (Math.abs(releaseFreq - near.station.freq) <= SNAP_RANGE + 1e-9) setFreq(near.station.freq);
+    var moved = freq !== d.startFreq;
     render();
     if (moved) commitFreq("dial");    // stays exactly where you let go
   });
   el.tuner.addEventListener("pointercancel", function (e) { if (drag && e.pointerId === drag.id) cancelDrag(); });
   el.tuner.addEventListener("lostpointercapture", function (e) { if (drag && e.pointerId === drag.id) cancelDrag(); });
-  el.tuner.addEventListener("blur", cancelDrag);
+  el.tuner.addEventListener("blur", function () {
+    el.tuner.classList.remove("pointer-focus");
+    cancelDrag();
+  });
 
   el.tuner.addEventListener("keydown", function (e) {
+    el.tuner.classList.remove("pointer-focus");
     if (drag) {
       if (e.key === "Escape") { e.preventDefault(); cancelDrag(); }
       return;
@@ -1355,8 +1463,8 @@
       case "ArrowLeft":  case "ArrowDown":  f = e.shiftKey ? freq - 0.1 : stationBelow(freq); break;
       case "PageUp":   f = stationAbove(freq); break;
       case "PageDown": f = stationBelow(freq); break;
-      case "Home": f = STATIONS[0].freq; break;
-      case "End":  f = STATIONS[STATIONS.length - 1].freq; break;
+      case "Home": f = BAND_MIN; break;
+      case "End":  f = BAND_MAX; break;
       default: return;
     }
     e.preventDefault();

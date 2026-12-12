@@ -274,10 +274,18 @@ function clone(html) {
   document.body.appendChild(z);
   return z;
 }
+function matchHeroFraming(zoomer, media) {
+  if (!media) return;
+  const style = getComputedStyle(media);
+  zoomer.style.setProperty("--morph-fit", style.objectFit);
+  zoomer.style.setProperty("--morph-position", style.objectPosition);
+  zoomer.style.setProperty("--morph-scale", style.transform);
+}
 function morphingClone(tile, html) {
   const z = clone("");
   const media = tile.querySelector(".face--photo :is(img, video)");
   if (media) {
+    matchHeroFraming(z, media);
     z.classList.add("zoomer--media");
     z.appendChild(media);
     z.movingMedia = media;
@@ -293,6 +301,7 @@ function zoomIn(tile, html, go, targetSelector = "") {
   setBusyCursor(true);
   const z = targetSelector ? morphingClone(tile, html) : clone(html);
   Object.assign(z.style, asRect(tile.getBoundingClientRect()));
+  if (z.movingMedia) z.style.borderRadius = getComputedStyle(tile).borderRadius;
 
   if (targetSelector) {
     document.body.classList.add("is-feature-morphing");
@@ -304,6 +313,7 @@ function zoomIn(tile, html, go, targetSelector = "") {
     if (target) {
       Object.assign(z.style, asRect(target.getBoundingClientRect()));
       z.style.borderRadius = getComputedStyle(target).borderRadius;
+      matchHeroFraming(z, target.querySelector("img, video"));
     }
     setTimeout(() => {
       const bannerImage = target?.querySelector("img, video");
@@ -358,7 +368,9 @@ function zoomOut(html, selector, go, sourceSelector = "") {
     const sourceMedia = source?.querySelector("img, video");
     const z = clone("");
     if (sourceMedia) {
+      matchHeroFraming(z, sourceMedia);
       z.classList.add("zoomer--media", "zoomer--reverse");
+      z.style.borderRadius = getComputedStyle(source).borderRadius;
       z.appendChild(sourceMedia);
       z.movingMedia = sourceMedia;
     } else {
@@ -374,7 +386,8 @@ function zoomOut(html, selector, go, sourceSelector = "") {
     z.classList.add("fly");
     if (tile) {
       Object.assign(z.style, asRect(tile.getBoundingClientRect()));
-      z.style.borderRadius = "1.56vw";
+      z.style.borderRadius = getComputedStyle(tile).borderRadius;
+      matchHeroFraming(z, tile.querySelector(".face--photo :is(img, video)"));
     }
     setTimeout(() => {
       const tileImage = tile?.querySelector(".face--photo :is(img, video)");
@@ -538,7 +551,7 @@ function viewGrid(id) {
     ? c.projectSlots.slice(0, 6).map((slug) => slug ? PROJECTS.find((project) => project.slug === slug) : null)
     : inCat(id);
   const tiles = channelProjects.map((p) => p
-    ? `<a class="chan" href="#/${id}/${p.slug}" data-tile="p:${p.slug}" aria-label="${esc(p.title)}">${projFace(p, id)}</a>`
+    ? `<a class="chan" href="${p.documentUrl ? esc(p.documentUrl) : `#/${id}/${p.slug}`}"${p.documentUrl ? ' target="_blank" rel="noopener" aria-label="Résumé (PDF, opens in a new tab)"' : ` aria-label="${esc(p.title)}"`} data-tile="p:${p.slug}">${projFace(p, id)}</a>`
     : `<div class="chan chan--void" aria-hidden="true"></div>`);
   const splitTiles = tiles.slice(0, 6);
   while (splitTiles.length < 6) splitTiles.push(`<div class="chan chan--void" aria-hidden="true"></div>`);
@@ -557,14 +570,17 @@ function viewGrid(id) {
 
 /* The Plaza is intentionally a single-purpose channel: Start opens the
    embedded creator directly, rather than another grid of portfolio tiles. */
-let disposeGenreRadio;
-function viewGenrePlayground() {
+let disposeGenrePlayground;
+function viewGenrePlayground(mode) {
   clearProjectQuickNav();
   document.title = "Genre Playground — Cristian Tassone";
-  document.body.className = "v-case v-genre-radio";
+  document.body.className = mode === "version-1" ? "v-case v-genre-playground"
+    : mode === "version-2" ? "v-case v-genre-bookshelf"
+    : mode === "version-3" ? "v-case v-genre-paper"
+    : mode === "version-4" ? "v-case v-genre-radio" : "v-case";
   setDockHomeControl();
   doc.innerHTML = `
-    <article class="case case--radio">
+    <article class="case${mode === "version-2" ? " case--bookshelf" : mode === "version-3" || mode === "version-4" ? " case--paper" : ""}">
       <nav class="feature-nav" aria-label="Genre Playground navigation">
         <a class="feature-icon-btn" href="#/genre-playground" aria-label="Back to Genre Playground">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
@@ -574,21 +590,55 @@ function viewGenrePlayground() {
           <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
         </div>
       </nav>
-      <iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=5" title="Pocket Radio station player"></iframe>
+      ${mode === "version-1"
+        ? '<div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>'
+        : mode === "version-4" ? '<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=15" title="Pocket Radio station player"></iframe>'
+        : mode === "version-3" ? '<div class="paper-stage"></div>' : '<div class="bookshelf-stage"></div>'}
     </article>`;
-  const frame = doc.querySelector(".genre-radio-frame");
-  const syncTheme = () => {
-    if (frame.contentDocument) frame.contentDocument.documentElement.dataset.theme =
-      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-  };
-  const observer = new MutationObserver(syncTheme);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  frame.addEventListener("load", syncTheme);
-  disposeGenreRadio = () => {
-    observer.disconnect();
-    frame.contentWindow?.__pocketRadio?.dispose();
-    frame.remove();
-  };
+  if (mode === "version-4") {
+    const frame = doc.querySelector(".genre-radio-frame");
+    const syncTheme = () => {
+      if (frame.contentDocument) frame.contentDocument.documentElement.dataset.theme =
+        document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    };
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    frame.addEventListener("load", syncTheme);
+    disposeGenrePlayground = () => {
+      observer.disconnect();
+      frame.contentWindow?.__pocketRadio?.dispose();
+      frame.remove();
+    };
+    return;
+  }
+  if (mode === "version-3") {
+    const stage = doc.querySelector(".paper-stage");
+    import("../assets/genre-paper/bundle.js?v=2").then(({ mountPaperCarousel }) => {
+      if (stage.isConnected) disposeGenrePlayground = mountPaperCarousel(stage);
+    }).catch(() => {
+      if (stage.isConnected) stage.textContent = "The carousel couldn’t load. Try opening Version 3 again.";
+    });
+    return;
+  }
+  if (mode === "version-2") {
+    const stage = doc.querySelector(".bookshelf-stage");
+    import("../assets/genre-bookshelf/bundle.js?v=1").then(({ mountBookshelf }) => {
+      if (stage.isConnected) disposeGenrePlayground = mountBookshelf(stage);
+    }).catch(() => {
+      if (stage.isConnected) stage.textContent = "The listening room couldn’t load. Try opening Version 2 again.";
+    });
+    return;
+  }
+  if (mode !== "version-1") return;
+  const stage = doc.querySelector(".corolla-stage");
+  const active = () => stage.isConnected && document.body.classList.contains("v-genre-playground");
+  import("../assets/corolla-gleam/bundle.js?v=15").then(({ mountCorolla }) => {
+    if (!active()) return;
+    disposeGenrePlayground = mountCorolla(stage);
+    stage.classList.add("is-entering");
+  }).catch(() => {
+    if (active()) stage.textContent = "Corolla Gleam could not load.";
+  });
 }
 
 function viewMiiCreator() {
@@ -882,7 +932,9 @@ function parse() {
   const [cat, seg] = h.split("/");
   if (!CATEGORIES[cat]) return { name: "menu" };
   if (!seg) return { name: "splash", cat };
-  if (cat === "genre-playground" && (seg === "start" || seg === "version-4")) return { name: "genre-playground", cat };
+  if (cat === "genre-playground" && ["start", "version-1", "version-2", "version-3", "version-4"].includes(seg)) {
+    return { name: "genre-playground", cat, mode: seg === "start" ? "version-4" : seg };
+  }
   if (seg === "start") return { name: cat === "wave" ? "mii" : "grid", cat };
   // Slugs are the canonical project identity. Keeping the category check as
   // a fallback guard made browser-created projects open their channel when
@@ -892,14 +944,14 @@ function parse() {
 }
 
 function render(r) {
-  disposeGenreRadio?.();
-  disposeGenreRadio = null;
+  disposeGenrePlayground?.();
+  disposeGenrePlayground = null;
   window.clearTimeout(splashSwapTimer);
   heroVisibility?.disconnect();
   for (const container of [scr, doc]) container.querySelectorAll(".hero-loop").forEach((video) => video.pause());
   if (r.name === "case") viewCase(r.p, r.cat);
   else if (r.name === "mii") viewMiiCreator();
-  else if (r.name === "genre-playground") viewGenrePlayground();
+  else if (r.name === "genre-playground") viewGenrePlayground(r.mode);
   else if (r.name === "grid") viewGrid(r.cat);
   else if (r.name === "splash") viewSplash(r.cat);
   else viewMenu();
@@ -956,6 +1008,7 @@ document.addEventListener("click", (e) => {
   /* a channel tile — zoom it open */
   const tile = e.target.closest(".chan[data-tile]");
   if (tile) {
+    if (tile.target === "_blank") return;
     e.preventDefault();
     if (busy) return;
     warmProjectMedia(tile);

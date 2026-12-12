@@ -31,7 +31,7 @@ const ICONS = {
   software: `<path d="M8.4 7.6 3.8 12l4.6 4.4"/><path d="M15.6 7.6 20.2 12l-4.6 4.4"/><path d="M13.6 5.4 10.4 18.6"/>`,
   university: `<path d="m2.5 9.2 9.5-5 9.5 5-9.5 5z"/><path d="M6.2 11.2v4.3c2.8 2 8.8 2 11.6 0v-4.3"/><path d="M21.5 9.3v6.1"/>`,
   gameface:   `<rect x="3" y="6" width="13.5" height="12" rx="2.2"/><path d="m16.5 10 4.5-2.6v9.2L16.5 14"/><circle cx="9.8" cy="12" r="2"/>`,
-  data: `<path d="M4 19V9M10 19V5M16 19v-7M22 19V3"/><circle cx="4" cy="9" r="1.5"/><circle cx="10" cy="5" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="22" cy="3" r="1.5"/>`,
+  data: `<path d="M4 19V9M10 19V5M15.5 19v-7M21 19V3"/><circle cx="4" cy="9" r="1.5"/><circle cx="10" cy="5" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/><circle cx="21" cy="3" r="1.5"/>`,
   business: `<path d="M4 20V8.5h16V20M8.5 8.5V5h7v3.5M3 20h18M9 13h6"/>`,
   about: `<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 20c.9-4 3.4-6 7.5-6s6.6 2 7.5 6"/>`,
   wave: `<path d="M5.3 10.2c0-4.5 2.6-7.1 6.7-7.1s6.7 2.6 6.7 7.1v2.1c0 5.1-2.7 8.6-6.7 8.6s-6.7-3.5-6.7-8.6z"/><path d="M5.4 10.5V8.7c0-3.5 2.8-5.6 6.6-5.6s6.6 2.1 6.6 5.6v1.8l-2.6-2.5-2.3 2.1-2.2-3-2.5 3-2.6-2.2z"/><path d="M8.7 13.5h.1M15.2 13.5h.1M9.1 16.6c1.8 1.2 4 1.2 5.8 0"/>`,
@@ -55,7 +55,7 @@ const CATEGORIES = {
     accent: "#677989",
     icon: ICONS.about,
     layout: "split",
-    projectSlots: ["skills-capabilities", "achievements", "career-ambitions", "contact-me", "experience"],
+    projectSlots: ["skills-capabilities", "achievements", "career-ambitions", "contact-me", "experience", "resume"],
     introTitle: "Hi, I’m Cristian.",
     introText: "I’m a Melbourne-based creative who enjoys working where ideas, technology and storytelling overlap. My work moves between music production, video, design, sports media, data analysis and the custom tools that help bring those things together.\n\nI’m at my best when I can take an idea from a rough concept through to something useful, whether that means producing a track, filming a story, creating a graphic, analysing a game or building software to solve a problem. I like learning by making, experimenting with new tools and finding practical ways to improve a process.\n\nThis portfolio is a snapshot of the work I’ve made so far and the direction I want to keep heading in. The tiles on the left cover the skills, experience and goals that sit behind the projects across the rest of the site."
   },
@@ -71,7 +71,7 @@ const CHANNEL_PROJECT_ORDER = {
   software: ["scorebug", "dreamteam", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
   data: ["data-extraction", "match-analysis", "how2win-analyser", "fixture-difficulty", "stat-indexes", "data-visualisation", "pound-for-pound-website", "live-ladder"],
   business: ["broadcast-solutions", "custom-software", "music-services", "creative-services", "business-case-studies", "work-with-me"],
-  about: ["skills-capabilities", "achievements", "career-ambitions", "contact-me", "experience"],
+  about: ["skills-capabilities", "achievements", "career-ambitions", "contact-me", "experience", "resume"],
 };
 
 /* GameFace is a curated work channel: these pages still retain their
@@ -224,7 +224,7 @@ const PROJECTS = [
   },
   {
     slug: "one-and-only-music-video",
-    title: "One & Only Music Video",
+    title: "One & Only",
     tileTitle: "One & Only Music Video",
     category: "video",
     year: "2024",
@@ -243,7 +243,7 @@ const PROJECTS = [
   },
   {
     slug: "khaled-rohaim",
-    title: "Khaled Rohaim — EP",
+    title: "Khaled Rohaim",
     tileTitle: "Khaled Rohaim — EP",
     category: "music",
     year: "2023",
@@ -388,7 +388,7 @@ const PROJECTS = [
   },
   {
     slug: "the-bullying",
-    title: "The Bullying",
+    title: "bullying.com",
     category: "video",
     year: "2019",
     role: "direction · camera · edit",
@@ -1033,6 +1033,11 @@ PROJECTS.push(
   placeholderProject("contact-me", "Contact Me", "about", "Get in touch about creative work, sport media, software or a collaboration.")
 );
 PROJECTS.find((project) => project.slug === "contact-me").cover = "assets/loops/contact-me-hero.mp4";
+PROJECTS.push({
+  ...placeholderProject("resume", "Résumé", "about", "Cristian Tassone’s résumé"),
+  cover: "assets/loops/resume-hero.mp4",
+  documentUrl: "assets/CRISTIAN_TASSONE_RESUME.pdf",
+});
 
 /* ---------------- DATA CHANNEL — first complete project pass ---------------- */
 function replaceProject(slug, replacement) {
@@ -1049,14 +1054,17 @@ replaceProject("data-extraction", {
   role: "data collection · analysis",
   client: "Local Footy Hub · GameFace",
   context: "How I turn downloaded football data into clean, structured information that can be used for analysis, articles and custom tools.",
-  cover: null,
+  cover: "assets/loops/data-extraction-hero.mp4",
   body: ["Most of the work behind my football analysis happens before I start looking for trends. I download the source data I need, then organise, clean and reshape it in Excel so it can be used for analysis, articles and custom software."],
   pageModules: [
     { type: "overview" },
     { type: "story", title: "From raw data to usable information", text: "The information I work with can include match results, team statistics, player statistics and ladder data. Before it can be properly analysed, it needs to be organised into a consistent and usable format.\n\nI use Excel to sort, clean and structure the data around the task at hand. That can mean removing unnecessary information, checking that team and round data match correctly, separating it into useful categories and preparing it for a particular article, ranking or tool." },
     { type: "media", kind: "image", url: "assets/data-extraction-image-3.png", text: "The source data I see in the portal" },
     { type: "story", title: "Custom parsers and tools", text: "Once the data is clean, I can use it in different ways. Sometimes that means formulas, spreadsheets and dashboards. Other times, I use AI to help build custom software that can parse the information, isolate particular details and create more useful outputs.\n\nThis makes it easier to move from a large raw dataset to something practical, whether that is an article, a ranking, a visualisation or a specialised analysis tool." },
-    { type: "media", kind: "image", url: "assets/data-extraction-image-5.png", text: "An example of how data-rich some of the analysis can be" },
+    { type: "story", title: "Breaking down season margins", text: "I built this tool to break down winning and losing margins across a full season. Like How2Win, it starts with raw match results, but this one groups the results by team so I can compare how sides perform in close games and blowouts. The screenshots below show how I go from pasting in the results to comparing every team’s season, then drilling into one team’s round-by-round margins." },
+    { type: "media", kind: "image", url: "assets/data-extraction-margin-input.png", text: "Pasting in the raw data... then pressing Analyse Results." },
+    { type: "media", kind: "image", url: "assets/data-extraction-margin-season.png", text: "Each team’s season margin breakdown" },
+    { type: "media", kind: "image", url: "assets/data-extraction-margin-team.png", text: "Team-specific margin breakdowns" },
   ],
   credits: [],
 });
@@ -1094,7 +1102,9 @@ Object.assign(PROJECTS.find((project) => project.slug === "how2win-analyser"), {
       { src: "assets/how2win-gallery-2-3.png", context: "Finding recent-form anomalies and useful stat combinations" },
     ] },
     { type: "story", title: "A 10-step evidence process", text: "How2Win is a 10-step football data analyser built to break down a matchup and identify what each team needs to do to win. It moves through the evidence in sequence: ladder, season results, finals teams, team statistics, validation, matchups, recommended stats, analysis, findings and a final report.\n\nOnce the source data is loaded, I can select a matchup and compare how each side performs in wins and losses, their recent form, head-to-head context and the statistical trends that have the biggest impact on results." },
-    { type: "media", kind: "image", url: "assets/match-analysis-image-5.png", text: "A How2Win data pack prepared for the WGFNL Grand Final commentary team." },
+    { type: "media", kind: "image", url: "assets/how2win-mpfnl-grand-final-1.png", text: "A How2Win data pack prepared for the MPFNL Division 2 Grand Final commentary team." },
+    { type: "media", kind: "image", url: "assets/how2win-mpfnl-grand-final-2.png", text: "More from the document..." },
+    { type: "links", items: [{ label: "Read the full Grand Final data pack (PDF)", url: "assets/MPFNL_Division_2_Grand_Final_How_to_Win.pdf" }] },
     { type: "story", title: "Building the winning edge", text: "Rather than simply naming the better team, the tool identifies specific targets and combinations that could decide the game. It can highlight the stat levels a side needs to reach, the areas where an opponent is vulnerable and notable changes in recent form.\n\nThe final step generates a shareable report that brings the key findings together. It gives me a stronger foundation for predictions, articles and commentary preparation, while still leaving room for context such as team news, venue conditions and late changes." },
     { type: "media", kind: "image", url: "assets/how2win-analyser-image-4.png", text: "Excerpt from a How2Win article I did for the MPFNL." },
   ],
@@ -1138,7 +1148,7 @@ replaceProject("stat-indexes", {
   role: "analysis · visualisation",
   client: "Local Footy Hub · GameFace",
   context: "Custom statistical ratings that combine multiple measures into clear, comparable scores for local-football teams.",
-  cover: null,
+  cover: "assets/loops/stat-indexes-hero.mp4",
   body: ["Stat Indexes combine a range of related measures into a single rating, making it easier to compare teams in specific areas of the game and turn raw numbers into useful stories."],
   pageModules: [
     { type: "overview" },
@@ -1164,7 +1174,7 @@ replaceProject("data-visualisation", {
   role: "analysis · design",
   client: "Local Footy Hub · GameFace",
   context: "Turning football analysis into clear charts, graphics and data handoffs that make complex information easy to understand and use.",
-  cover: null,
+  cover: "assets/loops/data-visualisation-hero.mp4",
   body: ["Data is only useful if people can understand it. I turn analysis into charts, comparison graphics, broadcast slides and simple data handoffs that make the most important patterns clear and useful."],
   pageModules: [
     { type: "overview" },
