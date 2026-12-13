@@ -273,6 +273,40 @@ body.is-transitioning * { cursor: var(--cursor-busy); }
 .dock-wave { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Wave to Mii -------------------------------------------------- */
+html:has(body.v-mii-creator:not(.is-plaza-gallery)),
+body.v-mii-creator:not(.is-plaza-gallery) { overflow: hidden; overscroll-behavior: none; }
+.v-case.v-mii-creator:not(.is-plaza-gallery) .doc {
+  height: 100dvh; padding: max(.65rem, env(safe-area-inset-top)) clamp(.6rem, 3vw, 2rem) max(.5rem, env(safe-area-inset-bottom));
+}
+.v-mii-creator:not(.is-plaza-gallery) .case--peg-mii { height: 100%; display: flex; flex-direction: column; }
+.v-mii-creator:not(.is-plaza-gallery) .case--peg-mii .feature-nav { flex: none; margin: 0 0 .35rem; }
+.v-mii-creator .peg-mii-loading-shell:not([hidden]) { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.v-mii-creator .peg-mii-workspace { flex: 1; min-height: 0; }
+.v-mii-creator .peg-mii-native-root { height: 100%; min-height: 0; }
+.v-mii-creator .peg-mii-skeleton { grid-template-rows: minmax(0, 1fr); gap: 0; }
+.plaza-actions { flex: none; text-align: center; padding: .4rem .2rem 0; }
+.plaza-actions > div { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
+.plaza-actions .peg-mii-action { padding: .45rem .75rem; min-height: 44px; }
+.plaza-actions p { margin: .2rem 0; font-size: .76rem; }
+.plaza-actions [data-plaza-status]:empty, .plaza-actions [data-peg-mii-status]:empty { display: none; }
+.plaza-actions [data-plaza-browse] { background: none; border: 0; color: var(--ink-dk); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: .3rem; }
+.plaza-dialog {
+  margin: auto; padding: 1rem; width: min(92vw, 28rem); max-height: 88dvh; overflow: auto;
+  color: var(--ink-dk); background: #edf7fa; border: 2px solid var(--line); border-radius: 1rem;
+}
+html[data-theme="dark"] .plaza-dialog { background: #21343e; }
+.plaza-dialog::backdrop { background: #101d2aba; }
+.plaza-dialog p, .plaza-dialog label { margin-block: .45rem; }
+.plaza-preview, .plaza-detail svg { display: block; width: min(100%, 150px); height: 130px; object-fit: contain; margin: .5rem auto; }
+.plaza-detail img { display: block; width: min(100%, 260px); height: min(40dvh, 330px); object-fit: contain; margin: .5rem auto; }
+.plaza-detail p, .plaza-card strong { overflow-wrap: anywhere; }
+.plaza-gallery [data-plaza-gallery-status]:empty { display: none; }
+.plaza-detail { text-align: center; }
+.plaza-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: 1rem 0; }
+.plaza-card { padding: .75rem; background: color-mix(in srgb, var(--line) 15%, transparent); color: var(--ink-dk); border: 1px solid var(--line); border-radius: 1rem; font: inherit; cursor: pointer; }
+.plaza-card svg { display: block; width: min(100%, 130px); margin-inline: auto; }
+.plaza-card img { display: block; width: min(100%, 150px); height: 130px; object-fit: contain; margin: 0 auto .4rem; }
+@media(max-width: 600px) { .plaza-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .v-mii-creator #scr { display: none; }
 .case--peg-mii { max-width: min(1120px, 92vw); }
 .case--peg-mii .feature-nav { margin-bottom: clamp(1rem, 2.2vw, 1.55rem); }

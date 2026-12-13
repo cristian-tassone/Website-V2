@@ -163,7 +163,7 @@ async function downloadPegMiiJpeg() {
   }
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `${(name || "peg-mii").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "peg-mii"}.jpg`;
+  link.download = "my-plaza-character.jpg";
   document.body.append(link);
   link.click();
   link.remove();
@@ -643,10 +643,10 @@ function viewGenrePlayground(mode) {
 
 function viewMiiCreator() {
   clearProjectQuickNav();
+  const connected = window.Plaza?.enabled;
   document.title = "The Plaza — Cristian Tassone";
   document.body.className = "v-case v-mii-creator";
   setDockHomeControl();
-  const saved = readPegMiiSave();
   doc.innerHTML = `
     <article class="case case--feature case--peg-mii" style="--acc:${CATEGORIES.wave.accent};--g1:${CATEGORIES.wave.g1};--g2:${CATEGORIES.wave.g2}">
       <nav class="feature-nav" aria-label="The Plaza navigation">
@@ -660,36 +660,158 @@ function viewMiiCreator() {
       </nav>
       <div class="peg-mii-loading-shell">
         <section class="peg-mii-workspace" aria-label="Character creator"></section>
-        <section class="peg-mii-finish" aria-labelledby="peg-mii-finish-title">
-          <div class="peg-mii-finish-copy">
-            <h1 id="peg-mii-finish-title">Step into the Plaza.</h1>
-            <p>Make a character, give them a name and message, then get them ready for the Plaza.</p>
-            <p class="peg-mii-finish-note">Leave the name blank to stay anonymous.</p>
-          </div>
-          <div class="peg-mii-finish-controls">
-            <label class="peg-mii-field">Name your character <span>optional</span>
-              <input data-peg-mii-name type="text" maxlength="32" autocomplete="off" placeholder="Anonymous" value="${esc(saved?.name || "")}">
-            </label>
-            <label class="peg-mii-field">Speech bubble <span>optional</span>
-              <input data-peg-mii-speech type="text" maxlength="110" autocomplete="off" placeholder="Say something memorable" value="${esc(saved?.message || "")}">
-            </label>
-            <div class="peg-mii-finish-actions">
-              <button class="peg-mii-action" type="button" data-peg-mii-save>Save character</button>
-              <button class="peg-mii-action peg-mii-action--primary" type="button" data-peg-mii-download>Download JPEG</button>
-            </div>
-            <p class="peg-mii-finish-status" data-peg-mii-status aria-live="polite"></p>
-          </div>
-        </section>
+        <footer class="plaza-actions">
+          <div><button class="peg-mii-action" type="button" data-peg-mii-download>Download JPEG</button>
+          <button class="peg-mii-action peg-mii-action--primary" type="button" data-plaza-add>Add to Plaza</button></div>
+          <p>Preview first. Nothing is posted yet. <button type="button" data-plaza-browse>Visit the Plaza</button></p>
+          <p class="peg-mii-finish-status" data-peg-mii-status aria-live="polite"></p>
+        </footer>
         <div class="peg-mii-skeleton" aria-hidden="true">
           <div class="peg-mii-skeleton-creator"><span></span><i></i><i></i></div>
-          <div class="peg-mii-skeleton-panel"><span></span><i></i><i></i><b></b><b></b></div>
         </div>
       </div>
+      <section class="plaza-gallery" data-plaza-gallery hidden>
+        <button class="peg-mii-action" type="button" data-plaza-back>← Back to Creator</button>
+        <h1>The Plaza</h1>
+        <p data-plaza-gallery-status role="status">${connected ? "" : "A sample lineup for Tinker. Nothing here is public."}</p>
+        <div class="plaza-grid" data-plaza-grid>
+          ${connected ? "" : ["Sunny", "Scout", "Milo", "Jules", "Rory", "Kai"].map((name, i) => `
+            <button type="button" class="plaza-card" data-plaza-card="${i}">
+              ${plazaSample(i)}<strong>${name}</strong>
+            </button>`).join("")}
+        </div>
+        <button class="peg-mii-action" type="button" data-plaza-more hidden>Load more</button>
+      </section>
+      <dialog class="plaza-dialog" data-plaza-dialog aria-labelledby="plaza-dialog-title">
+        <form method="dialog" data-plaza-form>
+            <h2 id="plaza-dialog-title">Preview your character</h2>
+            <p>${connected ? "Nothing is posted yet. If approved, your character and any name or note you include will appear in the Plaza." : "This is a Tinker preview. Nothing will be posted or sent."}</p>
+            <img class="plaza-preview" data-plaza-image alt="Your character preview">
+            <label class="peg-mii-field">Name your character <span>optional</span>
+              <input data-peg-mii-name type="text" maxlength="32" autocomplete="off" placeholder="Anonymous">
+            </label>
+            <label class="peg-mii-field">Note <span>optional</span>
+              <input data-peg-mii-speech type="text" maxlength="110" autocomplete="off" placeholder="Say something memorable">
+            </label>
+            <label><input type="checkbox" data-plaza-anonymous> Post anonymously</label>
+            <p data-plaza-form-status role="status" hidden></p>
+            <div class="peg-mii-finish-actions"><button class="peg-mii-action" value="cancel">Cancel</button>
+              <button class="peg-mii-action peg-mii-action--primary" value="submit">Submit for review</button></div>
+        </form>
+        <div data-plaza-result hidden>
+          <h2>Test submission complete</h2>
+          <p>On the live version it would be pending review. Nothing was sent.</p>
+          <div class="peg-mii-finish-actions"><button class="peg-mii-action" type="button" data-plaza-close>Back to Creator</button>
+            <button class="peg-mii-action peg-mii-action--primary" type="button" data-plaza-browse>Visit the Plaza</button></div>
+        </div>
+      </dialog>
+      <dialog class="plaza-dialog plaza-detail" data-plaza-detail>
+        <form method="dialog"><button class="peg-mii-action">Close</button></form>
+        <div data-plaza-detail-content></div>
+      </dialog>
     </article>`;
   scr.innerHTML = "";
   mountPegMii();
   window.scrollTo(0, 0);
   paintTheme();
+  doc.querySelector("[data-plaza-anonymous]").addEventListener("change", (event) => {
+    doc.querySelector("[data-peg-mii-name]").disabled = event.target.checked;
+  });
+  const dialog = doc.querySelector("[data-plaza-dialog]");
+  dialog.addEventListener("cancel", (event) => {
+    if (dialog.querySelector('[value="submit"]').disabled) event.preventDefault();
+  });
+  dialog.querySelector("[data-plaza-form]").addEventListener("submit", async (event) => {
+    if (event.submitter?.value === "cancel") return;
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('[value="submit"]');
+    if (submit.disabled) return;
+    const cancel = form.querySelector('[value="cancel"]');
+    const status = form.querySelector("[data-plaza-form-status]");
+    const anonymous = form.querySelector("[data-plaza-anonymous]").checked;
+    if (connected) {
+      submit.disabled = cancel.disabled = true;
+      status.hidden = false;
+      status.textContent = "Sending for review…";
+      try {
+        await window.Plaza.submit({
+          screenshot: dialog.querySelector("[data-plaza-image]").src,
+          nickname: form.querySelector("[data-peg-mii-name]").value,
+          note: form.querySelector("[data-peg-mii-speech]").value,
+          anonymous,
+        });
+      } catch (error) {
+        status.textContent = error.message;
+        submit.focus();
+        return;
+      } finally {
+        submit.disabled = cancel.disabled = false;
+        if (status.textContent === "Sending for review…") status.hidden = true;
+      }
+    }
+    if (!dialog.isConnected) return;
+    form.hidden = true;
+    const result = dialog.querySelector("[data-plaza-result]");
+    result.hidden = false;
+    result.querySelector("h2").textContent = connected ? "Thanks! Pending review" : "Test submission complete";
+    result.querySelector("p").textContent = connected
+      ? "Your character will appear in the Plaza if approved."
+      : `${anonymous ? "Anonymous submission." : "On the live version this would be pending review."} Nothing was sent.`;
+    result.querySelector("button").focus();
+  });
+}
+
+async function loadPlazaGallery(gallery, offset = 0) {
+  if (!window.Plaza?.enabled) return;
+  const status = gallery.querySelector("[data-plaza-gallery-status]");
+  const grid = gallery.querySelector("[data-plaza-grid]");
+  const more = gallery.querySelector("[data-plaza-more]");
+  if (more.disabled) return;
+  if (!offset) grid.replaceChildren();
+  more.disabled = true;
+  more.hidden = true;
+  status.textContent = "Loading the Plaza…";
+  try {
+    const { entries, next } = await window.Plaza.list(offset);
+    for (const entry of entries) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "plaza-card";
+      card.dataset.plazaCard = entry.id;
+      card.dataset.plazaNote = entry.note || "";
+      const portrait = document.createElement("img");
+      portrait.alt = "";
+      portrait.loading = "lazy";
+      portrait.decoding = "async";
+      portrait.src = entry.screenshot;
+      const name = document.createElement("strong");
+      name.textContent = entry.nickname || "Anonymous";
+      card.append(portrait, name);
+      grid.append(card);
+    }
+    more.textContent = "Load more";
+    more.dataset.plazaMore = next ?? "";
+    more.hidden = next === null;
+    status.textContent = grid.children.length ? "" : "No characters have been approved yet.";
+  } catch (error) {
+    status.textContent = error.message;
+    more.textContent = "Try again";
+    more.dataset.plazaMore = offset;
+    more.hidden = false;
+  } finally {
+    more.disabled = false;
+  }
+}
+
+function plazaSample(i) {
+  const colors = ["#f4a15e", "#79a8d7", "#93b87a", "#a892d4", "#e6869d", "#69bab5"];
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="${colors[i]}" opacity=".25"/>
+    <path d="M19 114c1-25 16-36 41-36s40 11 41 36" fill="${colors[i]}"/>
+    <ellipse cx="60" cy="56" rx="29" ry="32" fill="${i % 2 ? "#bb825c" : "#f4c39b"}"/>
+    <path d="M30 50c-2-22 13-33 32-33 16 0 29 12 29 34-12-3-21-9-26-16-8 10-22 15-35 15" fill="${i % 2 ? "#34283c" : "#65483c"}"/>
+    <g fill="#302b34"><circle cx="49" cy="56" r="3"/><circle cx="71" cy="56" r="3"/></g>
+    <path d="M52 69q8 7 16 0" fill="none" stroke="#573344" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 
 function viewCase(p, channel = p.category) {
@@ -1062,6 +1184,62 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("click", (event) => {
+  const plazaButton = event.target.closest("[data-plaza-add], [data-plaza-browse], [data-plaza-back], [data-plaza-close], [data-plaza-card], [data-plaza-more]");
+  if (plazaButton) {
+    const dialog = doc.querySelector("[data-plaza-dialog]");
+    const gallery = doc.querySelector("[data-plaza-gallery]");
+    const shell = doc.querySelector(".peg-mii-loading-shell");
+    if (plazaButton.hasAttribute("data-plaza-add")) {
+      const source = getPegMiiCanvas();
+      if (!source?.width || !source.height) {
+        setPegMiiFinishStatus("Your character is still loading. Try again in a moment.", "error");
+        return;
+      }
+      const preview = document.createElement("canvas");
+      const scale = Math.min(1, 480 / Math.max(source.width, source.height));
+      preview.width = Math.max(1, Math.round(source.width * scale));
+      preview.height = Math.max(1, Math.round(source.height * scale));
+      const context = preview.getContext("2d");
+      const connected = window.Plaza?.enabled;
+      if (connected) {
+        context.fillStyle = "#e7eff2";
+        context.fillRect(0, 0, preview.width, preview.height);
+      }
+      context.drawImage(source, 0, 0, preview.width, preview.height);
+      let screenshot = preview.toDataURL(connected ? "image/jpeg" : "image/png", .86);
+      if (connected && screenshot.length > 180000) screenshot = preview.toDataURL("image/jpeg", .7);
+      dialog.querySelector("[data-plaza-image]").src = screenshot;
+      dialog.querySelector("[data-plaza-form-status]").hidden = true;
+      dialog.querySelector("[data-plaza-form]").hidden = false;
+      dialog.querySelector("[data-plaza-result]").hidden = true;
+      dialog.showModal();
+    } else if (plazaButton.hasAttribute("data-plaza-close")) {
+      dialog.close();
+    } else if (plazaButton.hasAttribute("data-plaza-more")) {
+      void loadPlazaGallery(gallery, Number(plazaButton.dataset.plazaMore));
+    } else if (plazaButton.hasAttribute("data-plaza-card")) {
+      const detail = doc.querySelector("[data-plaza-detail]");
+      const content = detail.querySelector("[data-plaza-detail-content]");
+      const title = document.createElement("h2");
+      title.textContent = plazaButton.textContent.trim();
+      const note = document.createElement("p");
+      note.textContent = plazaButton.dataset.plazaNote ??
+        ["Just here to say hello!", "Out exploring.", "Hi, Plaza!", "Nice to meet you.", "See you around!", "Taking it easy."][Number(plazaButton.dataset.plazaCard)];
+      content.replaceChildren(plazaButton.querySelector("svg, img").cloneNode(true), title);
+      if (note.textContent) content.append(note);
+      detail.showModal();
+    } else {
+      const browsing = plazaButton.hasAttribute("data-plaza-browse");
+      if (dialog.open) dialog.close();
+      gallery.hidden = !browsing;
+      shell.hidden = browsing;
+      document.body.classList.toggle("is-plaza-gallery", browsing);
+      if (browsing) void loadPlazaGallery(gallery);
+      window.scrollTo(0, 0);
+      (browsing ? gallery.querySelector("[data-plaza-back]") : shell.querySelector("[data-plaza-browse]")).focus();
+    }
+    return;
+  }
   const saveButton = event.target.closest("[data-peg-mii-save]");
   if (saveButton) {
     savePegMii();

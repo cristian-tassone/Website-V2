@@ -1036,7 +1036,7 @@ PROJECTS.find((project) => project.slug === "contact-me").cover = "assets/loops/
 PROJECTS.push({
   ...placeholderProject("resume", "Résumé", "about", "Cristian Tassone’s résumé"),
   cover: "assets/loops/resume-hero.mp4",
-  documentUrl: "assets/CRISTIAN_TASSONE_RESUME.pdf",
+  documentUrl: "assets/CRISTIAN_TASSONE_RESUME.pdf?v=redacted-1",
 });
 
 /* ---------------- DATA CHANNEL — first complete project pass ---------------- */
@@ -1232,8 +1232,17 @@ replaceProject("achievements", {
   body: ["That includes graduating from Collarts, contributing across GameFace broadcasts and production, building tools that get used in a live sporting context, and seeing music projects reach an audience."],
   pageModules: [
     { type: "overview" },
-    { type: "media", kind: "image", url: "assets/about-achievements-image.png", text: "Graduating from Collarts with a Bachelor of Arts in Music Production in 2023." },
     { type: "story", title: "My Bachelor’s degree", text: "Completing my degree gave me confidence in the studio and a clearer sense of the kind of work I wanted to make. It also connected the technical side of music with the creative side, which has carried into every other project on this site. Learning how the music industry works behind the scenes gave me a better idea of what to expect in my professional life." },
+    { type: "media", kind: "image", url: "assets/about-achievements-image.png", text: "Graduating from Collarts with a Bachelor of Arts in Music Production in 2023." },
+    { type: "story", title: "Certificate III in Sport and Recreation", text: "I completed my Certificate III in Sport and Recreation in Year 12. A big part of the course was learning how to teach sport to other students. That meant planning an activity, explaining the rules or demonstrating a drill, then making sure everyone could take part, even if they hadn’t played the sport before. It made me think about how much the person running a session can shape whether people feel comfortable getting involved.\n\nIt’s been great to go from studying sport at school to working in local sport now. What I do on game day is different from running a session for students, but some of the same things matter: communicating clearly, being organised and paying attention to what people around you need." },
+    { type: "story", title: "Grand Final Coverage", text: "I worked the full day on site at each of the MPFNL, Outer East and West Gippsland Football Netball League grand finals with GameFace. My main role was camera operation for the MPFNL, scoring for Outer East and roaming camera along the boundary for West Gippsland. For all three, I prepared stats for the commentators, then scored live on my phone using Stat Deck so they could see the stats update during the game. I also helped coordinate the livestream, ran the on-screen scoreboard, set up the commentary gear and microphones, filmed post-match interviews and ran around the venue helping wherever I was needed." },
+    { type: "media", kind: "image", url: "assets/achievements-grand-final-coverage.png", text: "Grand final coverage with GameFace" },
+    { type: "media", kind: "image", url: "assets/achievements-division-one-stat-deck.png", text: "Stat Deck from the Division One Grand Final" },
+    { type: "links", items: [{ label: "Explore Stat Deck", url: "#/software/stat-deck", sameTab: true }] },
+    { type: "story", title: "Stepping Into a Team Leader Role at GameFace", text: "I started at GameFace as a camera operator. My focus was on the game in front of me: following the play, getting the shots we needed and doing my part for the broadcast. Stepping into a team leader role meant looking beyond my own camera and thinking about what the whole crew needed to get through a game day.\n\nI now help organise the crew, make sure people know what they’re doing and work out what needs to happen next when plans change. I still enjoy the hands-on work, and knowing what it’s like behind the camera helps me understand what the crew needs from me. Being trusted with more responsibility is something I’m proud of, and I’m looking forward to starting a new role at GameFace in 2027." },
+    { type: "media", kind: "image", url: "assets/achievements-mpfnl-ceremony.png", text: "Post match ceremony for MPFNL Grand Final" },
+    { type: "story", title: "Getting My Music Played on Radio", text: "One of the highlights of working on Nastrokid’s Khaled Rohaim EP was hearing our music played on radio. I’d helped produce some of the tracks, mixed and mastered the EP, and worked on the visuals and promotion around the release. After spending so much time hearing those songs in a session or checking a mix, it was pretty cool to hear them in a completely different setting.\n\nWe put the EP out independently, so getting radio play was a nice moment for both of us. It meant the music had made it beyond the people we’d shared it with ourselves, and that someone could come across it just by having the radio on." },
+    { type: "media", kind: "spotify", url: "https://open.spotify.com/album/3NODDyIZ0RgfJglCtncIIS", text: "Listen to the radio spot" },
   ], credits: [],
 });
 

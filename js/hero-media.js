@@ -13,8 +13,8 @@ const HERO_MEDIA = {
     "poster": "assets/loops/data-visualisation-hero-poster.webp"
   },
   "assets/loops/resume-hero.mp4": {
-    "src": "assets/loops/resume-hero.mp4",
-    "poster": "assets/loops/resume-hero-poster.webp"
+    "src": "assets/loops/resume-hero.mp4?v=redacted-cut-5",
+    "poster": "assets/loops/resume-hero-poster.webp?v=redacted-cut-5"
   },
   "assets/loops/achievements-hero.mp4": {
     "src": "assets/loops/achievements-hero.mp4",

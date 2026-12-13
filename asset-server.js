@@ -18,7 +18,7 @@ const staticCacheControl = (file) => path.relative(root, file).replace(/\\/g, "/
   : "no-cache";
 const serveStatic = (req, res, file, data) => {
   const extension = path.extname(file).toLowerCase();
-  const type = extension === ".mp4" ? "video/mp4" : types[extension] || "application/octet-stream";
+  const type = extension === ".mp4" ? "video/mp4" : extension === ".pdf" ? "application/pdf" : types[extension] || "application/octet-stream";
   const stat = fs.statSync(file);
   const etag = `W/\"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}\"`;
   const headers = { "Content-Type": type, "Cache-Control": staticCacheControl(file), ETag: etag, Vary: "Accept-Encoding" };
