@@ -229,10 +229,27 @@
   }
   .station { min-width: 0; min-height: 1.08em; transition: opacity .12s linear; font-size: 28px; line-height: 1.08; font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; }
   .freq {
+    position: relative; display: inline-grid; min-width: 6em; text-align: center;
     flex: none; padding: 3px 8px 2px; border-radius: 8px;
     font-size: 15px; line-height: 1.2; font-weight: 800; letter-spacing: .08em; font-variant-numeric: tabular-nums;
     color: var(--lcd); background: var(--lcd-bg);
     box-shadow: inset 0 0 0 1px rgba(92, 196, 232, .4);
+  }
+  .freq-value, .freq-load { grid-area: 1 / 1; transition: opacity .18s ease; }
+  .freq-load, .freq-orbit { opacity: 0; pointer-events: none; }
+  .freq[data-loading] .freq-value { opacity: 0; }
+  .freq[data-loading] .freq-load, .freq[data-loading="buffering"] .freq-orbit { opacity: 1; }
+  .freq-orbit { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .18s ease; }
+  .freq-orbit rect { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-dasharray: 24 76; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .freq[data-loading="buffering"] .freq-orbit rect { animation: freq-orbit 1s linear infinite; }
+  @keyframes freq-orbit { to { stroke-dashoffset: -100; } }
+  @media (prefers-reduced-motion: reduce) {
+    .freq-value, .freq-load, .freq-orbit { transition: none; }
+    .freq[data-loading="buffering"] .freq-orbit rect { animation: none; }
+  }
+  @media (max-width: 599px) {
+    .readout .freq { min-width: 84px; min-height: 31px; align-items: center; padding-inline: 8px; }
+    .freq-load { font-size: 20px; line-height: 1; letter-spacing: .02em; }
   }
   [data-theme="dark"] .freq { text-shadow: 0 0 10px rgba(111, 214, 255, .6); }
   .status {
@@ -337,6 +354,12 @@
     -webkit-tap-highlight-color: transparent;
   }
   .tuner.dragging { cursor: grabbing; }
+  @media (any-hover: hover) and (any-pointer: fine) {
+    body { cursor: url("../wii-cursors/normal-select.cur"), default; }
+    button, .tuner { cursor: url("../wii-cursors/link-select.cur"), pointer; }
+    button:disabled { cursor: url("../wii-cursors/unavailable.cur"), not-allowed; }
+    .tuner.dragging, .tuner.dragging * { cursor: url("../wii-cursors/move.cur"), grabbing; }
+  }
   .tuner:focus-visible { outline-offset: 3px; }
   .tuner.pointer-focus:focus { outline: none; }
   .tuner::before {
@@ -552,7 +575,7 @@
           <div class="readout">
             <div class="readout-row">
               <h1 class="station" id="station">Soft Country</h1>
-              <p class="freq"><span id="freq">88.3</span> FM</p>
+              <p class="freq" id="freqBadge"><span class="freq-value"><span id="freq">88.3</span> FM</span><span class="freq-load" id="freqLoad" aria-hidden="true"></span><svg class="freq-orbit" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="28" rx="8" pathLength="100"/></svg></p>
             </div>
             <p class="status" id="status">Ready</p>
           </div>
@@ -614,7 +637,6 @@
     { id: "pop",          name: "Pop",          freq: 107.9, src: "assets/corolla-gleam/pop-snippet.mp3",            art: "pop",         accent: "#6ce4d1" }
   ];
   var BAND_MIN = 80, BAND_MAX = 120, SCALE_MIN = 70, SCALE_MAX = 130;
-  var DEFAULT_ID = "soft-country";
 
   /* =========================================================
      Genre artwork — simple, replaceable inline SVG.
@@ -861,20 +883,57 @@
      off: ready | paused | ended | blocked | error
      on:  loading | playing | static
      ========================================================= */
-  var freq = (function () {
-    var f = parseFloat(load(KEY.freq));
-    if (isFinite(f) && f >= BAND_MIN && f <= BAND_MAX) return clampFreq(f);
-    var id = load(KEY.station) || DEFAULT_ID, hit = null;
-    STATIONS.forEach(function (s) { if (s.id === id) hit = s; });
-    return (hit || STATIONS[0]).freq;
-  })();
+  var freq = STATIONS[0].freq;
   var state = "ready";
   var power = false;
   var loadedId = null;     // which station's file is in the <audio> element
+  var broadcasts = new Map(); // per-visit clocks; only the tuned station has an audio source
   var seq = 0;             // bumps on every play request / pause; stale promises compare against it
   var playPending = null;
+  var openingStation = true;
   var drag = null;         // active pointer drag on the dial
   var announcePlay = false;
+  var freqBadge = $("freqBadge"), freqLoad = $("freqLoad");
+  var loadTicket = null, loadDelay = 0, loadUpdate = 0, loadDone = 0, maxPercent = 0;
+
+  function clearLoadReadout() {
+    clearTimeout(loadDelay); clearTimeout(loadDone); clearInterval(loadUpdate);
+    loadDelay = loadDone = loadUpdate = 0;
+    loadTicket = null;
+    maxPercent = 0;
+    freqBadge.removeAttribute("data-loading");
+  }
+  function paintLoadPercent() {
+    var cursor = audio.currentTime, end = cursor;
+    for (var i = 0; i < audio.buffered.length; i++) {
+      if (audio.buffered.start(i) <= cursor + .05 && audio.buffered.end(i) >= cursor) {
+        end = audio.buffered.end(i);
+        break;
+      }
+    }
+    var goal = isFinite(audio.duration) ? Math.min(2, audio.duration - cursor) : 2;
+    if (goal > 0 && end > cursor) maxPercent = Math.max(maxPercent, Math.min(99, Math.floor((end - cursor) / goal * 100)));
+    freqLoad.textContent = maxPercent ? maxPercent + "%" : "…";
+  }
+  function syncLoadReadout() {
+    if (drag || !power || loadedId !== currentStationId()) { clearLoadReadout(); return; }
+    if (state === "loading") {
+      if (loadTicket === seq) return;
+      clearLoadReadout();
+      loadTicket = seq;
+      loadDelay = setTimeout(function () {
+        if (loadTicket !== seq || state !== "loading" || !power || drag || loadedId !== currentStationId()) return;
+        paintLoadPercent();
+        freqBadge.dataset.loading = "buffering";
+        loadUpdate = setInterval(paintLoadPercent, 120);
+      }, 220);
+    } else if (state === "playing" && loadTicket === seq && freqBadge.dataset.loading === "buffering") {
+      clearInterval(loadUpdate);
+      freqLoad.textContent = "100%";
+      freqBadge.dataset.loading = "ready";
+      loadDone = setTimeout(clearLoadReadout, 320);
+    } else if (state !== "playing" || !loadDone) clearLoadReadout();
+  }
 
   /* =========================================================
      Rendering
@@ -976,6 +1035,7 @@
   function setState(next) {
     var prev = state;
     state = next;
+    syncLoadReadout();
     el.screen.dataset.state = next;
     renderStatus();
     renderPlayButton();
@@ -1190,6 +1250,15 @@
      ========================================================= */
   function isOn() { return state === "playing" || state === "loading" || state === "static"; }
 
+  function seekLive(id) {
+    var clock = broadcasts.get(id);
+    if (!clock || !clock.duration) return;
+    var live = ((performance.now() - clock.started) / 1000) % clock.duration;
+    // The stored duration lets the browser seek directly, even before metadata
+    // for a previously tuned station has arrived again.
+    try { audio.currentTime = Math.min(live, clock.duration - .025); } catch (e) {}
+  }
+
   function silenceSong() {
     seq++;
     playPending = null;
@@ -1221,9 +1290,10 @@
       audio.src = st.src;
       audio.load();
       setProgress(0);
+      seekLive(st.id);
       playNow();
     } else if (playPending === null && audio.paused) { // same station: resume only once
-      if (audio.ended) { audio.currentTime = 0; setProgress(0); }
+      seekLive(st.id);
       playNow();
     } else if (playPending === null) {
       setSongLevel(songLevel(sig.s));
@@ -1236,6 +1306,10 @@
     if (my !== seq || !power || audio.paused || loadedId !== currentStationId() ||
         audio.currentSrc !== new URL(sig.station.src, document.baseURI).href) return;
     playPending = null;
+    if (!broadcasts.has(loadedId) && isFinite(audio.duration) && audio.duration > 0) {
+      broadcasts.set(loadedId, { started: performance.now() - audio.currentTime * 1000, duration: audio.duration });
+    }
+    setStaticLevel(STATIC_LEVEL * (1 - sig.s));
     setSongLevel(songLevel(sig.s));
     scheduleTrackFade(false);
     setState("playing");
@@ -1247,6 +1321,7 @@
     var my = ++seq;
     playPending = my;
     setState("loading");
+    if (broadcasts.has(loadedId)) setStaticLevel(STATIC_LEVEL);
     if (!routed) setSongLevel(songLevel(signal(freq).s));
     audio.muted = false; // start from the same trusted gesture on mobile
     var p;
@@ -1288,6 +1363,7 @@
   }
 
   el.play.addEventListener("click", function () {
+    openingStation = false;
     unlockWebAudio();
     controlClick(isOn() ? "pause" : "play");
     if (isOn()) { powerOff(audio.currentTime > 0 && !audio.ended && loadedId ? "paused" : "ready"); return; }
@@ -1307,12 +1383,11 @@
   });
   audio.addEventListener("ended", function () {
     if (!audio.ended || !power || loadedId !== currentStationId()) return;
-    setProgress(1);
     silenceSong();
-    stopCrackle();
-    setStaticLevel(STATIC_LEVEL);
-    setState("ended");
-    render();
+    seekLive(loadedId);
+    if (audio.ended) audio.currentTime = 0;
+    setProgress(audio.currentTime / audio.duration);
+    playNow();
   });
   audio.addEventListener("error", function () {
     if (!audio.error) return;
@@ -1342,12 +1417,15 @@
   function setFreq(f) {
     f = clampFreq(f);
     if (f === freq) return false;
+    openingStation = false;
     freq = f;
+    clearLoadReadout();
     if (state === "ended" || (!power && (state === "error" || state === "blocked"))) {
       if (state === "error") loadedId = null;
       setState("ready");
     }
     applyAudio();
+    syncLoadReadout();
     render();
     return true;
   }
@@ -1395,6 +1473,7 @@
   function endDrag() {
     var d = drag;
     drag = null;
+    syncLoadReadout();
     el.tuner.classList.remove("dragging");
     if (d && (d.visualFreq < BAND_MIN || d.visualFreq > BAND_MAX)) el.tuner.classList.add("spring-return");
     if (d) { try { el.tuner.releasePointerCapture(d.id); } catch (e) {} }
@@ -1411,6 +1490,7 @@
     if (drag || (e.pointerType === "mouse" && e.button !== 0)) return;
     drag = { id: e.pointerId, startFreq: freq, rawFreq: freq, visualFreq: freq, startX: e.clientX, lastX: e.clientX, lastTuned: freq,
       step: Math.max(1, el.track.getBoundingClientRect().width / (SCALE_MAX - SCALE_MIN)), moved: false };
+    clearLoadReadout();
     try { el.tuner.setPointerCapture(e.pointerId); } catch (err) {}
     el.tuner.classList.remove("spring-return");
     el.tuner.classList.add("dragging", "pointer-focus");
@@ -1482,7 +1562,7 @@
     var sig = signal(freq);
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: sig.s > 0 ? sig.station.name : "Static", artist: fmt(freq) + " FM", album: "Genre Playground"
+        title: sig.s > 0 ? sig.station.name : "Static", artist: fmt(freq) + " FM", album: "Radio Player"
       });
     } catch (e) {}
   }
@@ -1496,7 +1576,8 @@
   }
 
   /* =========================================================
-     Boot — silent. Restores the dial position, never the playing state.
+     Boot on the first station. If autoplay is blocked, the existing Play
+     button starts the same station on a trusted tap.
      ========================================================= */
   buildDial();
   buildPresets();
@@ -1507,6 +1588,13 @@
 
   // Small hook for manual testing in the console; harmless in production.
   window.__pocketRadio = {
+    startFromEntry: function () {
+      if (!openingStation) return;
+      openingStation = false;
+      unlockWebAudio();
+      announcePlay = true;
+      powerOn();
+    },
     dispose: function () {
       powerOff("paused");
       audio.removeAttribute("src");
@@ -1518,6 +1606,24 @@
     get station() { return currentStationId(); }, signal: function () { return signal(freq); },
     get levels() { return { song: routed ? songGain.gain.value * fadeGain.gain.value : audio.volume, hiss: staticGain ? staticGain.gain.value : 0, routed: routed }; }
   };
+  // Opening the iframe is different from tuning an already-running radio:
+  // prime the first source, then request playback when it can actually play.
+  // Keep Play usable if a mobile browser defers preload until the first tap.
+  window.addEventListener("load", function () {
+    requestAnimationFrame(function () {
+      if (!openingStation || power || state !== "ready" || currentStationId() !== STATIONS[0].id) return;
+      audio.addEventListener("canplay", function () {
+        if (!openingStation || power || state !== "ready" || loadedId !== currentStationId()) return;
+        if (new URLSearchParams(location.search).has("warm") && !window.frameElement?.hasAttribute("data-radio-active")) return;
+        openingStation = false;
+        announcePlay = true;
+        powerOn();
+      }, { once: true });
+      loadedId = STATIONS[0].id;
+      audio.preload = "auto";
+      audio.src = STATIONS[0].src;
+    });
+  }, { once: true });
 })();
 </script>
 </body>

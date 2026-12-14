@@ -99,6 +99,22 @@
 }
 .ui-base .mii-holder .render-mode-toggle { border-radius: 99rem; }
 .ui-base button, .ui-base input, .ui-base select { color: var(--text) !important; }
+@media (any-hover: hover) and (any-pointer: fine) {
+  .ui-base { cursor: url("../wii-cursors/normal-select.cur"), default; }
+  .ui-base * { cursor: inherit; }
+  .ui-base :is(button, a, select, label:has(input), input[type="checkbox"], input[type="radio"], input[type="color"], input[type="range"], [role="button"], [role="tab"], .tab, canvas.scene) {
+    cursor: url("../wii-cursors/link-select.cur"), pointer;
+  }
+  .ui-base :is(input:not([type]), input[type="text"], input[type="number"], input[type="search"], textarea) {
+    cursor: url("../wii-cursors/text-select.cur"), text;
+  }
+  .ui-base :is(input[type="range"], canvas.scene):active {
+    cursor: url("../wii-cursors/move.cur"), grabbing;
+  }
+  .ui-base :is(:disabled, [aria-disabled="true"]) {
+    cursor: url("../wii-cursors/unavailable.cur"), not-allowed;
+  }
+}
 :host([data-theme="dark"]) .ui-base .mii-holder {
   border-color: rgba(99, 191, 223, .7);
   background: repeating-linear-gradient(180deg, rgba(204,240,250,.045) 0 1px, transparent 1px 4px), linear-gradient(145deg, #213943, #172a33);

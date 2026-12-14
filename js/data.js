@@ -62,7 +62,7 @@ const CATEGORIES = {
   wave: { label: "The Plaza", tagline: "create a character · join the crowd", g1: "#65bbed", g2: "#2b71c0", accent: "#3f94d1", icon: ICONS.wave },
 };
 /* Business is intentionally retained in the data, but temporarily hidden from the home channel screen. */
-CATEGORIES["genre-playground"] = { label: "Genre Playground", tagline: "", g1: "#bd9df3", g2: "#6942a5", accent: "#8858c8", icon: '<path d="M7.7 8a4.4 4.4 0 0 1 8.8 0c0 3-4.5 3.4-4.5 6.3"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/>' };
+CATEGORIES["genre-playground"] = { label: "Radio Player", tagline: "", g1: "#bd9df3", g2: "#6942a5", accent: "#8858c8", icon: '<rect x="2.5" y="8" width="19" height="12.5" rx="2.6"/><path d="M5.5 8 15 3m-.8 9.5a1.65 1.65 0 0 1 3.3 0c0 1.25-1.65 1.5-1.65 2.65"/><circle cx="8" cy="14.25" r="2.4"/><circle cx="15.85" cy="17.6" r=".75" fill="currentColor" stroke="none"/>' };
 const CATEGORY_ORDER = ["music", "video", "software", "sport", "data", "university", "gameface", "design", "wave", "about", "genre-playground"];
 const CHANNEL_PROJECT_ORDER = {
   music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "music-distribution", "lyric-synchronisation", "acoustic-sessions", "song-second-life", "movie-score", "genre-composition", "tri6production"],

@@ -36,22 +36,140 @@ function deliveryMedia(source) {
   return asset;
 }
 const loopFor = (source) => typeof HERO_MEDIA === "undefined" ? null : HERO_MEDIA[source];
-function heroMarkup(source, { alt = "", eager = false } = {}) {
+const compactHeroFiles = new Set([
+  "achievements", "brady-series", "buisness-assignments", "career-ambitions", "contact-me",
+  "cover-art", "data-extraction", "data-visualisation", "dreamteam", "experience",
+  "fixture-difficulty", "footyarch", "gf-studio", "how2win-analyser", "july-7", "juxtaposition",
+  "live-ladder", "local-footy-hub-articles", "local-footy-hub-design", "map-posters",
+  "music-posters", "one-and-only-music-video", "pound-for-pound-website", "resume", "scorebug",
+  "skills-capabilities", "smartphone", "sport-filming", "stat-deck", "stat-indexes", "team-analysis", "the-bullying",
+  "ai-reimagined", "genre-composition", "khaled-rohaim", "lyric-synchronisation",
+  "movie-score", "music-distribution", "nastrokid", "song-second-life", "t", "xaxtl",
+].map(name => `assets/loops/${name}-hero.mp4`));
+const tunedHeroFiles = new Set(["nastrokid", "movie-score", "t", "cover-art", "local-footy-hub-design", "map-posters", "music-posters"].map(name => `assets/loops/${name}-hero.mp4`));
+const compactPosterFiles = new Set(["cover-art", "local-footy-hub-design", "map-posters", "music-posters"].map(name => `assets/loops/${name}-hero.mp4`));
+function heroPoster(loop, compact) {
+  const base = loop.src.split("?")[0];
+  return compact && compactPosterFiles.has(base) ? base.replace(/\.mp4$/, "-tile-poster.webp?v=1") : loop.poster;
+}
+function heroMarkup(source, { alt = "", eager = false, compact = false } = {}) {
   const loop = loopFor(source);
   if (!loop?.poster) return `<img src="${esc(loop?.src || deliveryMedia(source))}" alt="${esc(alt)}" draggable="false"${eager ? "" : ' loading="lazy"'}>`;
   const label = alt ? `role="img" aria-label="${esc(alt)}"` : 'aria-hidden="true"';
-  return `<video class="hero-loop" data-loop-src="${esc(loop.src)}" poster="${esc(loop.poster)}" ${label} autoplay muted loop playsinline preload="none" draggable="false"></video>`;
+  const base = loop.src.split("?")[0];
+  const tile = compact && compactHeroFiles.has(base);
+  const src = tile ? base.replace(/\.mp4$/, tunedHeroFiles.has(base) ? "-tile-fast.mp4?v=2" : "-tile.mp4?v=1") : loop.src;
+  return `<video class="hero-loop" data-hero-pending data-loop-src="${esc(src)}" data-hero-poster="${esc(heroPoster(loop, compact))}"${tile ? ` data-hero-original="${esc(loop.src)}"` : ""} ${label} autoplay muted loop playsinline preload="none" draggable="false"></video><span class="hero-skeleton" aria-hidden="true"></span>`;
+}
+function showHeroPoster(video) {
+  if (!video.poster && video.dataset.heroPoster) video.poster = video.dataset.heroPoster;
+}
+function stopHero(video) {
+  video.pause();
+  if (!video.hasAttribute("src")) return;
+  video.removeAttribute("src");
+  video.load();
+}
+const heroLoadWatches = new WeakSet();
+function watchHeroLoad(video) {
+  if (!video.hasAttribute("data-hero-pending") || heroLoadWatches.has(video)) return;
+  heroLoadWatches.add(video);
+  const readyEvents = ["loadeddata", "canplay", "playing"];
+  let posterTimer;
+  const reveal = () => {
+    clearTimeout(posterTimer);
+    readyEvents.forEach(event => video.removeEventListener(event, reveal));
+    video.removeAttribute("data-hero-pending");
+  };
+  readyEvents.forEach(event => video.addEventListener(event, reveal));
+  posterTimer = setTimeout(() => {
+    // The skeleton is a visual placeholder, never a gate on the download.
+    if (video.isConnected && video.hasAttribute("src")) showHeroPoster(video);
+    reveal();
+  }, 1000);
+  video.addEventListener("error", () => {
+    // A real media error, not a slow response. Keep navigation usable and show
+    // the poster. The next visit creates a fresh video and can try again.
+    video.dataset.heroFallback = "";
+    video.removeAttribute("data-hero-autoplay-blocked");
+    showHeroPoster(video);
+    reveal();
+    stopHero(video);
+  }, { once: true });
+  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) reveal();
 }
 function playHero(video) {
+  if (video.hasAttribute("data-hero-fallback")) return;
+  watchHeroLoad(video);
   video.muted = true;
   if (!video.hasAttribute("src")) video.src = video.dataset.loopSrc;
-  video.play()?.catch(() => {}); // The poster stays visible when autoplay is denied.
+  video.play()?.then(() => video.removeAttribute("data-hero-autoplay-blocked")).catch(error => {
+    if (error.name !== "NotAllowedError") return;
+    // Browsers that forbid autoplay can start this video on a later gesture.
+    video.dataset.heroAutoplayBlocked = "";
+    showHeroPoster(video);
+    video.removeAttribute("data-hero-pending");
+  });
+}
+const visibleHeroes = new WeakSet();
+const channelHeroGroups = new WeakMap();
+function prepareChannelHeroes(container) {
+  const videos = [...container.querySelectorAll("video[data-loop-src]")];
+  if (videos.length < 3) return;
+  let openGate;
+  const group = {
+    openedAt: null,
+    ready: new Promise(resolve => { openGate = resolve; }),
+    queued: new WeakSet(),
+  };
+  const release = () => {
+    if (group.openedAt !== null) return;
+    group.openedAt = performance.now();
+    openGate();
+  };
+  const timer = setTimeout(release, 420);
+  let remaining = 2;
+  for (const video of videos.slice(0, 2)) {
+    const ready = () => {
+      if (--remaining === 0) {
+        clearTimeout(timer);
+        release();
+      }
+    };
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) ready();
+    else video.addEventListener("loadeddata", ready, { once: true });
+  }
+  videos.forEach((video, rank) => channelHeroGroups.set(video, { group, rank }));
+}
+function startVisibleHero(video) {
+  const priority = channelHeroGroups.get(video);
+  if (!heroVisibility || !priority || priority.rank < 2 || video.hasAttribute("src")) {
+    playHero(video);
+    return;
+  }
+  const { group, rank } = priority;
+  if (group.queued.has(video)) return;
+  group.queued.add(video);
+  group.ready.then(() => {
+    const delay = Math.max(0, group.openedAt + Math.min(rank - 2, 8) * 95 - performance.now());
+    setTimeout(() => {
+      group.queued.delete(video);
+      if (video.isConnected && visibleHeroes.has(video) && !video.closest(".is-morph-target")) playHero(video);
+    }, delay);
+  });
 }
 const heroVisibility = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
-    if (!target.isConnected) heroVisibility.unobserve(target);
-    else if (isIntersecting && !target.closest(".is-morph-target")) playHero(target);
-    else if (!target.closest(".zoomer")) target.pause();
+    if (!target.isConnected) {
+      visibleHeroes.delete(target);
+      heroVisibility.unobserve(target);
+    } else if (isIntersecting && !target.closest(".is-morph-target")) {
+      visibleHeroes.add(target);
+      startVisibleHero(target);
+    } else if (!target.closest(".zoomer")) {
+      visibleHeroes.delete(target);
+      target.pause();
+    }
   }
 }) : null;
 function observeHeroes(container) {
@@ -59,6 +177,60 @@ function observeHeroes(container) {
     if (heroVisibility) heroVisibility.observe(video);
     else playHero(video);
   });
+}
+function resumeBlockedHeroes(event) {
+  if (!event.isTrusted) return;
+  document.querySelectorAll("video[data-hero-autoplay-blocked]").forEach(video => {
+    if (!heroVisibility || visibleHeroes.has(video)) playHero(video);
+  });
+}
+document.addEventListener("click", resumeBlockedHeroes, true);
+document.addEventListener("keydown", resumeBlockedHeroes, true);
+function upgradeProjectHero(preview) {
+  if (!preview?.dataset.heroOriginal) return;
+  const start = () => {
+    const banner = preview.closest(".feature-banner");
+    if (!banner?.isConnected || banner.querySelector(".hero-upgrade")) return;
+    const full = preview.cloneNode(false);
+    full.classList.add("hero-upgrade");
+    full.dataset.loopSrc = preview.dataset.heroOriginal;
+    delete full.dataset.heroOriginal;
+    delete full.dataset.heroPending;
+    full.removeAttribute("src");
+    full.muted = true;
+    full.preload = "auto";
+    full.addEventListener("error", () => full.remove(), { once: true });
+    full.addEventListener("loadedmetadata", () => {
+      if (!banner.isConnected || !preview.isConnected) return;
+      if (Number.isFinite(full.duration)) full.currentTime = preview.currentTime % full.duration;
+      full.play()?.catch(() => {
+        full.remove();
+        stopHero(full);
+      });
+    }, { once: true });
+    const swap = () => {
+      if (!banner.isConnected || !preview.isConnected || full.paused ||
+          full.seeking || full.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      const gap = Math.abs(preview.currentTime - full.currentTime);
+      // Leave the moving preview in place if the high-res stream is still
+      // catching up. Align once more so its first visible frame doesn't jump.
+      if (gap > .35 && Math.abs(gap - full.duration) > .35) {
+        full.currentTime = preview.currentTime % full.duration;
+        return;
+      }
+      full.removeEventListener("timeupdate", swap);
+      full.classList.remove("hero-upgrade");
+      heroVisibility?.unobserve(preview);
+      preview.replaceWith(full);
+      stopHero(preview);
+      observeHeroes(banner);
+    };
+    full.addEventListener("timeupdate", swap);
+    banner.append(full);
+    full.src = full.dataset.loopSrc;
+  };
+  if (!preview.paused && preview.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) start();
+  else preview.addEventListener("playing", start, { once: true });
 }
 const inCat = (cat) => {
   const channel = CATEGORIES[cat];
@@ -191,7 +363,7 @@ function mountPegMii() {
     pegMiiHost.id = "peg-mii-root";
     pegMiiHost.className = "peg-mii-native-root";
     const shadow = pegMiiHost.attachShadow({ mode: "open" });
-    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=20261206-pegmii-finish"><div class="peg-mii-native-mount"></div>`;
+    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=wii-cursors-1"><div class="peg-mii-native-mount"></div>`;
   }
   window.__pegMiiStatus = () => {
     const status = pegMiiHost?.shadowRoot?.querySelector(".peg-mii-loading");
@@ -253,7 +425,7 @@ function projFace(p, channel = p.category) {
   const tileMedia = deliveryMedia(p.tileMedia || p.cover);
   if (tileMedia) {
     return `<span class="face face--photo" data-project="${esc(p.slug)}">
-              ${heroMarkup(p.tileMedia || p.cover)}
+              ${heroMarkup(p.tileMedia || p.cover, { compact: true })}
               <span class="face-label">${esc(p.tileTitle || p.title)}</span>
             </span>`;
   }
@@ -324,7 +496,10 @@ function zoomIn(tile, html, go, targetSelector = "") {
         }
         bannerImage.replaceWith(z.movingMedia);
       }
-      if (target) observeHeroes(target);
+      if (target) {
+        observeHeroes(target);
+        upgradeProjectHero(target.querySelector("video"));
+      }
       z.remove();
       document.body.classList.replace("is-feature-morphing", "is-feature-morph-complete");
       setTimeout(() => document.body.classList.remove("is-feature-morph-complete"), 850);
@@ -477,22 +652,32 @@ function scheduleSplashSwap(projects) {
   if (covers.length < 2) return;
   const swap = async () => {
     if (!isCurrent()) return;
-    const cells = [...banner.querySelectorAll(".bn[data-cover]")];
+    const cells = [...banner.querySelectorAll(".bn[data-cover]:not([data-channel-warm]):not(:has(video[data-hero-pending]))")];
     if (cells.length) {
       const cell = cells[Math.floor(Math.random() * cells.length)];
       const choices = covers.filter((cover) => cover !== cell.dataset.cover);
       const next = choices[Math.floor(Math.random() * choices.length)];
       const loop = loopFor(next);
       const preview = new Image();
-      preview.src = loop?.poster || loop?.src || deliveryMedia(next);
+    preview.src = loop?.poster ? heroPoster(loop, true) : loop?.src || deliveryMedia(next);
       try {
         await preview.decode();
         if (!isCurrent()) return;
         cell.classList.add("is-swapping");
         window.setTimeout(() => {
           if (!isCurrent()) return;
-          if (cell.firstElementChild?.matches("video")) heroVisibility?.unobserve(cell.firstElementChild);
-          cell.innerHTML = heroMarkup(next, { eager: true });
+          if (cell.firstElementChild?.matches("video")) {
+            heroVisibility?.unobserve(cell.firstElementChild);
+            stopHero(cell.firstElementChild);
+          }
+          // This decorative strip already has artwork; rotate to the decoded
+          // poster immediately rather than showing another loading skeleton.
+          cell.innerHTML = heroMarkup(next, { eager: true, compact: true });
+          const video = cell.querySelector("video");
+          if (video) {
+            video.removeAttribute("data-hero-pending");
+            video.poster = preview.src;
+          }
           cell.dataset.cover = next;
           observeHeroes(cell);
           cell.classList.remove("is-swapping");
@@ -519,14 +704,24 @@ function viewSplash(id) {
   const next = CATEGORY_ORDER[(i + 1) % CATEGORY_ORDER.length];
 
   /* the banner mirrors the Mii crowd — covers where they exist, name plates where they don't */
-  let cells = list.map((p) => p.cover
-    ? `<span class="bn" data-cover="${esc(p.cover)}">${heroMarkup(p.cover)}</span>`
-    : `<span class="bn bn--txt">${esc(p.title)}</span>`);
+  const connection = navigator.connection;
+  const lightSplash = connection?.saveData || /2g|3g/.test(connection?.effectiveType || "");
+  let lead = 0;
+  let cells = list.map(p => {
+    const art = p.tileMedia || p.cover;
+    if (!art) return `<span class="bn bn--txt">${esc(p.title)}</span>`;
+    const loop = loopFor(art);
+    const warm = loop?.poster && lead++ < 2;
+    const media = lightSplash && loop?.poster && !warm
+      ? `<img src="${esc(heroPoster(loop, true))}" alt="" loading="lazy">`
+      : heroMarkup(art, { compact: true });
+    return `<span class="bn" data-cover="${esc(art)}"${warm ? " data-channel-warm" : ""}>${media}</span>`;
+  });
   while (cells.length && cells.length < 7) cells = cells.concat(cells);   // fill the strip
   cells = cells.slice(0, 9);
 
   scr.innerHTML = `
-    <div class="splash" style="--acc:${c.accent};--g1:${c.g1};--g2:${c.g2}">
+    <div class="splash" data-channel="${esc(id)}" style="--acc:${c.accent};--g1:${c.g1};--g2:${c.g2}">
       <h1 class="splash-title">${standaloneTitle ? c.label : `The ${c.label} Channel`}</h1>
       <div class="splash-banner">${cells.join("")}</div>
       <div class="splash-btns">
@@ -536,7 +731,20 @@ function viewSplash(id) {
       <a class="arw arw--l" href="#/${prev}" aria-label="${CATEGORIES[prev].label} Channel">${ARROW}</a>
       <a class="arw arw--r" href="#/${next}" aria-label="${CATEGORIES[next].label} Channel">${ARROW}</a>
     </div>`;
-  scheduleSplashSwap(list);
+  [...scr.querySelectorAll("[data-channel-warm]")].slice(2).forEach(cell => {
+    cell.removeAttribute("data-channel-warm");
+    if (lightSplash) {
+      const video = cell.querySelector("video");
+      if (video) {
+        const poster = new Image();
+        poster.alt = "";
+        poster.loading = "lazy";
+        poster.src = video.dataset.heroPoster;
+        cell.replaceChildren(poster);
+      }
+    }
+  });
+  if (!lightSplash) scheduleSplashSwap(list);
 }
 
 function viewGrid(id) {
@@ -571,18 +779,31 @@ function viewGrid(id) {
 /* The Plaza is intentionally a single-purpose channel: Start opens the
    embedded creator directly, rather than another grid of portfolio tiles. */
 let disposeGenrePlayground;
-function viewGenrePlayground(mode) {
+let warmRadioFrame;
+function viewGenrePlayground(mode, warming = false) {
+  if (!warming && mode === "version-4" && warmRadioFrame?.isConnected) {
+    document.title = "Radio Player — Cristian Tassone";
+    document.body.className = "v-case v-genre-radio";
+    setDockHomeControl();
+    const frame = warmRadioFrame;
+    warmRadioFrame = null;
+    frame.dataset.radioActive = "";
+    frame.contentWindow?.__pocketRadio?.startFromEntry();
+    return;
+  }
+  if (!warming) {
   clearProjectQuickNav();
-  document.title = "Genre Playground — Cristian Tassone";
+  document.title = "Radio Player — Cristian Tassone";
   document.body.className = mode === "version-1" ? "v-case v-genre-playground"
     : mode === "version-2" ? "v-case v-genre-bookshelf"
     : mode === "version-3" ? "v-case v-genre-paper"
     : mode === "version-4" ? "v-case v-genre-radio" : "v-case";
   setDockHomeControl();
+  }
   doc.innerHTML = `
     <article class="case${mode === "version-2" ? " case--bookshelf" : mode === "version-3" || mode === "version-4" ? " case--paper" : ""}">
-      <nav class="feature-nav" aria-label="Genre Playground navigation">
-        <a class="feature-icon-btn" href="#/genre-playground" aria-label="Back to Genre Playground">
+      <nav class="feature-nav" aria-label="Radio Player navigation">
+        <a class="feature-icon-btn" href="#/genre-playground" aria-label="Back to Radio Player">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
         </a>
         <div class="feature-nav-actions">
@@ -592,11 +813,12 @@ function viewGenrePlayground(mode) {
       </nav>
       ${mode === "version-1"
         ? '<div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>'
-        : mode === "version-4" ? '<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=15" title="Pocket Radio station player"></iframe>'
+        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=23${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
         : mode === "version-3" ? '<div class="paper-stage"></div>' : '<div class="bookshelf-stage"></div>'}
     </article>`;
   if (mode === "version-4") {
     const frame = doc.querySelector(".genre-radio-frame");
+    if (warming) warmRadioFrame = frame;
     const syncTheme = () => {
       if (frame.contentDocument) frame.contentDocument.documentElement.dataset.theme =
         document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -605,6 +827,7 @@ function viewGenrePlayground(mode) {
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     frame.addEventListener("load", syncTheme);
     disposeGenrePlayground = () => {
+      if (warmRadioFrame === frame) warmRadioFrame = null;
       observer.disconnect();
       frame.contentWindow?.__pocketRadio?.dispose();
       frame.remove();
@@ -1066,17 +1289,39 @@ function parse() {
 }
 
 function render(r) {
-  disposeGenrePlayground?.();
-  disposeGenrePlayground = null;
+  const retainRadio = r.name === "genre-playground" && r.mode === "version-4" && warmRadioFrame?.isConnected;
+  if (!retainRadio) {
+    disposeGenrePlayground?.();
+    disposeGenrePlayground = null;
+  }
   window.clearTimeout(splashSwapTimer);
   heroVisibility?.disconnect();
-  for (const container of [scr, doc]) container.querySelectorAll(".hero-loop").forEach((video) => video.pause());
+  const warm = r.name === "grid" && scr.querySelector(".splash")?.dataset.channel === r.cat
+    ? [...scr.querySelectorAll('.splash [data-channel-warm] > video[src]:not([data-hero-fallback])')]
+    : [];
+  // Pausing a video doesn't stop its download. Abort media from the previous
+  // view; the morph's moving hero is outside these containers and survives.
+  for (const container of [scr, doc]) container.querySelectorAll(".hero-loop").forEach(video => {
+    if (!warm.includes(video)) stopHero(video);
+  });
   if (r.name === "case") viewCase(r.p, r.cat);
   else if (r.name === "mii") viewMiiCreator();
   else if (r.name === "genre-playground") viewGenrePlayground(r.mode);
   else if (r.name === "grid") viewGrid(r.cat);
-  else if (r.name === "splash") viewSplash(r.cat);
+  else if (r.name === "splash") {
+    viewSplash(r.cat);
+    if (r.cat === "genre-playground") viewGenrePlayground("version-4", true);
+  }
   else viewMenu();
+  if (r.name === "splash" || r.name === "grid") {
+    for (const video of warm) {
+      const target = [...scr.querySelectorAll(".grid .chan video[data-loop-src]")].slice(0, 2)
+        .find(placeholder => placeholder.dataset.loopSrc === video.dataset.loopSrc);
+      if (target) target.replaceWith(video);
+      else stopHero(video);
+    }
+    prepareChannelHeroes(scr);
+  }
   if (r.name === "case") {
     if (!document.body.classList.contains("is-feature-morphing")) observeHeroes(doc);
   } else {

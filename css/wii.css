@@ -306,6 +306,12 @@ html[data-theme="dark"] .plaza-dialog { background: #21343e; }
 .plaza-card { padding: .75rem; background: color-mix(in srgb, var(--line) 15%, transparent); color: var(--ink-dk); border: 1px solid var(--line); border-radius: 1rem; font: inherit; cursor: pointer; }
 .plaza-card svg { display: block; width: min(100%, 130px); margin-inline: auto; }
 .plaza-card img { display: block; width: min(100%, 150px); height: 130px; object-fit: contain; margin: 0 auto .4rem; }
+@media (any-hover: hover) and (any-pointer: fine) {
+  .plaza-actions [data-plaza-browse], .plaza-card,
+  :is(.v-genre-playground, .v-genre-bookshelf, .v-genre-paper) button { cursor: var(--cursor-link); }
+  .paper-flat { cursor: var(--cursor-link); }
+  .paper-flat:active { cursor: url("../assets/wii-cursors/move.cur"), grabbing; }
+}
 @media(max-width: 600px) { .plaza-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .v-mii-creator #scr { display: none; }
 .case--peg-mii { max-width: min(1120px, 92vw); }
@@ -351,6 +357,32 @@ html[data-theme="dark"] .plaza-dialog { background: #21343e; }
 .peg-mii-skeleton-panel i:last-of-type { grid-row: 2; }
 .peg-mii-skeleton-panel b { grid-column: 2; height: 3rem; }
 @keyframes plaza-skeleton-sheen { to { background-position: -160% 0; } }
+.hero-skeleton { display: none; }
+.feature-banner > .hero-upgrade { opacity: 0; pointer-events: none; }
+.case-cover:has(> .hero-skeleton) { position: relative; }
+.case-cover:has(> video[data-hero-pending]) { aspect-ratio: 16 / 9; max-height: 70vh; }
+.case-cover > video[data-hero-pending] { width: 100%; height: 100%; }
+.hero-loop[data-hero-pending] + .hero-skeleton,
+.zoomer--media:has(> .hero-loop[data-hero-pending])::after {
+  content: "";
+  display: block; position: absolute; inset: 0; z-index: 5;
+  border-radius: inherit; pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, var(--hero-skeleton-glint, #f8fcfd) 45%, transparent 65%) 160% 0 / 260% 100%,
+              var(--hero-skeleton-base, #dce8ed);
+  animation: plaza-skeleton-sheen 1.25s ease-in-out infinite;
+}
+html[data-theme="dark"] {
+  --hero-skeleton-base: #263b46;
+  --hero-skeleton-glint: #3c5967;
+}
+.face--photo:has(> video[data-hero-pending]) .face-label,
+.chan:has(.face--photo > video[data-hero-pending]) .featured-badge,
+.feature-banner:has(> video[data-hero-pending]) figcaption,
+.case:has(> .case-cover > video[data-hero-pending]) > h1 { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-loop[data-hero-pending] + .hero-skeleton,
+  .zoomer--media:has(> .hero-loop[data-hero-pending])::after { animation: none; }
+}
 .peg-mii-finish {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(20rem, .95fr);
