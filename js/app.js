@@ -363,7 +363,7 @@ function mountPegMii() {
     pegMiiHost.id = "peg-mii-root";
     pegMiiHost.className = "peg-mii-native-root";
     const shadow = pegMiiHost.attachShadow({ mode: "open" });
-    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=wii-cursors-1"><div class="peg-mii-native-mount"></div>`;
+    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=wii-cursors-2"><div class="peg-mii-native-mount"></div>`;
   }
   window.__pegMiiStatus = () => {
     const status = pegMiiHost?.shadowRoot?.querySelector(".peg-mii-loading");
@@ -813,7 +813,7 @@ function viewGenrePlayground(mode, warming = false) {
       </nav>
       ${mode === "version-1"
         ? '<div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>'
-        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=23${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
+        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=24${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
         : mode === "version-3" ? '<div class="paper-stage"></div>' : '<div class="bookshelf-stage"></div>'}
     </article>`;
   if (mode === "version-4") {

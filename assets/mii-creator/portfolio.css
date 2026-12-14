@@ -105,6 +105,9 @@
   .ui-base :is(button, a, select, label:has(input), input[type="checkbox"], input[type="radio"], input[type="color"], input[type="range"], [role="button"], [role="tab"], .tab, canvas.scene) {
     cursor: url("../wii-cursors/link-select.cur"), pointer;
   }
+  .ui-base .tab-content .feature-set-group .feature-item {
+    cursor: url("../wii-cursors/link-select.cur"), pointer;
+  }
   .ui-base :is(input:not([type]), input[type="text"], input[type="number"], input[type="search"], textarea) {
     cursor: url("../wii-cursors/text-select.cur"), text;
   }
