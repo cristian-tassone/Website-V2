@@ -75682,20 +75682,6 @@ function EyeTab(data) {
           })), MiiSwitchColorTable, makeSeparatorGapThinLaptop)
         ]
       },
-      eyeSclera: {
-        label: __5("Sclera"),
-        items: [
-          {
-            type: 4 /* Switch */,
-            part: 1 /* Face */,
-            iconOff: __5("Disabled"),
-            iconOn: __5("Enabled"),
-            property: "eyeSclera",
-            isNumber: true
-          }
-        ],
-        header: __5("%1 is a CUSTOM property, and will not transfer to any other data formats.", __5("Sclera fill"))
-      },
       eyePosition: {
         label: __5("Position"),
         items: [
@@ -75825,17 +75811,7 @@ function HeadTab(data) {
       },
       facePaintColor: {
         label: data.useAccessibility ? __6("Face Paint") : EditorIcons_default.face_paint,
-        header: __6("%1 is a CUSTOM property, and will not transfer to any other data formats.", __6("Face paint")),
         items: [
-          {
-            type: 0 /* Icon */,
-            forceRender: true,
-            value: -1,
-            icon: `<span class="disable-item">${__6("Disabled")}</span>`,
-            part: 0 /* Head */,
-            bodyUpdateType: 1 /* ClothingUpdate */
-          },
-          makeSeparatorGapThinFSI(),
           ...rearrangeArray(ArrayNum(100).map((k) => ({
             type: 0 /* Icon */,
             value: k,
@@ -76332,31 +76308,7 @@ function Input(label, value, callback, validate, editor) {
 // src/ui/tabs/Misc.ts
 var __13 = _7();
 function MiscTab(data) {
-  let tmpMii = new Mii(data.mii.export());
-  const setProp = (prop, val) => {
-    if (MiiEditor2.getCurrentEditor() !== null) {
-      tmpMii = MiiEditor2.getCurrentEditor().mii;
-    }
-    tmpMii[prop] = val;
-    data.callback(tmpMii, false, 0 /* Head */, 0 /* None */);
-    return true;
-  };
-  data.container.appendMany(new Html("div").style({
-    padding: "1rem",
-    display: "flex",
-    "flex-direction": "column",
-    gap: "1rem"
-  }).appendMany(Input(__13("Name"), data.mii.nickname, (name) => setProp("nickname", name.trim()), (name) => {
-    const nameBuffer = encodeUTF16LE(name);
-    let nameStr = decodeUTF16LE(nameBuffer);
-    if (nameStr.trim() === "")
-      return __13("Name is empty");
-    if (nameBuffer.length > 20)
-      return __13("Name is too long");
-    if (nameBuffer.length === 0)
-      return __13("Name is too short");
-    return true;
-  }, data.editor)), new Html("div").class("input-group").style({
+  data.container.appendMany(new Html("div").class("input-group").style({
     height: "max-content"
   }).appendMany(MiiPagedFeatureSet({
     mii: data.mii,
@@ -76442,17 +76394,7 @@ function ExtClothesTab(data) {
     entries: {
       clothesType: {
         label: __15("Clothes"),
-        header: __15("%1 is a CUSTOM property, and will not transfer to any other data formats.", __15("Clothes type")),
         items: [
-          {
-            type: 0 /* Icon */,
-            forceRender: true,
-            value: -1,
-            icon: `<span class="disable-item">${__15("Disabled")}</span>`,
-            part: 0 /* Head */,
-            bodyUpdateType: 1 /* ClothingUpdate */
-          },
-          makeSeparatorGapThinFSI(),
           ...ArrayNum(4).map((k) => ({
             type: 0 /* Icon */,
             forceRender: true,
@@ -76465,19 +76407,7 @@ function ExtClothesTab(data) {
       },
       shirtColor: {
         label: __15("Shirt Color"),
-        header: __15("%1 is a CUSTOM property, and will not transfer to any other data formats.", __15("Shirt color")),
         items: [
-          {
-            type: 0 /* Icon */,
-            forceRender: true,
-            value: -1,
-            icon: `<span class="disable-item">${__15("Disabled")}</span>`,
-            part: 2 /* Body */,
-            bodyUpdateType: 1 /* ClothingUpdate */,
-            property: "shirtColor",
-            sound: "select_color"
-          },
-          makeSeparatorGapThinFSI(),
           ...rearrangeArray(ArrayNum(100).map((k) => ({
             type: 0 /* Icon */,
             forceRender: true,
@@ -76491,19 +76421,7 @@ function ExtClothesTab(data) {
       },
       pantsColor: {
         label: __15("Pants Color"),
-        header: __15("%1 is a CUSTOM property, and will not transfer to any other data formats.", __15("Pants color")),
         items: [
-          {
-            type: 0 /* Icon */,
-            forceRender: false,
-            value: -1,
-            icon: `<span class="disable-item">${__15("Disabled")}</span>`,
-            part: 2 /* Body */,
-            bodyUpdateType: 1 /* ClothingUpdate */,
-            property: "pantsColor",
-            sound: "select_color"
-          },
-          makeSeparatorGapThinFSI(),
           ...rearrangeArray(ArrayNum(100).map((k) => ({
             type: 0 /* Icon */,
             forceRender: false,
@@ -76517,19 +76435,7 @@ function ExtClothesTab(data) {
       },
       shoesColor: {
         label: __15("Shoes Color"),
-        header: __15("%1 is a CUSTOM property, and will not transfer to any other data formats.", __15("Shoes color")),
         items: [
-          {
-            type: 0 /* Icon */,
-            forceRender: false,
-            value: -1,
-            icon: `<span class="disable-item">${__15("Disabled")}</span>`,
-            part: 2 /* Body */,
-            bodyUpdateType: 1 /* ClothingUpdate */,
-            property: "shoesColor",
-            sound: "select_color"
-          },
-          makeSeparatorGapThinFSI(),
           ...rearrangeArray(ArrayNum(100).map((k) => ({
             type: 0 /* Icon */,
             forceRender: false,
@@ -76806,8 +76712,7 @@ class MiiEditor2 {
         select: TabInit(ExtClothesTab, 1 /* MiiFullBody */)
       },
       {
-        icon: EditorIcons_default.details + "<span>Details</span>",
-        type: "tab-details",
+        icon: '<span title="Gender and scale" aria-label="Gender and scale">' + EditorIcons_default.details + "</span>",
         select: TabInit(MiiDetailsTab, 1 /* MiiFullBody */)
       }
     ]);

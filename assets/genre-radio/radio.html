@@ -180,7 +180,8 @@
   /* Artwork motion: slow loops that run only while a station is on air.
      Stopped or paused they hold still; reduced motion removes them. */
   .art .an { animation-play-state: paused !important; }
-  .screen[data-state="playing"] .art .an { animation-play-state: running !important; }
+  .screen[data-state="playing"] .art .an,
+  .screen[data-mystery-preview] .art .an { animation-play-state: running !important; }
   .art .fb { transform-box: fill-box; transform-origin: center; }
   .art .vb { transform-box: view-box; }
   @keyframes an-breathe { from { transform: scale(1); } to { transform: scale(1.05); } }
@@ -224,10 +225,24 @@
     color: var(--read-ink);
   }
   .readout-row {
-    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
     column-gap: 12px; row-gap: 4px;
   }
   .station { min-width: 0; min-height: 1.08em; transition: opacity .12s linear; font-size: 28px; line-height: 1.08; font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .readout-row .station { flex: 1 1 auto; }
+  .radio-speaker {
+    flex: none; width: clamp(21px, 5vw, 28px); height: 28px;
+    color: var(--read-soft); opacity: .62;
+    fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .radio-speaker .speaker-wave { opacity: .22; }
+  .radio-speaker[data-playing] { color: var(--read-ink); opacity: 1; }
+  .radio-speaker[data-playing] .speaker-wave { animation: radio-speaker-wave 1.1s ease-out infinite; }
+  .radio-speaker[data-playing] .speaker-wave + .speaker-wave { animation-delay: .2s; }
+  @keyframes radio-speaker-wave { 0%, 100% { opacity: .25; } 45% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .radio-speaker[data-playing] .speaker-wave { animation: none; opacity: 1; }
+  }
   .freq {
     position: relative; display: inline-grid; min-width: 6em; text-align: center;
     flex: none; padding: 3px 8px 2px; border-radius: 8px;
@@ -356,9 +371,11 @@
   .tuner.dragging { cursor: grabbing; }
   @media (any-hover: hover) and (any-pointer: fine) {
     body { cursor: url("assets/wii-cursors/normal-select.cur"), default; }
-    button, .tuner { cursor: url("assets/wii-cursors/link-select.cur"), pointer; }
+    button { cursor: url("assets/wii-cursors/link-select.cur"), pointer; }
+    /* Stefano Tinaglia's open and closed gloves, for the private Tinker preview. */
+    .tuner, .tuner * { cursor: url("assets/wii-cursors/wii-open-ccw.cur"), grab; }
     button:disabled { cursor: url("assets/wii-cursors/unavailable.cur"), not-allowed; }
-    .tuner.dragging, .tuner.dragging * { cursor: url("assets/wii-cursors/move.cur"), grabbing; }
+    .tuner.dragging, .tuner.dragging * { cursor: url("assets/wii-cursors/wii-grab-ccw.cur"), grabbing; }
   }
   .tuner:focus-visible { outline-offset: 3px; }
   .tuner.pointer-focus:focus { outline: none; }
@@ -575,6 +592,11 @@
           <div class="readout">
             <div class="readout-row">
               <h1 class="station" id="station">Soft Country</h1>
+              <svg class="radio-speaker" id="radioSpeaker" viewBox="0 0 44 54" aria-hidden="true">
+                <path d="M5 22h9l11-9v28l-11-9H5z"/>
+                <path class="speaker-wave" d="M30 20c2.6 3.8 2.6 10.2 0 14"/>
+                <path class="speaker-wave" d="M35 15c5.5 6.8 5.5 17.2 0 24"/>
+              </svg>
               <p class="freq" id="freqBadge"><span class="freq-value"><span id="freq">88.3</span> FM</span><span class="freq-load" id="freqLoad" aria-hidden="true"></span><svg class="freq-orbit" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="28" rx="8" pathLength="100"/></svg></p>
             </div>
             <p class="status" id="status">Ready</p>
@@ -631,11 +653,15 @@
     { id: "sad-country",  name: "Sad Country",  freq: 90.7,  src: "assets/corolla-gleam/sad-country.mp3",            art: "sadCountry",  accent: "#7f8fc4" },
     { id: "techno",       name: "Techno",       freq: 93.1,  src: "assets/corolla-gleam/techno.mp3",                 art: "techno",      accent: "#ff3fb4" },
     { id: "ambient",      name: "Ambient",      freq: 96.5,  src: "assets/corolla-gleam/ambient.mp3",                art: "ambient",     accent: "#62cdb5" },
-    { id: "etheral",      name: "Etheral",      freq: 99.3,  src: "assets/corolla-gleam/etheral.mp3",                art: "etheral",     accent: "#a68bff" },
+    { id: "etheral",      name: "Etheral",      freq: 98.7,  src: "assets/corolla-gleam/etheral.mp3",                art: "etheral",     accent: "#a68bff" },
     { id: "happy-pop",    name: "Happy Pop",    freq: 102.7, src: "assets/corolla-gleam/happy-pop.mp3",              art: "happyPop",    accent: "#ff6fae" },
     { id: "latin-swing",  name: "Latin Swing",  freq: 106.1, src: "assets/corolla-gleam/latin-swing.mp3",            art: "latinSwing",  accent: "#ff7a3d" },
     { id: "pop",          name: "Pop",          freq: 107.9, src: "assets/corolla-gleam/pop-snippet.mp3",            art: "pop",         accent: "#6ce4d1" }
   ];
+  // Deliberately outside presets, station stepping, and snap-to logic.
+  var MYSTERY = { id: "mystery-999", name: "999", freq: 99.9, src: "", art: "mystery999", accent: "#d9a7ff" };
+  var mysteryVisit = window.parent === window ? {} : (window.parent.__radio999Visit ||= {});
+  var mysteryFound = false, mysteryTimer = 0;
   var BAND_MIN = 80, BAND_MAX = 120, SCALE_MIN = 70, SCALE_MAX = 130;
 
   /* =========================================================
@@ -656,6 +682,31 @@
   }
 
   var ART = {
+    mystery999: function () {
+      var r = rng(999), stars = "";
+      for (var i = 0; i < 65; i++) {
+        stars += '<circle cx="' + Math.round(r() * 400) + '" cy="' + Math.round(r() * 400) +
+          '" r="' + (.35 + r() * 1.35).toFixed(2) + '"/>';
+      }
+      const rose = '<path d="M0 0Q-10 18-7 46m5-18q-12-2-15-10m11 16q11-5 12-13" fill="none" stroke="#7f5c96" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M-10 2Q-19-9-8-14Q-3-18 1-13Q12-18 15-8Q17 1 7 6Q-5 10-10 2Z" fill="#af3d78" stroke="#f49ab6" stroke-width="1.8"/>' +
+        '<path d="M-8-5q5-9 13-4q6 5-2 9q-5 2-7-2q-2-3 3-4" fill="none" stroke="#ffb4d1" stroke-width="1.8" stroke-linecap="round"/>';
+      return svg('<defs><radialGradient id="a-999"><stop stop-color="#7d3269"/><stop offset=".5" stop-color="#321746"/><stop offset="1" stop-color="#090e20"/></radialGradient>' +
+        '<linearGradient id="a-999-ink" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff3ff"/><stop offset="1" stop-color="#bf8df9"/></linearGradient></defs>' +
+        '<rect width="400" height="400" fill="url(#a-999)"/>' +
+        '<g fill="#e3cbff" opacity=".65"' + an("an-drift 13s ease-in-out infinite alternate") + '>' + stars + '</g>' +
+        '<path d="M0 299h29v-31h18v14h16v-39h23v33h13v-12h14v-34h8v-15h4v15h12v50h15v-28h21v19h15v-7h12v-36h8v-28h3v28h10v63h14v-22h19v-16h17v28h13v-50h7v-23h3v23h8v40h13v-25h18v13h14v-35h15v29h15v-12h23v100H0Z" fill="#110f27" opacity=".82"/>' +
+        '<g fill="none" stroke="#c990f2" stroke-width="1.2" opacity=".58"' + an("an-spin 32s linear infinite", "fb") + '>' +
+        '<ellipse cx="200" cy="200" rx="124" ry="79" transform="rotate(-24 200 200)"/><circle cx="200" cy="200" r="112" stroke-dasharray="2 10"/></g>' +
+        '<g' + an("an-halo 5s ease-in-out infinite alternate", "fb") + '>' +
+        '<path d="M200 264C174 240 119 211 125 172c5-33 47-42 75-9 28-33 70-24 75 9 6 39-49 68-75 92Z" fill="#752554" fill-opacity=".44" stroke="#ff8db9" stroke-width="2.5"/>' +
+        '<path d="m200 162-8 23 15 9-14 18 15 10-8 41" fill="none" stroke="#ffacd3" stroke-width="2.2" stroke-linejoin="round"/></g>' +
+        '<g transform="translate(132 229) rotate(-34)">' + rose + '</g><g transform="translate(269 228) rotate(36)">' + rose + '</g>' +
+        '<g' + an("an-breathe 4s ease-in-out infinite alternate", "fb") + '>' +
+        '<text x="200" y="230" text-anchor="middle" font-family="Impact, sans-serif" font-weight="900" font-size="91" letter-spacing="3" fill="#170f28" stroke="#1a102d" stroke-width="7">999</text>' +
+        '<text x="200" y="224" text-anchor="middle" font-family="Impact, sans-serif" font-weight="900" font-size="91" letter-spacing="3" fill="url(#a-999-ink)">999</text></g>' +
+        '<path d="M149 250h102m-63 7h24" stroke="#cf9fff" stroke-linecap="round" opacity=".65"/>');
+    },
     softCountry: function () {
       return svg(
         '<defs><linearGradient id="a-sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a6"/><stop offset=".75" stop-color="#fff3df"/></linearGradient></defs>' +
@@ -851,6 +902,28 @@
     presets: $("presets"), announce: $("announce"), audio: $("song")
   };
   var audio = el.audio;
+  var appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var playbackSession = null, priorSessionType;
+  var radioSpeaker = $("radioSpeaker");
+  function setSpeakerPlaying(playing) {
+    radioSpeaker.toggleAttribute("data-playing", playing);
+  }
+  function beginMediaSession() {
+    if (!appleMobile || playbackSession) return;
+    try {
+      var session = navigator.audioSession;
+      if (!session) return;
+      priorSessionType = session.type;
+      session.type = "playback";
+      if (session.type === "playback") playbackSession = session;
+    } catch (error) {}
+  }
+  function restoreMediaSession() {
+    if (!playbackSession) return;
+    try { if (playbackSession.type === "playback") playbackSession.type = priorSessionType; } catch (error) {}
+    playbackSession = null;
+  }
   var reduceMotion = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 
   var KEY = { freq: "gp-radio:freq", station: "gp-radio:station" };
@@ -870,6 +943,7 @@
   var SNAP_RANGE = 0.4;     // let go within this of a station and the dial settles on it
   var STATIC_LEVEL = 0.05;  // loudness of the hiss between stations (songs are 1.0)
   function signal(f) {
+    if (f === MYSTERY.freq && mysteryFound && !mysteryVisit.spent) return { i: -1, d: 0, s: 1, station: MYSTERY };
     var best = 0, d = Infinity;
     STATIONS.forEach(function (st, i) { var dd = Math.abs(st.freq - f); if (dd < d) { d = dd; best = i; } });
     d = Math.round(d * 100) / 100;
@@ -887,7 +961,6 @@
   var state = "ready";
   var power = false;
   var loadedId = null;     // which station's file is in the <audio> element
-  var broadcasts = new Map(); // per-visit clocks; only the tuned station has an audio source
   var seq = 0;             // bumps on every play request / pause; stale promises compare against it
   var playPending = null;
   var openingStation = true;
@@ -975,7 +1048,8 @@
     el.freq.textContent = fmt(freq);
     el.station.textContent = sig.s > 0 ? st.name : "";
     el.station.style.opacity = sig.s > 0 ? (0.3 + 0.7 * sig.s).toFixed(2) : "0";
-    if (sig.s > 0) { setArt(st); el.screen.style.setProperty("--accent", st.accent); }
+    if (sig.s > 0 || artId === MYSTERY.id) { setArt(st); el.screen.style.setProperty("--accent", st.accent); }
+    el.screen.toggleAttribute("data-mystery-preview", st === MYSTERY && power && !MYSTERY.src);
     paintSnow(sig.s);
     positionDial(drag ? drag.visualFreq : freq);
     Array.prototype.forEach.call(el.presets.children, function (b, i) {
@@ -1035,6 +1109,7 @@
   function setState(next) {
     var prev = state;
     state = next;
+    if (next !== "playing") setSpeakerPlaying(false);
     syncLoadReadout();
     el.screen.dataset.state = next;
     renderStatus();
@@ -1143,6 +1218,9 @@
   function ensureRouting() {
     // file:// media counts as cross-origin to Web Audio (it would go silent), so only route over http(s).
     if (routed || !actx || !/^https?:$/.test(location.protocol)) return;
+    // Keep native media output on phones with no playback-session support;
+    // routing the song through an ambient Web Audio context can silence it.
+    if (appleMobile && !playbackSession) return;
     try {
       var src = actx.createMediaElementSource(audio);
       songGain = actx.createGain();
@@ -1250,16 +1328,9 @@
      ========================================================= */
   function isOn() { return state === "playing" || state === "loading" || state === "static"; }
 
-  function seekLive(id) {
-    var clock = broadcasts.get(id);
-    if (!clock || !clock.duration) return;
-    var live = ((performance.now() - clock.started) / 1000) % clock.duration;
-    // The stored duration lets the browser seek directly, even before metadata
-    // for a previously tuned station has arrived again.
-    try { audio.currentTime = Math.min(live, clock.duration - .025); } catch (e) {}
-  }
 
   function silenceSong() {
+    if (loadedId === MYSTERY.id && !audio.ended && audio.currentTime > 0) mysteryVisit.position = audio.currentTime;
     seq++;
     playPending = null;
     if (routed && actx.state !== "closed") {
@@ -1282,6 +1353,11 @@
       return;
     }
     var st = sig.station;
+    if (st === MYSTERY && !st.src) {
+      if (playPending !== null || !audio.paused) silenceSong();
+      if (state !== "static") setState("static");
+      return;
+    }
     if (loadedId !== st.id) {                          // coming into a new station
       // Stop the old source and abort its pending media request before the
       // single player can start reading another file.
@@ -1290,10 +1366,12 @@
       audio.src = st.src;
       audio.load();
       setProgress(0);
-      seekLive(st.id);
+      if (st === MYSTERY && mysteryVisit.position) {
+        try { audio.currentTime = mysteryVisit.position; } catch (e) {}
+      }
       playNow();
     } else if (playPending === null && audio.paused) { // same station: resume only once
-      seekLive(st.id);
+      if (audio.ended) { audio.currentTime = 0; setProgress(0); }
       playNow();
     } else if (playPending === null) {
       setSongLevel(songLevel(sig.s));
@@ -1306,13 +1384,11 @@
     if (my !== seq || !power || audio.paused || loadedId !== currentStationId() ||
         audio.currentSrc !== new URL(sig.station.src, document.baseURI).href) return;
     playPending = null;
-    if (!broadcasts.has(loadedId) && isFinite(audio.duration) && audio.duration > 0) {
-      broadcasts.set(loadedId, { started: performance.now() - audio.currentTime * 1000, duration: audio.duration });
-    }
     setStaticLevel(STATIC_LEVEL * (1 - sig.s));
     setSongLevel(songLevel(sig.s));
     scheduleTrackFade(false);
     setState("playing");
+    setSpeakerPlaying(!audio.muted && !audio.seeking && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA);
     if (!snowFrame) snowFrame = requestAnimationFrame(animateSnow);
   }
 
@@ -1321,7 +1397,6 @@
     var my = ++seq;
     playPending = my;
     setState("loading");
-    if (broadcasts.has(loadedId)) setStaticLevel(STATIC_LEVEL);
     if (!routed) setSongLevel(songLevel(signal(freq).s));
     audio.muted = false; // start from the same trusted gesture on mobile
     var p;
@@ -1341,6 +1416,8 @@
   }
 
   function powerOn() {
+    beginMediaSession();
+    ensureRouting();
     power = true;
     if (state === "ended") {
       audio.currentTime = 0;
@@ -1352,9 +1429,13 @@
       setState(signal(freq).s > 0 ? "loading" : "static");
     }
     render();
+    armMystery();
   }
   function powerOff(next) {
     power = false;
+    restoreMediaSession();
+    clearTimeout(mysteryTimer);
+    mysteryTimer = 0;
     silenceSong();
     setStaticLevel(0);
     stopCrackle();
@@ -1378,16 +1459,29 @@
     confirmPlaying(seq);
   });
   audio.addEventListener("pause", function () {
+    setSpeakerPlaying(false);
     // Paused by the system (headphones out, call, lock screen…)
     if (power && state === "playing" && audio.paused && !audio.ended) powerOff("paused");
   });
   audio.addEventListener("ended", function () {
     if (!audio.ended || !power || loadedId !== currentStationId()) return;
+    if (loadedId === MYSTERY.id) {
+      mysteryVisit.spent = true;
+      mysteryFound = false;
+      loadedId = null;
+      silenceSong();
+      setProgress(0);
+      setStaticLevel(STATIC_LEVEL);
+      setState("static");
+      render();
+      return;
+    }
+    setProgress(1);
     silenceSong();
-    seekLive(loadedId);
-    if (audio.ended) audio.currentTime = 0;
-    setProgress(audio.currentTime / audio.duration);
-    playNow();
+    stopCrackle();
+    setStaticLevel(STATIC_LEVEL);
+    setState("ended");
+    render();
   });
   audio.addEventListener("error", function () {
     if (!audio.error) return;
@@ -1396,6 +1490,7 @@
   });
   function onTime() {
     if (loadedId !== currentStationId()) return;
+    if (state === "playing" && !audio.paused && !audio.muted && !audio.seeking && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) setSpeakerPlaying(true);
     var d = audio.duration;
     if (isFinite(d) && d > 0) setProgress(audio.currentTime / d);
     if (!routed && power && !audio.paused) setSongLevel(songLevel(signal(freq).s));
@@ -1405,8 +1500,8 @@
     onTime();
     if (playPending === null) scheduleTrackFade(false);
   });
-  audio.addEventListener("seeking", function () { scheduleTrackFade(true); });
-  audio.addEventListener("waiting", function () { scheduleTrackFade(true); });
+  audio.addEventListener("seeking", function () { setSpeakerPlaying(false); scheduleTrackFade(true); });
+  audio.addEventListener("waiting", function () { setSpeakerPlaying(false); scheduleTrackFade(true); });
   audio.addEventListener("seeked", function () { scheduleTrackFade(false); });
   audio.addEventListener("ratechange", function () { scheduleTrackFade(false); });
 
@@ -1414,11 +1509,26 @@
      Tuning
      ========================================================= */
   // Live: every drag step goes through here (screen + sound follow straight away).
+  function armMystery() {
+    clearTimeout(mysteryTimer);
+    mysteryTimer = 0;
+    if (drag || !power || freq !== MYSTERY.freq || mysteryVisit.spent || mysteryFound) return;
+    mysteryTimer = setTimeout(function () {
+      mysteryTimer = 0;
+      if (drag || !power || freq !== MYSTERY.freq || mysteryVisit.spent) return;
+      mysteryFound = true;
+      applyAudio();
+      render();
+      updateAria();
+    }, 2000);
+  }
   function setFreq(f) {
     f = clampFreq(f);
     if (f === freq) return false;
     openingStation = false;
     freq = f;
+    if (freq !== MYSTERY.freq) mysteryFound = false;
+    armMystery();
     clearLoadReadout();
     if (state === "ended" || (!power && (state === "error" || state === "blocked"))) {
       if (state === "error") loadedId = null;
@@ -1473,6 +1583,7 @@
   function endDrag() {
     var d = drag;
     drag = null;
+    armMystery();
     syncLoadReadout();
     el.tuner.classList.remove("dragging");
     if (d && (d.visualFreq < BAND_MIN || d.visualFreq > BAND_MAX)) el.tuner.classList.add("spring-return");
@@ -1490,6 +1601,7 @@
     if (drag || (e.pointerType === "mouse" && e.button !== 0)) return;
     drag = { id: e.pointerId, startFreq: freq, rawFreq: freq, visualFreq: freq, startX: e.clientX, lastX: e.clientX, lastTuned: freq,
       step: Math.max(1, el.track.getBoundingClientRect().width / (SCALE_MAX - SCALE_MIN)), moved: false };
+    armMystery();
     clearLoadReadout();
     try { el.tuner.setPointerCapture(e.pointerId); } catch (err) {}
     el.tuner.classList.remove("spring-return");

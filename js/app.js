@@ -7,6 +7,46 @@
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const scr = document.getElementById("scr");
 const doc = document.getElementById("doc");
+// Photo placeholders are overlays only: never hold a request, change a URL,
+// or wait on another image. Capture load/error because they don't bubble.
+const photoFrames = ".media-frame--image, .project-gallery-card, .case-gallery figure, .case-body figure, .case-cover, .feature-banner, .face--photo, .splash-banner .bn, .image-stage, .ab-portrait, .plaza-card, .plaza-detail";
+const photoSkins = new WeakMap();
+function syncPhotoSkeleton(photo) {
+  const frame = photo.closest(photoFrames);
+  const existing = photoSkins.get(photo);
+  const pending = frame && photo.getAttribute("src") && !photo.complete;
+  if (existing && (!pending || existing.parentElement !== frame)) {
+    const oldFrame = existing.parentElement;
+    existing.remove();
+    if (oldFrame && !oldFrame.querySelector(".photo-skeleton")) oldFrame.removeAttribute("data-photo-loading");
+    photoSkins.delete(photo);
+  }
+  if (!pending || photoSkins.has(photo)) return;
+  const skin = document.createElement("span");
+  skin.className = "photo-skeleton";
+  skin.setAttribute("aria-hidden", "true");
+  frame.dataset.photoLoading = "";
+  frame.append(skin);
+  photoSkins.set(photo, skin);
+}
+function settlePhotoSkeleton(event) {
+  if (event.target instanceof HTMLImageElement) syncPhotoSkeleton(event.target);
+}
+document.addEventListener("load", settlePhotoSkeleton, true);
+document.addEventListener("error", settlePhotoSkeleton, true);
+function watchPhotos(node) {
+  if (!(node instanceof Element)) return;
+  if (node instanceof HTMLImageElement) syncPhotoSkeleton(node);
+  else node.querySelectorAll("img").forEach(syncPhotoSkeleton);
+}
+watchPhotos(document.body);
+new MutationObserver(records => {
+  for (const record of records) {
+    if (record.type === "attributes") {
+      if (record.target instanceof HTMLImageElement) syncPhotoSkeleton(record.target);
+    } else record.addedNodes.forEach(watchPhotos);
+  }
+}).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
 const dockMenu = document.querySelector(".dock-menu");
 const HOME_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9.5a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5z"/><path d="M9.2 21v-6h5.6v6"/></svg>`;
 const THEME_ICON = `<svg viewBox="0 0 44 54" aria-hidden="true"><g class="theme-sun"><circle cx="22" cy="27" r="8"/><path d="M22 7v5M22 42v5M7 27h5M32 27h5M11.4 16.4l3.5 3.5M29.1 34.1l3.5 3.5M32.6 16.4l-3.5 3.5M14.9 34.1l3.5 3.5"/></g><path class="theme-moon" d="M29.7 10.7A17.2 17.2 0 1 0 33.3 39 15.4 15.4 0 0 1 29.7 10.7Z"/></svg>`;
@@ -363,7 +403,7 @@ function mountPegMii() {
     pegMiiHost.id = "peg-mii-root";
     pegMiiHost.className = "peg-mii-native-root";
     const shadow = pegMiiHost.attachShadow({ mode: "open" });
-    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=wii-cursors-2"><div class="peg-mii-native-mount"></div>`;
+    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=plaza-mouth-1"><div class="peg-mii-native-mount"></div>`;
   }
   window.__pegMiiStatus = () => {
     const status = pegMiiHost?.shadowRoot?.querySelector(".peg-mii-loading");
@@ -377,7 +417,7 @@ function mountPegMii() {
     // imports the bundled creator. Provide the same runtime here.
     window.global ||= {};
     window.process ||= { env: { NODE_DEBUG: false } };
-    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=11")
+    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=14")
       .catch((error) => {
         const target = pegMiiHost.shadowRoot?.querySelector(".peg-mii-native-mount");
         if (target) target.innerHTML = `<p class="peg-mii-error">The Plaza could not start: ${esc(error.message || error)}</p>`;
@@ -517,22 +557,13 @@ function zoomIn(tile, html, go, targetSelector = "") {
   setTimeout(() => { z.remove(); busy = false; setBusyCursor(false); }, 1040);
 }
 
-/* Music Posters is an intentional fake-out: it opens like any other project,
-   flashes a faulty preview, and then drops the visitor back at the Wii menu. */
-let musicPostersGlitchTimer = 0;
-function openMusicPostersGlitch(tile) {
-  const hash = tile.getAttribute("href");
-  clearTimeout(musicPostersGlitchTimer);
-  zoomIn(tile, tile.querySelector(".face").outerHTML, () => {
-    go(hash);
-    document.body.classList.add("is-music-posters-glitch");
-    window.setTimeout(() => document.body.classList.add("is-music-posters-pop"), REDUCED ? 40 : 670);
-    musicPostersGlitchTimer = window.setTimeout(() => {
-      if (location.hash !== hash) return;
-      document.body.classList.remove("is-music-posters-glitch", "is-music-posters-pop");
-      go("#/");
-    }, REDUCED ? 460 : 1280);
-  }, ".feature-banner");
+let musicPostersHomeTimer = 0;
+function musicPostersReturnHome(delay) {
+  clearTimeout(musicPostersHomeTimer);
+  const from = location.hash;
+  musicPostersHomeTimer = setTimeout(() => {
+    if (location.hash === from) go("#/");
+  }, delay);
 }
 /* and back down into whichever tile it came from */
 function zoomOut(html, selector, go, sourceSelector = "") {
@@ -813,7 +844,7 @@ function viewGenrePlayground(mode, warming = false) {
       </nav>
       ${mode === "version-1"
         ? '<div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>'
-        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=24${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
+        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=29${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
         : mode === "version-3" ? '<div class="paper-stage"></div>' : '<div class="bookshelf-stage"></div>'}
     </article>`;
   if (mode === "version-4") {
@@ -864,11 +895,11 @@ function viewGenrePlayground(mode, warming = false) {
   });
 }
 
-function viewMiiCreator() {
+function viewMiiCreator(openGallery = false) {
   clearProjectQuickNav();
   const connected = window.Plaza?.enabled;
   document.title = "The Plaza — Cristian Tassone";
-  document.body.className = "v-case v-mii-creator";
+  document.body.className = "v-case v-mii-creator" + (openGallery ? " is-plaza-gallery" : "");
   setDockHomeControl();
   doc.innerHTML = `
     <article class="case case--feature case--peg-mii" style="--acc:${CATEGORIES.wave.accent};--g1:${CATEGORIES.wave.g1};--g2:${CATEGORIES.wave.g2}">
@@ -876,26 +907,36 @@ function viewMiiCreator() {
         <a class="feature-icon-btn" href="#/wave" aria-label="Back to The Plaza">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
         </a>
+        <div class="plaza-switch" data-plaza-switch data-view="${openGallery ? "lineup" : "creator"}" role="group" aria-label="Plaza views">
+          <button type="button" data-plaza-back aria-label="Creator" aria-controls="plaza-creator-view" aria-pressed="${!openGallery}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 11-11-3.5-3.5-11 11L4 20Zm9-12 3.5 3.5"/></svg><span>Creator</span>
+          </button>
+          <button type="button" data-plaza-browse aria-label="Lineup" aria-controls="plaza-lineup-view" aria-pressed="${openGallery}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2M4 7a3 3 0 0 0 0 6m16-6a3 3 0 0 1 0 6"/></svg><span>Lineup</span>
+          </button>
+        </div>
         <div class="feature-nav-actions">
           <button class="feature-icon-btn feature-theme-btn" type="button" data-theme-toggle aria-label="enable dark mode">${THEME_ICON}</button>
           <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
         </div>
       </nav>
-      <div class="peg-mii-loading-shell">
-        <section class="peg-mii-workspace" aria-label="Character creator"></section>
+      <div id="plaza-creator-view" class="peg-mii-loading-shell" ${openGallery ? "hidden" : ""}>
+        <section class="peg-mii-workspace" aria-label="Character creator">
+          <div class="peg-mii-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+        </section>
         <footer class="plaza-actions">
-          <div><button class="peg-mii-action" type="button" data-peg-mii-download>Download JPEG</button>
-          <button class="peg-mii-action peg-mii-action--primary" type="button" data-plaza-add>Add to Plaza</button></div>
-          <p>Preview first. Nothing is posted yet. <button type="button" data-plaza-browse>Visit the Plaza</button></p>
+          <div><button class="peg-mii-action peg-mii-action--primary" type="button" data-plaza-add>Add to Plaza</button></div>
+          <p>Preview first. Nothing is posted yet.</p>
           <p class="peg-mii-finish-status" data-peg-mii-status aria-live="polite"></p>
         </footer>
-        <div class="peg-mii-skeleton" aria-hidden="true">
-          <div class="peg-mii-skeleton-creator"><span></span><i></i><i></i></div>
-        </div>
       </div>
-      <section class="plaza-gallery" data-plaza-gallery hidden>
-        <button class="peg-mii-action" type="button" data-plaza-back>← Back to Creator</button>
-        <h1>The Plaza</h1>
+      <section id="plaza-lineup-view" class="plaza-gallery" data-plaza-gallery aria-labelledby="plaza-lineup-title" ${openGallery ? "" : "hidden"}>
+        <header class="plaza-lineup-header">
+          <h1 id="plaza-lineup-title">The Plaza</h1>
+          <svg class="plaza-lineup-sparkles" viewBox="0 0 100 72" aria-hidden="true">
+            <path d="M49 4c2 19 7 24 26 26-19 2-24 7-26 26-2-19-7-24-26-26C42 28 47 23 49 4ZM82 35c1 10 4 13 14 14-10 1-13 4-14 14-1-10-4-13-14-14 10-1 13-4 14-14ZM13 40c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11Z"/>
+          </svg>
+        </header>
         <p data-plaza-gallery-status role="status">${connected ? "" : "A sample lineup for Tinker. Nothing here is public."}</p>
         <div class="plaza-grid" data-plaza-grid>
           ${connected ? "" : ["Sunny", "Scout", "Milo", "Jules", "Rory", "Kai"].map((name, i) => `
@@ -907,7 +948,7 @@ function viewMiiCreator() {
       </section>
       <dialog class="plaza-dialog" data-plaza-dialog aria-labelledby="plaza-dialog-title">
         <form method="dialog" data-plaza-form>
-            <h2 id="plaza-dialog-title">Preview your character</h2>
+            <h2 id="plaza-dialog-title" tabindex="-1" autofocus>Preview your character</h2>
             <p>${connected ? "Nothing is posted yet. If approved, your character and any name or note you include will appear in the Plaza." : "This is a Tinker preview. Nothing will be posted or sent."}</p>
             <img class="plaza-preview" data-plaza-image alt="Your character preview">
             <label class="peg-mii-field">Name your character <span>optional</span>
@@ -928,13 +969,14 @@ function viewMiiCreator() {
             <button class="peg-mii-action peg-mii-action--primary" type="button" data-plaza-browse>Visit the Plaza</button></div>
         </div>
       </dialog>
-      <dialog class="plaza-dialog plaza-detail" data-plaza-detail>
-        <form method="dialog"><button class="peg-mii-action">Close</button></form>
-        <div data-plaza-detail-content></div>
+      <dialog class="plaza-dialog plaza-detail" data-plaza-detail aria-labelledby="plaza-detail-title">
+        <div data-plaza-detail-content tabindex="-1" autofocus></div>
+        <form method="dialog"><button class="peg-mii-action plaza-detail-close">Close</button></form>
       </dialog>
     </article>`;
   scr.innerHTML = "";
-  mountPegMii();
+  if (openGallery) void loadPlazaGallery(doc.querySelector("[data-plaza-gallery]"));
+  else mountPegMii();
   window.scrollTo(0, 0);
   paintTheme();
   doc.querySelector("[data-plaza-anonymous]").addEventListener("change", (event) => {
@@ -1280,6 +1322,7 @@ function parse() {
   if (cat === "genre-playground" && ["start", "version-1", "version-2", "version-3", "version-4"].includes(seg)) {
     return { name: "genre-playground", cat, mode: seg === "start" ? "version-4" : seg };
   }
+  if (cat === "wave" && seg === "plaza") return { name: "plaza", cat };
   if (seg === "start") return { name: cat === "wave" ? "mii" : "grid", cat };
   // Slugs are the canonical project identity. Keeping the category check as
   // a fallback guard made browser-created projects open their channel when
@@ -1289,6 +1332,7 @@ function parse() {
 }
 
 function render(r) {
+  clearTimeout(musicPostersHomeTimer);
   const retainRadio = r.name === "genre-playground" && r.mode === "version-4" && warmRadioFrame?.isConnected;
   if (!retainRadio) {
     disposeGenrePlayground?.();
@@ -1306,6 +1350,7 @@ function render(r) {
   });
   if (r.name === "case") viewCase(r.p, r.cat);
   else if (r.name === "mii") viewMiiCreator();
+  else if (r.name === "plaza") viewMiiCreator(true);
   else if (r.name === "genre-playground") viewGenrePlayground(r.mode);
   else if (r.name === "grid") viewGrid(r.cat);
   else if (r.name === "splash") {
@@ -1387,7 +1432,8 @@ document.addEventListener("click", (e) => {
     }
     if (project?.slug === "music-posters") {
       SFX.open();
-      openMusicPostersGlitch(tile);
+      go(tile.getAttribute("href"));
+      musicPostersReturnHome(100);
       return;
     }
     SFX.open();
@@ -1411,6 +1457,12 @@ document.addEventListener("click", (e) => {
   }
   /* Start / arrows / prev-next: plain navigation */
   const a = e.target.closest("a[href^='#']");
+  if (a?.closest(".case-pn") && a.getAttribute("href").endsWith("/music-posters")) {
+    e.preventDefault();
+    SFX.select();
+    musicPostersReturnHome(300);
+    return;
+  }
   if (a) { SFX.select(); go(a.getAttribute("href")); e.preventDefault(); }
 }, false);
 
@@ -1466,6 +1518,7 @@ document.addEventListener("click", (event) => {
       const detail = doc.querySelector("[data-plaza-detail]");
       const content = detail.querySelector("[data-plaza-detail-content]");
       const title = document.createElement("h2");
+      title.id = "plaza-detail-title";
       title.textContent = plazaButton.textContent.trim();
       const note = document.createElement("p");
       note.textContent = plazaButton.dataset.plazaNote ??
@@ -1475,13 +1528,20 @@ document.addEventListener("click", (event) => {
       detail.showModal();
     } else {
       const browsing = plazaButton.hasAttribute("data-plaza-browse");
+      const switcher = doc.querySelector("[data-plaza-switch]");
+      if (plazaButton.closest("[data-plaza-switch]") && plazaButton.getAttribute("aria-pressed") === "true") return;
+      SFX.select();
       if (dialog.open) dialog.close();
       gallery.hidden = !browsing;
       shell.hidden = browsing;
       document.body.classList.toggle("is-plaza-gallery", browsing);
+      switcher.dataset.view = browsing ? "lineup" : "creator";
+      switcher.querySelector("[data-plaza-back]").setAttribute("aria-pressed", String(!browsing));
+      switcher.querySelector("[data-plaza-browse]").setAttribute("aria-pressed", String(browsing));
       if (browsing) void loadPlazaGallery(gallery);
+      else if (!shell.querySelector("#peg-mii-root")) mountPegMii();
       window.scrollTo(0, 0);
-      (browsing ? gallery.querySelector("[data-plaza-back]") : shell.querySelector("[data-plaza-browse]")).focus();
+      switcher.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
     }
     return;
   }

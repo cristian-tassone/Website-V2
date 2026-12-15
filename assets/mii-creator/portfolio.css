@@ -77,6 +77,9 @@
 }
 .ui-base > .tab-list {
   align-self: start;
+  justify-content: safe center;
+  align-items: center;
+  overflow-x: auto;
   min-width: 0;
   padding: .55rem;
   gap: .45rem;
@@ -89,6 +92,7 @@
 .ui-base .tab-list .tab, .ui-base .tab-list .tab svg { color: var(--text); }
 .ui-base > .tab-list > .tab { color: var(--text) !important; }
 .ui-base .tab-list .tab.tab-square { width: 2.8rem; height: 2.8rem; }
+.ui-base > .tab-list > .tab.tab-square { flex: 0 0 auto; margin: 0; }
 .ui-base .tab-list .tab.tab-square.active { box-shadow: 0 0 0 .18rem #52bee2; background: #e2f4fa; }
 .ui-base > .tab-content {
   min-height: 0;
@@ -130,6 +134,12 @@
   box-shadow: inset 0 .12rem .28rem rgba(255,255,255,.04);
 }
 :host([data-theme="dark"]) .ui-base .tab-list .tab.tab-square.active { background: #315764; box-shadow: 0 0 0 .18rem #66cae9; }
+:host([data-theme="dark"]) .tab-content svg:has([fill="var(--icon-mouth-tooth)"]) {
+  --icon-mouth-tooth: #fff;
+  color: #23343f;
+  background-color: #cadfe8;
+  border-radius: .45rem;
+}
 
 @media (max-width: 740px) {
   .ui-base {
@@ -139,6 +149,8 @@
     padding: .6rem;
     gap: .6rem;
   }
-  .ui-base > .tab-list { overflow-x: auto; }
-  .ui-base .tab-list .tab.tab-square { min-width: 2.55rem; min-height: 2.55rem; }
+  .ui-base > .tab-list > .tab.tab-square { min-width: 2.8rem; min-height: 2.8rem; padding: .2rem; }
+  .ui-base > .tab-list > .tab :is(svg, img) {
+    display: block; width: 1.85rem; height: 1.85rem; max-width: none; max-height: none; object-fit: contain;
+  }
 }

@@ -1039,12 +1039,52 @@ PROJECTS.push({
   documentUrl: "assets/CRISTIAN_TASSONE_RESUME.pdf?v=redacted-1",
 });
 
-/* ---------------- DATA CHANNEL — first complete project pass ---------------- */
 function replaceProject(slug, replacement) {
   const index = PROJECTS.findIndex((project) => project.slug === slug);
   if (index >= 0) PROJECTS.splice(index, 1, replacement);
 }
 
+/* ---------------- SPORT CHANNEL ---------------- */
+[
+  {
+    slug: "grand-final-coverage", title: "Grand Final Coverage",
+    context: "A full day behind the scenes of local footy’s biggest broadcasts.",
+    intro: "With GameFace, I worked on grand final broadcasts across the MPFNL, Outer East and West Gippsland Football Netball League. Each venue needed something different from me, from setting up the broadcast to getting the final interviews on camera.",
+    heading: "Grand final day",
+    text: "I worked on the MPFNL, Outer East and West Gippsland Football Netball League grand finals with GameFace. I was on site from setup through to the post-match coverage, and my main role changed at each venue: camera operation for the MPFNL, live scoring for Outer East, and roaming the boundary with a camera for West Gippsland. Around those jobs, I set up microphones and commentary equipment, helped coordinate the livestream, operated the on-screen scoreboard, and filmed interviews after the game. I also logged scores and stats on my phone through Stat Deck so the commentators could see them update live.",
+    image: "assets/achievements-grand-final-coverage.png",
+    caption: "Post-match at the MPFNL Grand Final.",
+  },
+  {
+    slug: "commentary-support", title: "Commentary Support",
+    context: "Getting the commentary team set up, informed, and ready to go on air.",
+    intro: "I help the commentary team get ready before the first bounce, with match notes they can use and audio gear that’s ready to go. The aim is to give them time to focus on calling the game.",
+    heading: "Before we go live",
+    text: "Before a game, I prepare stats and notes the commentators can actually use on air, like recent form, key matchups and numbers worth keeping an eye on. At the venue, I set up the microphones and sound mixer, check the levels with the crew, and make sure everyone has what they need before we go live. A big part of it is giving the commentators room to focus: they should be able to spend those last few minutes getting their heads into the game, not troubleshooting a mic or searching for a stat.",
+    image: "assets/commentary-support-prematch.png",
+    caption: "Setting up for the pre-match broadcast.",
+  },
+  {
+    slug: "multi-sport-experience", title: "Multi-Sport Experience",
+    context: "Broadcast camera work across Australian rules football, soccer and netball.",
+    intro: "Working across three sports has given me a feel for how differently each one moves. Whether I’m on a footy broadcast or setting up a remote camera courtside, I think about what viewers need to see to follow the play.",
+    heading: "Behind the camera",
+    text: "Through GameFace, I’ve worked on broadcasts for Australian rules football, soccer and netball. The job changes with the game. In footy, the play can spread across the whole ground, so you have to anticipate where the next kick is going. In soccer, you need to leave room in the shot for a run or a pass to develop. In netball, the ball can move through several players in seconds, so it’s about following the action without chasing every pass too tightly. I enjoy figuring out what each sport needs from the camera so the broadcast feels natural to watch.",
+    image: "assets/multi-sport-remote-netball.png",
+    caption: "Setting up a remote camera for netball.",
+  },
+].forEach(({ slug, title, context, intro, heading, text, image, caption }) => {
+  replaceProject(slug, {
+    slug, title, tileTitle: title, category: "sport", year: "2024 —", client: "GameFace", role: "production", context,
+    pageModules: [
+      { type: "overview", copy: intro },
+      { type: "story", title: heading, text },
+      { type: "media", kind: "image", url: image, text: caption },
+    ],
+  });
+});
+
+/* ---------------- DATA CHANNEL — first complete project pass ---------------- */
 replaceProject("data-extraction", {
   slug: "data-extraction",
   title: "Data Extraction",
