@@ -1036,7 +1036,7 @@ PROJECTS.find((project) => project.slug === "contact-me").cover = "assets/loops/
 PROJECTS.push({
   ...placeholderProject("resume", "Résumé", "about", "Cristian Tassone’s résumé"),
   cover: "assets/loops/resume-hero.mp4",
-  documentUrl: "assets/CRISTIAN_TASSONE_RESUME.pdf?v=redacted-1",
+  documentUrl: "assets/CRISTIAN_TASSONE_RESUME.pdf?v=portfolio-work-1",
 });
 
 function replaceProject(slug, replacement) {
