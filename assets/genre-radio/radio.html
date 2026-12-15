@@ -177,6 +177,40 @@
   .art-layer.in { opacity: 1; }
   .art svg, .art img { width: 100%; height: 100%; object-fit: cover; }
 
+  /* The case settles in, the display catches a sweep of light, then the
+     controls follow. This is a visual cue only; audio starts independently. */
+  @media (prefers-reduced-motion: no-preference) {
+    .radio.is-arriving .screen-wrap {
+      animation: radio-display-in 475ms cubic-bezier(.2,.75,.26,1) backwards;
+    }
+    .radio.is-arriving .panel {
+      animation: radio-controls-in 455ms cubic-bezier(.2,.75,.26,1) 95ms backwards;
+    }
+    .radio.is-arriving .readout {
+      animation: radio-controls-in 345ms cubic-bezier(.2,.75,.26,1) 135ms backwards;
+    }
+    .radio.is-arriving .screen::after {
+      content: ""; position: absolute; inset: 0;
+      z-index: 8; pointer-events: none;
+      background: linear-gradient(108deg, transparent 26%, #b8f1ff6b 47%, #ebfdff9c 51%, #98e0fa42 57%, transparent 73%);
+      animation: radio-glass-sweep 550ms ease-out 100ms both;
+    }
+  }
+  @keyframes radio-display-in {
+    from { opacity: 0; translate: 0 13px; scale: .98; filter: blur(3px); }
+    68% { opacity: .96; translate: 0 2px; scale: .998; filter: blur(.4px); }
+    to { opacity: 1; translate: 0 0; scale: 1; filter: none; }
+  }
+  @keyframes radio-controls-in {
+    from { opacity: 0; translate: 0 10px; filter: blur(2px); }
+    to { opacity: 1; translate: 0 0; filter: none; }
+  }
+  @keyframes radio-glass-sweep {
+    from { transform: translateX(-90%); opacity: 0; }
+    23% { opacity: .55; }
+    to { transform: translateX(90%); opacity: 0; }
+  }
+
   /* Artwork motion: slow loops that run only while a station is on air.
      Stopped or paused they hold still; reduced motion removes them. */
   .art .an { animation-play-state: paused !important; }
@@ -1699,7 +1733,15 @@
   setMediaSession();
 
   // Small hook for manual testing in the console; harmless in production.
+  var entrancePlayed = false;
   window.__pocketRadio = {
+    playEntrance: function () {
+      if (entrancePlayed || reduceMotion.matches) return;
+      entrancePlayed = true;
+      var faceplate = document.getElementById("radio");
+      faceplate.classList.add("is-arriving");
+      window.setTimeout(function () { faceplate.classList.remove("is-arriving"); }, 700);
+    },
     startFromEntry: function () {
       if (!openingStation) return;
       openingStation = false;

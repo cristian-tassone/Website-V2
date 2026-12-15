@@ -85,9 +85,10 @@ const compactHeroFiles = new Set([
   "skills-capabilities", "smartphone", "sport-filming", "stat-deck", "stat-indexes", "team-analysis", "the-bullying",
   "ai-reimagined", "genre-composition", "khaled-rohaim", "lyric-synchronisation",
   "movie-score", "music-distribution", "nastrokid", "song-second-life", "t", "xaxtl",
+  "grand-final-coverage", "multi-sport-experience", "commentary-support",
 ].map(name => `assets/loops/${name}-hero.mp4`));
-const tunedHeroFiles = new Set(["nastrokid", "movie-score", "t", "cover-art", "local-footy-hub-design", "map-posters", "music-posters"].map(name => `assets/loops/${name}-hero.mp4`));
-const compactPosterFiles = new Set(["cover-art", "local-footy-hub-design", "map-posters", "music-posters"].map(name => `assets/loops/${name}-hero.mp4`));
+const tunedHeroFiles = new Set(["nastrokid", "movie-score", "t", "cover-art", "local-footy-hub-design", "map-posters", "music-posters", "grand-final-coverage", "multi-sport-experience", "commentary-support"].map(name => `assets/loops/${name}-hero.mp4`));
+const compactPosterFiles = new Set(["cover-art", "local-footy-hub-design", "map-posters", "music-posters", "grand-final-coverage", "multi-sport-experience", "commentary-support"].map(name => `assets/loops/${name}-hero.mp4`));
 function heroPoster(loop, compact) {
   const base = loop.src.split("?")[0];
   return compact && compactPosterFiles.has(base) ? base.replace(/\.mp4$/, "-tile-poster.webp?v=1") : loop.poster;
@@ -844,7 +845,7 @@ function viewGenrePlayground(mode, warming = false) {
       </nav>
       ${mode === "version-1"
         ? '<div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>'
-        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=29${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
+        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=30${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
         : mode === "version-3" ? '<div class="paper-stage"></div>' : '<div class="bookshelf-stage"></div>'}
     </article>`;
   if (mode === "version-4") {
@@ -1331,7 +1332,56 @@ function parse() {
   return p ? { name: "case", p, cat } : { name: "splash", cat };
 }
 
+let lastView;
+const navMotion = matchMedia("(prefers-reduced-motion: no-preference)");
+const settleEase = "cubic-bezier(.22,.74,.27,1)";
+
+function riseIn(element, { delay = 0, duration = 390, distance = 11, blur = 3, scale = .98 } = {}) {
+  if (!element) return;
+  return element.animate([
+    { opacity: 0, translate: `0 ${distance}px`, scale, ...(blur ? { filter: `blur(${blur}px)` } : {}) },
+    { opacity: .89, translate: "0 2px", scale: .997, offset: .67, ...(blur ? { filter: "blur(.35px)" } : {}) },
+    { opacity: 1, translate: "0 0", scale: 1, ...(blur ? { filter: "none" } : {}) },
+  ], { duration, delay, easing: settleEase, fill: "backwards" });
+}
+
+function animateArrival(route, previous) {
+  // No entrance on project back: the existing hero morph owns that handoff.
+  if (navMotion.matches && previous) {
+    const home = route.name === "menu" && previous.name !== "menu";
+    const start = route.name === "grid" && previous.name === "splash";
+    if (home || start) {
+      scr.querySelectorAll(".grid .chan").forEach((tile, index) => {
+        riseIn(tile, {
+          duration: home ? 330 : 375,
+          delay: home ? Math.min(Math.floor(index / 2) * 37, 185) : Math.min(index * 37, 260),
+          distance: home ? 11 : 13,
+          blur: home ? 0 : 3,
+        });
+      });
+      if (start) {
+        riseIn(scr.querySelector(".strip"), { duration: 330, distance: -8, scale: 1 });
+        riseIn(scr.querySelector(".channel-intro"), { delay: 75 });
+      }
+    } else if (previous.name === "splash" && (route.name === "mii" || route.name === "plaza")) {
+      riseIn(doc.querySelector(".feature-nav"), { duration: 350, distance: -9, scale: 1 });
+      riseIn(doc.querySelector(".peg-mii-workspace"), { delay: 52, duration: 435, blur: 1.6 });
+      riseIn(doc.querySelector(".plaza-actions"), { delay: 125, duration: 360, distance: 9, scale: 1 });
+    } else if (previous.name === "splash" && route.name === "genre-playground" && route.mode === "version-4") {
+      riseIn(doc.querySelector(".feature-nav"), { duration: 360, distance: -9, scale: 1 });
+    }
+  }
+  if (route.name === "genre-playground" && route.mode === "version-4") {
+    const frame = doc.querySelector(".genre-radio-frame");
+    const enter = () => frame?.contentWindow?.__pocketRadio?.playEntrance?.();
+    enter(); // Warm frame: use the same instance and keep the trusted play gesture.
+    frame?.addEventListener("load", enter, { once: true });
+  }
+}
+
 function render(r) {
+  const previous = lastView;
+  lastView = r;
   clearTimeout(musicPostersHomeTimer);
   const retainRadio = r.name === "genre-playground" && r.mode === "version-4" && warmRadioFrame?.isConnected;
   if (!retainRadio) {
@@ -1372,6 +1422,7 @@ function render(r) {
   } else {
     observeHeroes(scr);
   }
+  animateArrival(r, previous);
 }
 
 function trackPageView() {
@@ -1389,9 +1440,87 @@ const draw = () => {
 };
 
 function go(hash) {
-  quiet = true;
-  location.hash = hash;
+  if (location.hash !== hash) {
+    quiet = true;
+    location.hash = hash;
+  }
   draw();
+}
+
+// Older browsers still get the same wipe from a console view. The outgoing
+// layer is an inert still: never clone a running player or start a new request
+// for a hero video just to display it for the duration of the wipe.
+function consoleDeparture() {
+  if (!document.body.matches(".v-grid, .v-splash")) return null;
+  const tv = document.getElementById("tv");
+  const replica = tv.cloneNode(true);
+  const snapshots = [...replica.querySelectorAll("video")];
+  tv.querySelectorAll("video").forEach((video, i) => {
+    const clone = snapshots[i];
+    const still = document.createElement("canvas");
+    const poster = video.poster || video.dataset.heroPoster;
+    const style = getComputedStyle(video);
+    let image;
+    if (video.readyState >= 2 && video.videoWidth) {
+      still.width = Math.min(480, video.videoWidth);
+      still.height = Math.round(video.videoHeight * still.width / video.videoWidth);
+      try { still.getContext("2d").drawImage(video, 0, 0, still.width, still.height); image = still; } catch { /* Use its poster instead. */ }
+    }
+    if (!image && poster) {
+      image = document.createElement("img");
+      image.src = poster;
+      image.alt = "";
+    }
+    if (!image) { clone.remove(); return; }
+    image.className = video.className;
+    Object.assign(image.style, { width: style.width, height: style.height, objectFit: style.objectFit,
+      objectPosition: style.objectPosition, transform: style.transform, opacity: style.opacity });
+    clone.replaceWith(image);
+  });
+  replica.removeAttribute("id");
+  replica.querySelectorAll("[id]").forEach(node => {
+    if (!(node instanceof SVGElement)) node.removeAttribute("id");
+  });
+  const cover = document.createElement("div");
+  cover.className = `${document.body.className} home-departure`;
+  cover.style.background = getComputedStyle(document.body).background;
+  cover.setAttribute("aria-hidden", "true");
+  cover.inert = true;
+  cover.append(replica);
+  document.body.append(cover);
+  const grid = replica.querySelector(".grid");
+  if (grid) grid.scrollTop = scr.querySelector(".grid")?.scrollTop || 0;
+  return cover;
+}
+
+let homeWipe;
+function goHome() {
+  if (!navMotion.matches || lastView?.name === "menu") { go("#/"); return; }
+  if (homeWipe) return;
+  if (typeof document.startViewTransition === "function") {
+    const root = document.documentElement;
+    const from = location.hash;
+    root.dataset.homeTransition = "";
+    const transition = document.startViewTransition(() => {
+      if (location.hash === from) go("#/");
+    });
+    homeWipe = transition;
+    transition.ready.catch(() => {}); // A resize may skip the animation, not the navigation.
+    const clean = () => {
+      delete root.dataset.homeTransition;
+      homeWipe = null;
+    };
+    transition.finished.then(clean, clean);
+  } else {
+    const cover = consoleDeparture();
+    go("#/");
+    if (!cover) return;
+    const exit = cover.animate([
+      { transform: "translate3d(0, 0, 0)" },
+      { transform: "translate3d(0, 105%, 0)" },
+    ], { duration: 460, easing: "cubic-bezier(.42,.12,.28,1)" });
+    exit.finished.then(() => cover.remove(), () => cover.remove());
+  }
 }
 
 window.addEventListener("hashchange", () => {
@@ -1407,14 +1536,7 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
     if (busy) return;
     SFX.back();
-    if (home.classList.contains("dock-menu")) {
-      go("#/");
-      return;
-    }
-    const r = parse();
-    const cat = r.name === "case" ? r.p.category : r.cat;
-    if (cat && document.body.classList.contains("v-grid")) zoomOut(catFace(cat), `[data-tile="c:${cat}"]`, () => go("#/"));
-    else go("#/");
+    goHome();
     return;
   }
   /* a channel tile — zoom it open */

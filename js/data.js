@@ -1076,6 +1076,8 @@ function replaceProject(slug, replacement) {
 ].forEach(({ slug, title, context, intro, heading, text, image, caption }) => {
   replaceProject(slug, {
     slug, title, tileTitle: title, category: "sport", year: "2024 —", client: "GameFace", role: "production", context,
+    cover: `assets/loops/${slug}-hero.mp4`,
+    tileMedia: `assets/loops/${slug}-hero.mp4`,
     pageModules: [
       { type: "overview", copy: intro },
       { type: "story", title: heading, text },
