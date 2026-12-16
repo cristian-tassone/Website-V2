@@ -30211,11 +30211,13 @@ var updateSettings = async (force = false) => {
   if (theme === null) {
     await setSetting("theme", "default");
   }
-  document.documentElement.dataset.theme = String(await import_localforage2.default.getItem("settings_theme"));
-  if (prevSetting["theme"] !== await import_localforage2.default.getItem("settings_theme") || force) {
-    setTimeout(async () => {
-      document.dispatchEvent(new CustomEvent("theme-change"));
-    }, 33.33);
+  if (!portfolioOwnsTheme) {
+    document.documentElement.dataset.theme = String(await import_localforage2.default.getItem("settings_theme"));
+    if (prevSetting["theme"] !== await import_localforage2.default.getItem("settings_theme") || force) {
+      setTimeout(async () => {
+        document.dispatchEvent(new CustomEvent("theme-change"));
+      }, 33.33);
+    }
   }
   if (prevSetting["resourceType"] !== await import_localforage2.default.getItem("settings_resourceType")) {
     console.log("comparing", prevSetting["resourceType"], "to", await import_localforage2.default.getItem("settings_resourceType"), "FAILED");
@@ -89150,7 +89152,10 @@ if (Config.apis.useSentry) {
     tracesSampleRate: 0.01
   });
 }
-if (!document.querySelector("#peg-mii-root")) {
+// The portfolio owns the document theme, even if the editor is detached
+// while its asynchronous settings are loading.
+var portfolioOwnsTheme = Boolean(document.querySelector("#peg-mii-root"));
+if (!portfolioOwnsTheme) {
   document.documentElement.dataset.theme = "default";
 }
 window.localforage = import_localforage14.default;

@@ -97,6 +97,23 @@ a { color: inherit; text-decoration: none; }
 .v-grid--gameface .channel-project-grid { grid-column: 3 / span 2; }
 .v-grid--gameface .channel-intro { grid-column: 1 / span 2; }
 .channel-intro h1 { max-width: 18ch; margin: 0 0 clamp(.5rem, .8cqh, .7rem); color: #46535a; font-size: clamp(1.6rem, 2.1vw, 2.55rem); line-height: 1; letter-spacing: -.055em; }.channel-intro p { max-width: none; margin: 0; font-size: clamp(.94rem, .94vw, 1.08rem); font-weight: 700; line-height: 1.36; }.channel-intro p + p { margin-top: clamp(.45rem, .7cqh, .65rem); }
+@media (min-width: 721px) {
+  .grid--channel-intro .channel-intro {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(.75rem, min(1.5cqw, 2.25cqh), 1.65rem);
+  }
+  .grid--channel-intro .channel-intro p {
+    font-size: clamp(.81rem, min(1.17cqw, 1.85cqh), 1.08rem);
+    line-height: 1.4;
+  }
+  .v-grid--university .channel-intro h1 {
+    max-width: none;
+    font-size: clamp(1rem, 1.76cqw, 1.8rem);
+    line-height: 1.13;
+  }
+}
 
 .chan {
   position: relative;
@@ -624,6 +641,38 @@ html[data-theme="dark"] .feature-theme-btn .theme-sun { display: block; }
   pointer-events: none; user-select: none;
 }
 .clock-time { display: flex; align-items: flex-end; justify-content: center; gap: .55cqw; height: 8.4cqh; }
+.clock button.clock-time { width: 100%; border: 0; background: transparent; pointer-events: auto; }
+.star-hunt { position: fixed; inset: 0; margin: auto; width: min(96vw, 42rem); max-height: 94dvh; padding: 0; border: 0; background: transparent; color: #fff; text-align: center; overflow: auto; }
+.star-hunt-effect { position: relative; height: min(50dvh, 26rem); overflow: hidden; touch-action: none; }
+.star-hunt-grain, .star-hunt-dust { position: absolute; inset: 0; }
+.star-hunt-grain [title^="GrainMass:"] { display: none; }
+.star-hunt-effect:has([data-grain-active]) .star-hunt-dust { display: none; }
+.star-hunt-dust { transform: translate(var(--dust-x, 0px), var(--dust-y, 0px)); transition: transform .28s ease-out; pointer-events: none; }
+.star-hunt-effect.is-touching .star-hunt-dust { transition-duration: 65ms; }
+.star-hunt-dust i { position: absolute; left: 50%; top: 50%; width: var(--grain); aspect-ratio: 1; border-radius: 50%; background: #ffd16a; box-shadow: 0 0 8px currentColor; color: #ffd16a; animation: star-dust-drift 2.1s var(--lag) ease-out infinite; }
+.star-hunt-dust i:nth-child(3n) { background: #b69aff; color: #b69aff; }
+.star-hunt-dust i:nth-child(4n) { background: #9cdeff; color: #9cdeff; }
+@keyframes star-dust-drift {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateY(1vmin) scale(.45); }
+  24% { opacity: .9; }
+  100% { opacity: 0; transform: rotate(calc(var(--angle) + 55deg)) translateY(var(--journey)) scale(.65); }
+}
+.star-hunt-copy { padding: .15rem 1rem .75rem; text-shadow: 0 1px 3px #091220, 0 2px 10px #091220; }
+@media (max-height: 520px) {
+  .star-hunt-effect { height: 34dvh; }
+  .star-hunt-copy { padding: .35rem .75rem .55rem; }
+}
+.star-hunt::backdrop { background: #0d1b2a38; }
+.star-hunt-count { font-weight: 800; font-size: .86rem; }
+.star-hunt-stars { display: flex; justify-content: center; gap: .35rem; margin: .5rem 0; font-size: clamp(1.6rem, 8vw, 2.6rem); color: #8196a2; }
+.star-hunt-stars .is-found { color: #ffbf4a; text-shadow: 0 0 .45em #ffbd5480; }
+.star-hunt button { margin-top: 1rem; padding: .55rem 1rem; min-height: 44px; border: 1px solid var(--line); border-radius: 99px; background: #d0edf8; color: #22475d; font: inherit; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .star-hunt[open] { animation: star-hunt-arrive .34s ease-out both; }
+  .star-hunt[open] .is-found { animation: star-hunt-arrive .38s .12s ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) { .star-hunt-effect { display: none; } }
+@keyframes star-hunt-arrive { from { opacity: 0; transform: translateY(.45rem) scale(.85); } }
 .clock-time .dg { height: 100%; width: auto; }
 .clock-time .dg rect { fill: var(--lcd); }
 .clock-time .cln { width: 1.1cqw; height: 100%; }
@@ -1850,6 +1899,83 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
   .v-grid .face-label { font-size: clamp(.95rem, 4.55vw, 1.1rem); }
   .v-grid .strip-name { font-size: clamp(1.24rem, 6.25vw, 1.6rem); }
   .feature-banner { aspect-ratio: 14 / 10; }
+}
+
+/* Theme changes interpolate the console chrome, not a screenshot of the page.
+   Live video, artwork and embedded editors are never faded out. */
+@property --night-level {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+:root { --night-level: 0%; --theme-duration: 380ms; --theme-ease: cubic-bezier(.35,0,.25,1); }
+html[data-theme="dark"] { --night-level: 100%; }
+html[data-theme] body {
+  background:
+    radial-gradient(ellipse 120% 90% at 50% calc(38% - var(--night-level) * .02),
+      color-mix(in srgb, #ffffff8c, #48646f4d var(--night-level)), transparent calc(72% - var(--night-level) * .02)),
+    repeating-linear-gradient(180deg,
+      color-mix(in srgb, #e9eaec, #1e272c var(--night-level)) 0 2px,
+      color-mix(in srgb, #d9dadd, #141c20 var(--night-level)) 2px 4px);
+  background-attachment: fixed;
+}
+html[data-theme] .orb {
+  background: linear-gradient(180deg, color-mix(in srgb, #fdfdfe, #3d4c53 var(--night-level)), color-mix(in srgb, #cfd2d6, #222b30 var(--night-level)));
+}
+html[data-theme] .orb-face {
+  background: linear-gradient(180deg, color-mix(in srgb, #f4f5f7, #35434a var(--night-level)), color-mix(in srgb, #dfe2e5, #252f34 var(--night-level)));
+}
+html[data-theme] .chan--void {
+  background: linear-gradient(180deg, color-mix(in srgb, #e7e8ea, #2c373d var(--night-level)), color-mix(in srgb, #d7d9dc, #202a2f var(--night-level)));
+}
+html[data-theme] .btn {
+  background: linear-gradient(180deg, color-mix(in srgb, #fff, #3b4b52 var(--night-level)),
+    color-mix(in srgb, #f2f3f5, #303e43 var(--night-level)) 46%, color-mix(in srgb, #d9dcdf, #222d32 var(--night-level)));
+}
+html[data-theme] .feature-icon-btn {
+  background: linear-gradient(180deg, color-mix(in srgb, #fff, #3a4a51 var(--night-level)), color-mix(in srgb, #e1e4e7, #222b30 var(--night-level)));
+}
+html[data-theme] .channel-intro {
+  background: linear-gradient(145deg, color-mix(in srgb, #ffffffd1, #2f3f46f5 var(--night-level)),
+    color-mix(in srgb, #dfe9ecdb, #1d282ef5 var(--night-level)));
+}
+html[data-theme] .plaza-gallery { background-color: color-mix(in srgb, #eef6fa, #1b2d38 var(--night-level)); }
+html[data-theme] .plaza-lineup-header {
+  background: radial-gradient(ellipse at 86% 2%, color-mix(in srgb, #fff, #365e72 var(--night-level)), transparent 62%),
+    linear-gradient(135deg, color-mix(in srgb, #f8fcff, #233e4e var(--night-level)), color-mix(in srgb, #c9e6f3, #172b36 var(--night-level)));
+}
+html[data-theme] .plaza-grid {
+  background-image: repeating-linear-gradient(to bottom,
+    color-mix(in srgb, #e3eff5, #203642 var(--night-level)) 0 71%,
+    color-mix(in srgb, #c6dce7, #2b4657 var(--night-level)) 71% 100%);
+}
+html[data-theme] :is(.theme-toggle, .feature-theme-btn) :is(.theme-sun, .theme-moon) {
+  display: block;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+html[data-theme] :is(.theme-toggle, .feature-theme-btn) .theme-sun {
+  opacity: var(--night-level);
+  stroke: color-mix(in srgb, #4fb4dd, #8fe2f8 var(--night-level));
+}
+html[data-theme] :is(.theme-toggle, .feature-theme-btn) .theme-moon {
+  opacity: calc(100% - var(--night-level));
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { transition: --night-level var(--theme-duration) var(--theme-ease); }
+  html.theme-fading :is(.dock-wave, .orb-face, .clock-date, .clock-time rect,
+    .orb-person, .orb-env, .sd-speaker, .strip-name, .channel-intro, .channel-intro h1, .channel-intro p,
+    .plaza-lineup-header, .plaza-lineup-header h1, .plaza-lineup-sparkles, .plaza-card, .plaza-dialog,
+    .case h1, .feature-lead, .feature-story p, .story-card h2, .story-card p, .media-copy p) {
+    transition: color var(--theme-duration) var(--theme-ease), border-color var(--theme-duration) var(--theme-ease),
+      box-shadow var(--theme-duration) var(--theme-ease), filter var(--theme-duration) var(--theme-ease),
+      background-color var(--theme-duration) var(--theme-ease), fill var(--theme-duration) var(--theme-ease), stroke var(--theme-duration) var(--theme-ease);
+  }
+  html.theme-fading .chan--void::after { transition: color var(--theme-duration) var(--theme-ease); }
+  html.theme-fading :is(.btn, .orb, .feature-icon-btn, .chan) {
+    transition: transform .15s ease, color var(--theme-duration) var(--theme-ease),
+      background-color var(--theme-duration) var(--theme-ease), box-shadow var(--theme-duration) var(--theme-ease);
+  }
 }
 
 /* =============== REDUCED MOTION =============== */

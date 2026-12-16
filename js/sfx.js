@@ -6,7 +6,7 @@
    ============================================================ */
 
 const SFX = (() => {
-  let ctx = null, master = null;
+  let ctx = null, master = null, activeCue = null;
   let muted = false;
   try { muted = localStorage.wii_muted === "1"; } catch (e) {}
 
@@ -24,9 +24,23 @@ const SFX = (() => {
   }
 
   /* one enveloped tone; f2 = pitch glide target */
-  function tone({ f = 880, f2 = 0, type = "sine", dur = 0.1, vol = 0.25, delay = 0 }) {
+  function cue(tones, hover = false) {
     if (muted || !ensure()) return;
-    const t0 = ctx.currentTime + delay;
+    const now = ctx.currentTime;
+    if (activeCue?.end > now) {
+      if (hover) return;
+      activeCue.bus.gain.setTargetAtTime(0, now, .004);
+    }
+    const bus = ctx.createGain();
+    bus.connect(master);
+    const end = now + Math.max(...tones.map(({ dur, delay = 0 }) => dur + delay)) + .03;
+    activeCue = { bus, end };
+    let remaining = tones.length;
+    for (const spec of tones) tone(spec, bus, now, () => { if (--remaining === 0) bus.disconnect(); });
+  }
+
+  function tone({ f = 880, f2 = 0, type = "sine", dur = 0.1, vol = 0.25, delay = 0 }, bus, now, done) {
+    const t0 = now + delay;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     o.type = type;
@@ -35,25 +49,26 @@ const SFX = (() => {
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(bus);
+    o.onended = done;
     o.start(t0); o.stop(t0 + dur + 0.03);
   }
 
   return {
     /* cursor slides onto a channel */
-    hover()  { tone({ f: 1420, dur: 0.05, vol: 0.10 }); },
+    hover()  { cue([{ f: 1420, dur: 0.05, vol: 0.10 }], true); },
     /* button press — two quick rising notes */
-    select() { tone({ f: 659, dur: 0.09, vol: 0.22 });
-               tone({ f: 988, dur: 0.14, vol: 0.20, delay: 0.07 }); },
+    select() { cue([{ f: 659, dur: 0.09, vol: 0.22 },
+                    { f: 988, dur: 0.14, vol: 0.20, delay: 0.07 }]); },
     /* channel zooms open — upward sweep + high chime */
-    open()   { tone({ f: 392, f2: 784, dur: 0.30, vol: 0.18 });
-               tone({ f: 1319, dur: 0.30, vol: 0.10, delay: 0.16 }); },
+    open()   { cue([{ f: 392, f2: 784, dur: 0.30, vol: 0.18 },
+                    { f: 1319, dur: 0.30, vol: 0.10, delay: 0.16 }]); },
     /* zoom back out — downward sweep */
-    back()   { tone({ f: 784, f2: 392, dur: 0.24, vol: 0.16 });
-               tone({ f: 523, dur: 0.16, vol: 0.10, delay: 0.10 }); },
+    back()   { cue([{ f: 784, f2: 392, dur: 0.24, vol: 0.16 },
+                    { f: 523, dur: 0.16, vol: 0.10, delay: 0.10 }]); },
     /* message-board / overlay pop */
-    pop()    { tone({ f: 520, f2: 760, dur: 0.08, vol: 0.22, type: "triangle" });
-               tone({ f: 1046, dur: 0.12, vol: 0.10, delay: 0.05 }); },
+    pop()    { cue([{ f: 520, f2: 760, dur: 0.08, vol: 0.22, type: "triangle" },
+                    { f: 1046, dur: 0.12, vol: 0.10, delay: 0.05 }]); },
 
     get muted() { return muted; },
     toggle() {

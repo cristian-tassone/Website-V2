@@ -418,7 +418,7 @@ function mountPegMii() {
     // imports the bundled creator. Provide the same runtime here.
     window.global ||= {};
     window.process ||= { env: { NODE_DEBUG: false } };
-    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=14")
+    pegMiiModule = import("/assets/mii-creator/dist/main.js?peg-mii-native=15")
       .catch((error) => {
         const target = pegMiiHost.shadowRoot?.querySelector(".peg-mii-native-mount");
         if (target) target.innerHTML = `<p class="peg-mii-error">The Plaza could not start: ${esc(error.message || error)}</p>`;
@@ -454,7 +454,7 @@ function catFace(id) {
   const c = CATEGORIES[id];
   const name = ["wave", "genre-playground"].includes(id) ? c.label : `${c.label} Channel`;
   const icon = id === "gameface"
-    ? `<span class="face-icon face-icon--gameface"><img src="assets/gameface-mark.png?v=1" alt="" draggable="false"></span>`
+    ? `<span class="face-icon face-icon--gameface"><img src="assets/gameface-mark-soft-tail.svg" alt="" draggable="false"></span>`
     : `<span class="face-icon"><svg viewBox="0 0 24 24">${c.icon}</svg></span>`;
   return `<span class="face face--art" style="--g1:${c.g1};--g2:${c.g2}">
             <span class="face-label">${name}</span>
@@ -845,7 +845,7 @@ function viewGenrePlayground(mode, warming = false) {
       </nav>
       ${mode === "version-1"
         ? '<div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>'
-        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=30${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
+        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=32${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
         : mode === "version-3" ? '<div class="paper-stage"></div>' : '<div class="bookshelf-stage"></div>'}
     </article>`;
   if (mode === "version-4") {
@@ -1328,7 +1328,7 @@ function parse() {
   // Slugs are the canonical project identity. Keeping the category check as
   // a fallback guard made browser-created projects open their channel when
   // metadata came from a different admin version.
-  const p = PROJECTS.find((x) => x.slug === seg);
+  const p = PROJECTS.find((x) => x.slug === seg && !x.draftOnly);
   return p ? { name: "case", p, cat } : { name: "splash", cat };
 }
 
@@ -1379,7 +1379,13 @@ function animateArrival(route, previous) {
   }
 }
 
+// Hash routes are full page changes; don't let the browser restore the
+// departing project's scroll position on the destination.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+let renderedHash;
 function render(r) {
+  const changedRoute = renderedHash !== location.hash;
+  renderedHash = location.hash;
   const previous = lastView;
   lastView = r;
   clearTimeout(musicPostersHomeTimer);
@@ -1408,6 +1414,14 @@ function render(r) {
     if (r.cat === "genre-playground") viewGenrePlayground("version-4", true);
   }
   else viewMenu();
+  if (changedRoute) {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    doc.scrollTop = 0;
+    const grid = scr.querySelector(".grid");
+    if (grid) grid.scrollTop = 0;
+  }
   if (r.name === "splash" || r.name === "grid") {
     for (const video of warm) {
       const target = [...scr.querySelectorAll(".grid .chan video[data-loop-src]")].slice(0, 2)
@@ -1548,7 +1562,6 @@ document.addEventListener("click", (e) => {
     warmProjectMedia(tile);
     const project = PROJECTS.find((p) => `p:${p.slug}` === tile.dataset.tile);
     if (project?.slug === "contact-me") {
-      SFX.select();
       overlay("ov-contact", true);
       return;
     }
@@ -1691,6 +1704,83 @@ const digit = (ch) => `<svg class="dg" viewBox="0 0 100 180" aria-hidden="true">
 }</svg>`;
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const tEl = document.getElementById("clock-time");
+const starHunt = document.getElementById("star-hunt");
+const starEffect = starHunt.querySelector(".star-hunt-grain");
+starHunt.querySelector(".star-hunt-dust").innerHTML = Array.from({length: 44}, (_, i) =>
+  `<i style="--angle:${i * 137.508}deg;--journey:${4 + i % 13}vmin;--lag:${-(i % 19) * .12}s;--grain:${2 + i % 3}px"></i>`).join("");
+let starEffectRun = 0;
+let disposeStarEffect;
+const starStage = starEffect.parentElement;
+let starTouch = null;
+function resetStarTouch() {
+  starTouch = null;
+  starStage.classList.remove("is-touching");
+  starStage.style.removeProperty("--dust-x");
+  starStage.style.removeProperty("--dust-y");
+}
+starStage.addEventListener("pointerdown", (event) => {
+  if (event.pointerType !== "touch" || !event.isPrimary) return;
+  starTouch = event.pointerId;
+  starStage.classList.add("is-touching");
+});
+starStage.addEventListener("pointermove", (event) => {
+  if (event.pointerId !== starTouch) return;
+  const rect = starStage.getBoundingClientRect();
+  starStage.style.setProperty("--dust-x", `${(event.clientX - rect.left - rect.width / 2) * .64}px`);
+  starStage.style.setProperty("--dust-y", `${(event.clientY - rect.top - rect.height / 2) * .64}px`);
+});
+for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  starStage.addEventListener(event, (signal) => { if (signal.pointerId === starTouch) resetStarTouch(); });
+}
+starHunt.addEventListener("close", () => {
+  if (starHunt.open) return;
+  starEffectRun++;
+  resetStarTouch();
+  disposeStarEffect?.();
+  disposeStarEffect = undefined;
+});
+async function startStarEffect() {
+  if (!navMotion.matches) return;
+  const run = ++starEffectRun;
+  try {
+    const { mountGrainMass } = await import("../assets/grain-mass/bundle.js?v=3");
+    if (starHunt.open && run === starEffectRun && navMotion.matches) disposeStarEffect = mountGrainMass(starEffect);
+  } catch {
+    // The lightweight CSS particles remain usable if the module cannot load.
+  }
+}
+const starProgress = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem("ct-star-hunt") || "[]");
+  for (const id of ["clock", "radio-999"]) if (saved.includes(id)) starProgress.add(id);
+} catch (_) {}
+function revealStar(id, showProgress = false) {
+  const fresh = !starProgress.has(id);
+  if (!fresh && !showProgress) return;
+  starProgress.add(id);
+  try { localStorage.setItem("ct-star-hunt", JSON.stringify([...starProgress])); } catch (_) {}
+  starHunt.querySelector("h2").textContent = fresh ? "Star found!" : "Star hunt";
+  starHunt.querySelector(".star-hunt-count").textContent = `${starProgress.size}/5 stars found`;
+  starHunt.querySelector(".star-hunt-stars").innerHTML = Array.from({length: 5}, (_, i) =>
+    `<span${i < starProgress.size ? ' class="is-found"' : ''}>★</span>`).join("");
+  if (!starHunt.open) {
+    disposeStarEffect?.();
+    disposeStarEffect = undefined;
+    starHunt.showModal();
+    void startStarEffect();
+  }
+  if (fresh) SFX.pop();
+}
+tEl.addEventListener("click", () => {
+  if (document.body.classList.contains("v-menu")) revealStar("clock", true);
+});
+window.addEventListener("message", (event) => {
+  const radio = doc.querySelector(".genre-radio-frame");
+  if (event.origin === location.origin && event.source === radio?.contentWindow &&
+      document.body.classList.contains("v-genre-radio") && event.data === "ct-star-radio-999") {
+    revealStar("radio-999");
+  }
+});
 const dEl = document.getElementById("clock-date");
 
 function tick() {
@@ -1712,6 +1802,7 @@ setInterval(tick, 1000);
 /* ---------------- overlays ---------------- */
 function overlay(id, open) {
   const el = document.getElementById(id);
+  if (el.classList.contains("open") === open) return;
   el.classList.toggle("open", open);
   el.setAttribute("aria-hidden", String(!open));
   if (!open && id === "ov-player") {
@@ -1872,11 +1963,18 @@ function paintTheme() {
   if (themeMeta) themeMeta.content = dark ? "#151c21" : "#e2e3e5";
   if (pegMiiHost) pegMiiHost.dataset.theme = dark ? "dark" : "light";
 }
+let themeFadeTimer;
 document.addEventListener("click", (event) => {
   const themeButton = event.target.closest("[data-theme-toggle]");
   if (!themeButton) return;
-  const dark = document.documentElement.dataset.theme !== "dark";
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const root = document.documentElement;
+  const dark = root.dataset.theme !== "dark";
+  if (navMotion.matches) {
+    root.classList.add("theme-fading");
+    clearTimeout(themeFadeTimer);
+    themeFadeTimer = setTimeout(() => root.classList.remove("theme-fading"), 420);
+  }
+  root.dataset.theme = dark ? "dark" : "light";
   try { localStorage.setItem("ct-theme", dark ? "dark" : "light"); } catch (_) {}
   SFX.select();
   paintTheme();

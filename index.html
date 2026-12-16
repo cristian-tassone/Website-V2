@@ -17,12 +17,12 @@
     gtag("js", new Date());
     gtag("config", "G-FG9EPCX249", { send_page_view: false });
   </script>
-  <script>try { if (localStorage.getItem("ct-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (_) {}</script>
+  <script>document.documentElement.dataset.theme = "light"; try { if (localStorage.getItem("ct-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (_) {}</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e2e3e5'/%3E%3Crect x='7' y='13' width='50' height='30' rx='7' fill='%23fff' stroke='%23c9ccd0' stroke-width='3'/%3E%3Cpath d='M4 52h56' stroke='%234fc0e8' stroke-width='4' fill='none'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/wii.css?v=console-motion-3" />
+  <link rel="stylesheet" href="css/wii.css?v=star-grain-touch-1" />
 </head>
 <body class="v-menu">
 
@@ -71,9 +71,9 @@
           </svg>
         </button>
 
-        <div class="clock" aria-hidden="true">
-          <div class="clock-time" id="clock-time"></div>
-          <div class="clock-date" id="clock-date">Fri 1/1</div>
+        <div class="clock">
+          <button class="clock-time" id="clock-time" type="button" aria-label="Clock"></button>
+          <div class="clock-date" id="clock-date" aria-hidden="true">Fri 1/1</div>
         </div>
         <button class="dock-menu btn" type="button" data-home>HOME</button>
         <button class="orb orb--r" id="orb-mail" type="button" aria-label="contact">
@@ -91,6 +91,16 @@
 
   <!-- ===== case-study pages (normal scrolling document) ===== -->
   <main class="doc" id="doc"></main>
+  <dialog class="star-hunt" id="star-hunt" aria-labelledby="star-hunt-title">
+    <div class="star-hunt-effect" aria-hidden="true"><div class="star-hunt-dust"></div><div class="star-hunt-grain"></div></div>
+    <div class="star-hunt-copy">
+      <p class="star-hunt-count" aria-live="polite"></p>
+      <h2 id="star-hunt-title">Star found!</h2>
+      <div class="star-hunt-stars" aria-hidden="true"></div>
+      <p>Find all five stars for a surprise.</p>
+      <form method="dialog"><button type="submit" autofocus>Keep exploring</button></form>
+    </div>
+  </dialog>
 
   <!-- ===== overlays ===== -->
   <div class="ov" id="ov-about" aria-hidden="true" role="dialog" aria-modal="true" aria-label="about">
@@ -137,11 +147,11 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=resume-portfolio-work-1"></script>
+  <script src="js/data.js?v=portfolio-workbench-draft-1"></script>
   <script src="js/media-store.js"></script>
-  <script src="js/sfx.js"></script>
+  <script src="js/sfx.js?v=single-cue-1"></script>
   <script src="js/hero-media.js?v=sport-heroes-1"></script>
   <script src="js/plaza.js?v=2"></script>
-  <script src="js/app.js?v=console-motion-4"></script>
+  <script src="js/app.js?v=star-grain-touch-1"></script>
 </body>
 </html>

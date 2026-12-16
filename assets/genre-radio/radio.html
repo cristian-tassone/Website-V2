@@ -20,6 +20,22 @@
   })();
 </script>
 <style>
+  /* Interpolate hardware colours without fading the artwork or audio UI. */
+  @property --page-1 { syntax: "<color>"; inherits: true; initial-value: #e9eaec; }
+  @property --page-2 { syntax: "<color>"; inherits: true; initial-value: #dbdcdf; }
+  @property --case-hi { syntax: "<color>"; inherits: true; initial-value: #fbfcfd; }
+  @property --case-lo { syntax: "<color>"; inherits: true; initial-value: #dce0e5; }
+  @property --bezel-hi { syntax: "<color>"; inherits: true; initial-value: #fff; }
+  @property --bezel-lo { syntax: "<color>"; inherits: true; initial-value: #c6ccd3; }
+  @property --panel-hi { syntax: "<color>"; inherits: true; initial-value: #fff; }
+  @property --panel-lo { syntax: "<color>"; inherits: true; initial-value: #dce0e5; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root {
+      transition-property: --page-1, --page-2, --case-hi, --case-lo, --bezel-hi, --bezel-lo, --panel-hi, --panel-lo;
+      transition-duration: 380ms;
+      transition-timing-function: cubic-bezier(.35,0,.25,1);
+    }
+  }
   /* =========================================================
      Tokens
      ========================================================= */
@@ -1551,6 +1567,7 @@
       mysteryTimer = 0;
       if (drag || !power || freq !== MYSTERY.freq || mysteryVisit.spent) return;
       mysteryFound = true;
+      if (window.parent !== window) window.parent.postMessage("ct-star-radio-999", location.origin);
       applyAudio();
       render();
       updateAria();
