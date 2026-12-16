@@ -642,37 +642,60 @@ html[data-theme="dark"] .feature-theme-btn .theme-sun { display: block; }
 }
 .clock-time { display: flex; align-items: flex-end; justify-content: center; gap: .55cqw; height: 8.4cqh; }
 .clock button.clock-time { width: 100%; border: 0; background: transparent; pointer-events: auto; }
-.star-hunt { position: fixed; inset: 0; margin: auto; width: min(96vw, 42rem); max-height: 94dvh; padding: 0; border: 0; background: transparent; color: #fff; text-align: center; overflow: auto; }
-.star-hunt-effect { position: relative; height: min(50dvh, 26rem); overflow: hidden; touch-action: none; }
+.star-hunt { position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; color: #fff; text-align: center; overflow: hidden; }
+.star-hunt-effect { position: absolute; inset: 0; overflow: hidden; touch-action: none; opacity: 1; }
+.star-hunt-effect::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 35% 40%, #5565ff55, transparent 55%), radial-gradient(ellipse at 65% 55%, #ff40b342, transparent 54%), radial-gradient(ellipse at 50% 63%, #1fdcff30, transparent 55%); }
 .star-hunt-grain, .star-hunt-dust { position: absolute; inset: 0; }
 .star-hunt-grain [title^="GrainMass:"] { display: none; }
 .star-hunt-effect:has([data-grain-active]) .star-hunt-dust { display: none; }
 .star-hunt-dust { transform: translate(var(--dust-x, 0px), var(--dust-y, 0px)); transition: transform .28s ease-out; pointer-events: none; }
 .star-hunt-effect.is-touching .star-hunt-dust { transition-duration: 65ms; }
-.star-hunt-dust i { position: absolute; left: 50%; top: 50%; width: var(--grain); aspect-ratio: 1; border-radius: 50%; background: #ffd16a; box-shadow: 0 0 8px currentColor; color: #ffd16a; animation: star-dust-drift 2.1s var(--lag) ease-out infinite; }
-.star-hunt-dust i:nth-child(3n) { background: #b69aff; color: #b69aff; }
-.star-hunt-dust i:nth-child(4n) { background: #9cdeff; color: #9cdeff; }
+.star-hunt-dust i { position: absolute; left: 50%; top: 50%; width: var(--grain); aspect-ratio: 1; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor, 0 0 18px currentColor; color: #21ddff; animation: star-dust-drift 3.4s var(--lag) ease-out infinite; }
+.star-hunt.is-discovery .star-hunt-dust i { animation-duration: 2.1s; }
+.star-hunt-dust i:nth-child(4n + 1) { color: #7857ff; }
+.star-hunt-dust i:nth-child(4n + 2) { color: #ff4ecb; }
+.star-hunt-dust i:nth-child(4n + 3) { color: #ffc14a; }
 @keyframes star-dust-drift {
   0% { opacity: 0; transform: rotate(var(--angle)) translateY(1vmin) scale(.45); }
   24% { opacity: .9; }
   100% { opacity: 0; transform: rotate(calc(var(--angle) + 55deg)) translateY(var(--journey)) scale(.65); }
 }
-.star-hunt-copy { padding: .15rem 1rem .75rem; text-shadow: 0 1px 3px #091220, 0 2px 10px #091220; }
+.star-hunt-copy { position: absolute; inset: 54% 0 auto; translate: 0 -50%; isolation: isolate; padding: 0 1rem; pointer-events: none; text-shadow: 0 1px 3px #020913, 0 2px 10px #020913; }
+.star-hunt-copy::before { content: ""; position: absolute; z-index: -1; inset: -75% 0; background: radial-gradient(ellipse at center, #070e19d9 0%, #070e1988 29%, transparent 68%); }
+.star-hunt-copy h2 { font-size: clamp(1.45rem, 4vmin, 2.3rem); line-height: 1.15; }
+.star-hunt::backdrop { background: #061220bb; }
+.star-hunt-count { font-weight: 800; font-size: clamp(.9rem, 2.6vmin, 1.15rem); }
+.star-hunt-count + p { margin-top: .4rem; font-size: clamp(.88rem, 2.3vmin, 1rem); }
+.star-hunt-stars { display: flex; justify-content: center; gap: clamp(.4rem, 1.9vw, .85rem); margin: .7rem 0; }
+.star-hunt-star { position: relative; width: clamp(2rem, 9vmin, 3.65rem); aspect-ratio: 1; color: #daeaf5; }
+.star-hunt-star svg { position: relative; display: block; width: 100%; fill: #100d2330; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 2px 5px #020913); }
+.star-hunt-star.is-found { color: #ffd16a; }
+.star-hunt-star.is-found svg { fill: currentColor; stroke: #ffe6a2; filter: drop-shadow(0 0 8px #ffbd5470); }
+.star-hunt-star i { position: absolute; top: 50%; left: 50%; width: .23rem; aspect-ratio: 1; border-radius: 50%; background: #ffe3a0; box-shadow: 0 0 6px #ffb43e; opacity: 0; }
+.star-hunt-dismiss { position: absolute; left: 50%; bottom: max(2rem, calc(env(safe-area-inset-bottom) + 1rem), 8vh); translate: -50% 0; }
+.star-hunt button { padding: .55rem 1rem; min-height: 44px; border: 1px solid var(--line); border-radius: 99px; background: #d0edf8; color: #22475d; font: inherit; font-weight: 700; white-space: nowrap; }
 @media (max-height: 520px) {
-  .star-hunt-effect { height: 34dvh; }
-  .star-hunt-copy { padding: .35rem .75rem .55rem; }
+  .star-hunt-copy { top: 46%; }
+  .star-hunt-dismiss { bottom: max(.75rem, calc(env(safe-area-inset-bottom) + .65rem)); }
+  .star-hunt-stars { margin-block: .45rem; }
 }
-.star-hunt::backdrop { background: #0d1b2a38; }
-.star-hunt-count { font-weight: 800; font-size: .86rem; }
-.star-hunt-stars { display: flex; justify-content: center; gap: .35rem; margin: .5rem 0; font-size: clamp(1.6rem, 8vw, 2.6rem); color: #8196a2; }
-.star-hunt-stars .is-found { color: #ffbf4a; text-shadow: 0 0 .45em #ffbd5480; }
-.star-hunt button { margin-top: 1rem; padding: .55rem 1rem; min-height: 44px; border: 1px solid var(--line); border-radius: 99px; background: #d0edf8; color: #22475d; font: inherit; font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
-  .star-hunt[open] { animation: star-hunt-arrive .34s ease-out both; }
-  .star-hunt[open] .is-found { animation: star-hunt-arrive .38s .12s ease-out both; }
+  .star-hunt[open] :is(.star-hunt-effect, .star-hunt-copy, .star-hunt-dismiss) { animation: star-hunt-arrive .36s ease-out both; }
+  .star-hunt[open] .is-new svg { animation: star-earned .48s .3s cubic-bezier(.2,.8,.35,1) both; }
+  .star-hunt[open] .is-new i { animation: star-gather .48s var(--spark-delay) ease-in both; }
 }
 @media (prefers-reduced-motion: reduce) { .star-hunt-effect { display: none; } }
-@keyframes star-hunt-arrive { from { opacity: 0; transform: translateY(.45rem) scale(.85); } }
+@keyframes star-hunt-arrive { from { opacity: 0; } }
+@keyframes star-earned {
+  0% { opacity: .5; transform: scale(.8); }
+  60% { opacity: 1; transform: scale(1.22); filter: drop-shadow(0 0 18px #ffc44c); }
+  100% { transform: scale(1); }
+}
+@keyframes star-gather {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateY(-3.4rem) scale(.6); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(0) scale(.4); }
+}
 .clock-time .dg { height: 100%; width: auto; }
 .clock-time .dg rect { fill: var(--lcd); }
 .clock-time .cln { width: 1.1cqw; height: 100%; }
@@ -1901,14 +1924,42 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
   .feature-banner { aspect-ratio: 14 / 10; }
 }
 
-/* Theme changes interpolate the console chrome, not a screenshot of the page.
-   Live video, artwork and embedded editors are never faded out. */
+/* Eclipse: only the narrow, glassy boundary mixes the two themes. */
 @property --night-level {
   syntax: "<percentage>";
   inherits: true;
   initial-value: 0%;
 }
 :root { --night-level: 0%; --theme-duration: 380ms; --theme-ease: cubic-bezier(.35,0,.25,1); }
+:root[data-theme-eclipse]::view-transition { pointer-events: none; }
+:root[data-theme-eclipse]::view-transition-group(root),
+:root[data-theme-eclipse]::view-transition-old(root) { animation: none; }
+:root[data-theme-eclipse]::view-transition-image-pair(root) { isolation: auto; }
+:root[data-theme-eclipse]::view-transition-old(root),
+:root[data-theme-eclipse]::view-transition-new(root) { mix-blend-mode: normal; opacity: 1; }
+:root[data-theme-eclipse]::view-transition-new(root) {
+  z-index: 1;
+  animation: theme-eclipse 620ms cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes theme-eclipse {
+  from { clip-path: circle(0px at var(--eclipse-center)); }
+  to { clip-path: circle(var(--eclipse-radius) at var(--eclipse-center)); }
+}
+@supports (mask-image: radial-gradient(circle at 0 0, black, transparent)) {
+  :root[data-theme-eclipse]::view-transition-new(root) {
+    --eclipse-mask-radius: calc(var(--eclipse-radius) * 1.04);
+    mask-repeat: no-repeat;
+    mask-image: radial-gradient(circle closest-side,
+      #000 97%, #000b 98%, #0006 98.8%, #0008 99.2%, transparent 100%);
+  }
+  @keyframes theme-eclipse {
+    from { mask-size: 0px 0px; mask-position: var(--eclipse-center); }
+    to {
+      mask-size: calc(2 * var(--eclipse-mask-radius)) calc(2 * var(--eclipse-mask-radius));
+      mask-position: calc(var(--eclipse-x) - var(--eclipse-mask-radius)) calc(var(--eclipse-y) - var(--eclipse-mask-radius));
+    }
+  }
+}
 html[data-theme="dark"] { --night-level: 100%; }
 html[data-theme] body {
   background:
@@ -1961,23 +2012,6 @@ html[data-theme] :is(.theme-toggle, .feature-theme-btn) .theme-sun {
 html[data-theme] :is(.theme-toggle, .feature-theme-btn) .theme-moon {
   opacity: calc(100% - var(--night-level));
 }
-@media (prefers-reduced-motion: no-preference) {
-  :root { transition: --night-level var(--theme-duration) var(--theme-ease); }
-  html.theme-fading :is(.dock-wave, .orb-face, .clock-date, .clock-time rect,
-    .orb-person, .orb-env, .sd-speaker, .strip-name, .channel-intro, .channel-intro h1, .channel-intro p,
-    .plaza-lineup-header, .plaza-lineup-header h1, .plaza-lineup-sparkles, .plaza-card, .plaza-dialog,
-    .case h1, .feature-lead, .feature-story p, .story-card h2, .story-card p, .media-copy p) {
-    transition: color var(--theme-duration) var(--theme-ease), border-color var(--theme-duration) var(--theme-ease),
-      box-shadow var(--theme-duration) var(--theme-ease), filter var(--theme-duration) var(--theme-ease),
-      background-color var(--theme-duration) var(--theme-ease), fill var(--theme-duration) var(--theme-ease), stroke var(--theme-duration) var(--theme-ease);
-  }
-  html.theme-fading .chan--void::after { transition: color var(--theme-duration) var(--theme-ease); }
-  html.theme-fading :is(.btn, .orb, .feature-icon-btn, .chan) {
-    transition: transform .15s ease, color var(--theme-duration) var(--theme-ease),
-      background-color var(--theme-duration) var(--theme-ease), box-shadow var(--theme-duration) var(--theme-ease);
-  }
-}
-
 /* =============== REDUCED MOTION =============== */
 @media (prefers-reduced-motion: reduce) {
   .chan, .orb, .btn, .arw, .sd, .theme-toggle, .ov, .ov-panel { transition: none; }

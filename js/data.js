@@ -63,10 +63,10 @@ const CATEGORIES = {
 };
 /* Business is intentionally retained in the data, but temporarily hidden from the home channel screen. */
 CATEGORIES["genre-playground"] = { label: "Radio Player", tagline: "", g1: "#bd9df3", g2: "#6942a5", accent: "#8858c8", icon: '<rect x="2.5" y="8" width="19" height="12.5" rx="2.6"/><path d="M5.5 8 15 3m-.8 9.5a1.65 1.65 0 0 1 3.3 0c0 1.25-1.65 1.5-1.65 2.65"/><circle cx="8" cy="14.25" r="2.4"/><circle cx="15.85" cy="17.6" r=".75" fill="currentColor" stroke="none"/>' };
-const CATEGORY_ORDER = ["music", "video", "software", "sport", "data", "university", "gameface", "design", "wave", "about", "genre-playground"];
+const CATEGORY_ORDER = ["music", "video", "software", "sport", "data", "university", "gameface", "design", "wave", "genre-playground", "about"];
 const CHANNEL_PROJECT_ORDER = {
   music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "music-distribution", "lyric-synchronisation", "acoustic-sessions", "song-second-life", "movie-score", "genre-composition", "tri6production"],
-  design: ["cover-art", "local-footy-hub-graphics", "map-posters", "music-posters"],
+  design: ["cover-art", "local-footy-hub-graphics", "map-posters", "music-posters", "visualisers"],
   sport: ["local-footy-hub", "sport-filming", "mpfnl-footy-show", "grand-final-coverage", "commentary-support", "multi-sport-experience"],
   software: ["scorebug", "dreamteam", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
   data: ["data-extraction", "match-analysis", "how2win-analyser", "fixture-difficulty", "stat-indexes", "data-visualisation", "pound-for-pound-website", "live-ladder"],
@@ -412,7 +412,7 @@ const PROJECTS = [
   {
     slug: "visualisers",
     title: "Visualisers & Reels",
-    category: "video",
+    category: "design",
     year: "ongoing",
     role: "edit · motion",
     client: "xaxtl",

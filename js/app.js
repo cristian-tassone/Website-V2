@@ -845,7 +845,7 @@ function viewGenrePlayground(mode, warming = false) {
       </nav>
       ${mode === "version-1"
         ? '<div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>'
-        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=32${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
+        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=33${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
         : mode === "version-3" ? '<div class="paper-stage"></div>' : '<div class="bookshelf-stage"></div>'}
     </article>`;
   if (mode === "version-4") {
@@ -1707,7 +1707,7 @@ const tEl = document.getElementById("clock-time");
 const starHunt = document.getElementById("star-hunt");
 const starEffect = starHunt.querySelector(".star-hunt-grain");
 starHunt.querySelector(".star-hunt-dust").innerHTML = Array.from({length: 44}, (_, i) =>
-  `<i style="--angle:${i * 137.508}deg;--journey:${4 + i % 13}vmin;--lag:${-(i % 19) * .12}s;--grain:${2 + i % 3}px"></i>`).join("");
+  `<i style="--angle:${i * 137.508}deg;--journey:${11 + i % 27}vmin;--lag:${-(i % 19) * .12}s;--grain:${2 + i % 3}px"></i>`).join("");
 let starEffectRun = 0;
 let disposeStarEffect;
 const starStage = starEffect.parentElement;
@@ -1739,35 +1739,35 @@ starHunt.addEventListener("close", () => {
   disposeStarEffect?.();
   disposeStarEffect = undefined;
 });
-async function startStarEffect() {
+async function startStarEffect(fresh) {
   if (!navMotion.matches) return;
   const run = ++starEffectRun;
   try {
-    const { mountGrainMass } = await import("../assets/grain-mass/bundle.js?v=3");
-    if (starHunt.open && run === starEffectRun && navMotion.matches) disposeStarEffect = mountGrainMass(starEffect);
+    const { mountGrainMass } = await import("../assets/grain-mass/bundle.js?v=6");
+    if (starHunt.open && run === starEffectRun && navMotion.matches) disposeStarEffect = mountGrainMass(starEffect, fresh);
   } catch {
     // The lightweight CSS particles remain usable if the module cannot load.
   }
 }
 const starProgress = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem("ct-star-hunt") || "[]");
-  for (const id of ["clock", "radio-999"]) if (saved.includes(id)) starProgress.add(id);
-} catch (_) {}
 function revealStar(id, showProgress = false) {
   const fresh = !starProgress.has(id);
   if (!fresh && !showProgress) return;
   starProgress.add(id);
-  try { localStorage.setItem("ct-star-hunt", JSON.stringify([...starProgress])); } catch (_) {}
   starHunt.querySelector("h2").textContent = fresh ? "Star found!" : "Star hunt";
   starHunt.querySelector(".star-hunt-count").textContent = `${starProgress.size}/5 stars found`;
-  starHunt.querySelector(".star-hunt-stars").innerHTML = Array.from({length: 5}, (_, i) =>
-    `<span${i < starProgress.size ? ' class="is-found"' : ''}>★</span>`).join("");
+  starHunt.querySelector(".star-hunt-stars").innerHTML = Array.from({length: 5}, (_, i) => {
+    const earned = fresh && i === starProgress.size - 1;
+    const sparks = earned ? Array.from({length: 12}, (_, n) =>
+      `<i style="--angle:${n * 30}deg;--spark-delay:${n % 4 * 28}ms"></i>`).join("") : "";
+    return `<span class="star-hunt-star${i < starProgress.size ? " is-found" : ""}${earned ? " is-new" : ""}"><svg viewBox="0 0 44 44"><path d="m22 3 5.8 12.1L41 17l-9.5 9.5L33.8 40 22 33.6 10.2 40l2.3-13.5L3 17l13.2-1.9z"/></svg>${sparks}</span>`;
+  }).join("");
+  starHunt.classList.toggle("is-discovery", fresh);
   if (!starHunt.open) {
     disposeStarEffect?.();
     disposeStarEffect = undefined;
     starHunt.showModal();
-    void startStarEffect();
+    void startStarEffect(fresh);
   }
   if (fresh) SFX.pop();
 }
@@ -1963,21 +1963,43 @@ function paintTheme() {
   if (themeMeta) themeMeta.content = dark ? "#151c21" : "#e2e3e5";
   if (pegMiiHost) pegMiiHost.dataset.theme = dark ? "dark" : "light";
 }
-let themeFadeTimer;
+let themeEclipse;
 document.addEventListener("click", (event) => {
   const themeButton = event.target.closest("[data-theme-toggle]");
-  if (!themeButton) return;
+  if (!themeButton || themeEclipse || homeWipe) return;
   const root = document.documentElement;
   const dark = root.dataset.theme !== "dark";
-  if (navMotion.matches) {
-    root.classList.add("theme-fading");
-    clearTimeout(themeFadeTimer);
-    themeFadeTimer = setTimeout(() => root.classList.remove("theme-fading"), 420);
-  }
-  root.dataset.theme = dark ? "dark" : "light";
-  try { localStorage.setItem("ct-theme", dark ? "dark" : "light"); } catch (_) {}
+  const applyTheme = () => {
+    root.dataset.theme = dark ? "dark" : "light";
+    try { localStorage.setItem("ct-theme", root.dataset.theme); } catch (_) {}
+    paintTheme();
+  };
   SFX.select();
-  paintTheme();
+  if (!navMotion.matches || !document.startViewTransition || !CSS.supports("clip-path", "circle(1px at 1px 1px)")) {
+    applyTheme();
+    return;
+  }
+  const rect = themeButton.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
+  root.style.setProperty("--eclipse-center", `${x}px ${y}px`);
+  root.style.setProperty("--eclipse-x", `${x}px`);
+  root.style.setProperty("--eclipse-y", `${y}px`);
+  root.style.setProperty("--eclipse-radius", `${radius}px`);
+  root.dataset.themeEclipse = "";
+  const transition = document.startViewTransition(applyTheme);
+  themeEclipse = transition;
+  transition.ready.catch(() => {});
+  const finish = () => {
+    delete root.dataset.themeEclipse;
+    root.style.removeProperty("--eclipse-center");
+    root.style.removeProperty("--eclipse-x");
+    root.style.removeProperty("--eclipse-y");
+    root.style.removeProperty("--eclipse-radius");
+    themeEclipse = undefined;
+  };
+  transition.finished.then(finish, finish);
 });
 paintTheme();
 
