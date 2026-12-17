@@ -1,5 +1,0 @@
-{
-  "version": 1,
-  "include": ["/*"],
-  "exclude": ["/", "/index.html", "/assets/*", "/css/wii.css", "/css/admin-entry.css", "/js/admin-entry.js", "/js/app.js", "/js/data.js", "/js/hero-media.js", "/js/media-store.js", "/js/plaza.js", "/js/sfx.js"]
-}
