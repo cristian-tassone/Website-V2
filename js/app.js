@@ -934,9 +934,11 @@ function viewMiiCreator(openGallery = false) {
       <section id="plaza-lineup-view" class="plaza-gallery" data-plaza-gallery aria-labelledby="plaza-lineup-title" ${openGallery ? "" : "hidden"}>
         <header class="plaza-lineup-header">
           <h1 id="plaza-lineup-title">The Plaza</h1>
-          <svg class="plaza-lineup-sparkles" viewBox="0 0 100 72" aria-hidden="true">
-            <path d="M49 4c2 19 7 24 26 26-19 2-24 7-26 26-2-19-7-24-26-26C42 28 47 23 49 4ZM82 35c1 10 4 13 14 14-10 1-13 4-14 14-1-10-4-13-14-14 10-1 13-4 14-14ZM13 40c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11Z"/>
-          </svg>
+          <span class="plaza-lineup-sparkles" aria-label="Three stars">
+            <svg viewBox="0 0 56 60" role="img" aria-label="Star one" data-review-star="0"><path d="M28 2c2 18 7 23 25 27-18 3-23 8-25 29C26 37 21 32 3 29 21 25 26 20 28 2Z"/></svg>
+            <svg viewBox="0 0 28 30" role="img" aria-label="Star two" data-review-star="1"><path d="M14 1c1 9 3 11 13 14-10 2-12 5-13 14C12 20 10 17 1 15 10 12 12 10 14 1Z"/></svg>
+            <svg viewBox="0 0 28 30" role="img" aria-label="Star three" data-review-star="2"><path d="M14 1c1 9 3 11 13 14-10 2-12 5-13 14C12 20 10 17 1 15 10 12 12 10 14 1Z"/></svg>
+          </span>
         </header>
         <p data-plaza-gallery-status role="status">${connected ? "" : "A sample lineup for Tinker. Nothing here is public."}</p>
         <div class="plaza-grid" data-plaza-grid>
@@ -974,10 +976,23 @@ function viewMiiCreator(openGallery = false) {
         <div data-plaza-detail-content tabindex="-1" autofocus></div>
         <form method="dialog"><button class="peg-mii-action plaza-detail-close">Close</button></form>
       </dialog>
+      <dialog class="plaza-review" data-plaza-review aria-labelledby="plaza-review-title">
+        <div class="plaza-review-bar"><span class="plaza-review-emblem" aria-hidden="true">▣</span><h2 id="plaza-review-title">Plaza Review</h2><button type="button" data-review-close aria-label="Close review">×</button></div>
+        <form data-review-gate>
+          <p>Enter the eight-digit code to review new arrivals.</p>
+          <label for="plaza-review-code">Access code</label>
+          <input id="plaza-review-code" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" data-review-password autocomplete="off" required>
+          <div class="plaza-review-keypad" aria-label="Number keypad">${[1,2,3,4,5,6,7,8,9,"Clear",0,"⌫"].map(key => `<button type="button" data-review-key="${key}">${key}</button>`).join("")}</div>
+          <button type="submit">Open review queue</button>
+        </form>
+        <div data-review-queue hidden><div class="plaza-review-section"><div class="plaza-review-tabs"><button type="button" data-review-tab="pending" aria-pressed="true">Pending</button><button type="button" data-review-tab="approved" aria-pressed="false">View all</button></div><span data-review-count></span><button type="button" data-review-refresh>Refresh</button></div><div data-review-rows></div></div>
+        <p data-review-status role="status"></p>
+      </dialog>
     </article>`;
   scr.innerHTML = "";
   if (openGallery) void loadPlazaGallery(doc.querySelector("[data-plaza-gallery]"));
   else mountPegMii();
+  setupPlazaReview(doc.querySelector("[data-plaza-review]"), doc.querySelector(".plaza-lineup-sparkles"));
   window.scrollTo(0, 0);
   paintTheme();
   doc.querySelector("[data-plaza-anonymous]").addEventListener("change", (event) => {
@@ -1026,6 +1041,109 @@ function viewMiiCreator(openGallery = false) {
       : `${anonymous ? "Anonymous submission." : "On the live version this would be pending review."} Nothing was sent.`;
     result.querySelector("button").focus();
   });
+}
+
+function setupPlazaReview(dialog, stars) {
+  let taps = 0;
+  let lastTap = 0;
+  let activeTab = "pending";
+  const status = dialog.querySelector("[data-review-status]");
+  const rows = dialog.querySelector("[data-review-rows]");
+  const gate = dialog.querySelector("[data-review-gate]");
+  const queue = dialog.querySelector("[data-review-queue]");
+  stars.querySelectorAll("[data-review-star]").forEach((star) => star.addEventListener("click", () => {
+    if (Date.now() - lastTap > 4000) taps = 0;
+    lastTap = Date.now();
+    taps = Number(star.dataset.reviewStar) === taps ? taps + 1 : Number(star.dataset.reviewStar) === 0 ? 1 : 0;
+    if (taps !== 3) return;
+    taps = 0;
+    dialog.showModal();
+    dialog.querySelector("[data-review-password]").focus();
+  }));
+  const password = dialog.querySelector("[data-review-password]");
+  dialog.querySelectorAll("[data-review-key]").forEach((key) => key.addEventListener("click", () => {
+    const value = key.dataset.reviewKey;
+    password.value = value === "Clear" ? "" : value === "⌫" ? password.value.slice(0, -1) : (password.value + value).slice(0, 8);
+  }));
+  dialog.querySelector("[data-review-close]").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    gate.hidden = false;
+    queue.hidden = true;
+    gate.reset();
+    rows.replaceChildren();
+    status.textContent = "";
+    activeTab = "pending";
+    dialog.querySelectorAll("[data-review-tab]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.reviewTab === activeTab)));
+  });
+  gate.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (gate.querySelector("input").value !== "90228428") {
+      status.textContent = "That code isn’t right. Try again.";
+      return;
+    }
+    gate.hidden = true;
+    queue.hidden = false;
+    status.textContent = "";
+    void refresh();
+  });
+  const refresh = async () => {
+    status.textContent = "Loading characters…";
+    rows.replaceChildren();
+    try {
+      const entries = activeTab === "pending" ? await window.Plaza.pending() : await window.Plaza.approved();
+      dialog.querySelector("[data-review-count]").textContent = entries.length + (activeTab === "pending" ? " pending" : " approved");
+      for (const entry of entries) {
+        const row = document.createElement("div");
+        row.className = "plaza-review-row";
+        const img = document.createElement("img");
+        if (/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(entry.screenshot || "")) img.src = entry.screenshot;
+        img.alt = "Submitted character";
+        const info = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = entry.nickname || "Anonymous";
+        const note = document.createElement("p");
+        note.textContent = entry.note || "No note";
+        info.append(name, note);
+        const actions = document.createElement("div");
+        const actionList = activeTab === "pending" ? [["Approve", "approved"], ["Decline", "rejected"]] : [["Hide", "hide"], ["Delete", "delete"]];
+        for (const [label, value] of actionList) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.className = value === "approved" ? "plaza-review-approve" : "plaza-review-decline";
+          button.addEventListener("click", async () => {
+            if (value === "delete" && !window.confirm(`Permanently delete ${entry.nickname || "this anonymous character"}? This cannot be undone.`)) return;
+            row.querySelectorAll("button").forEach((b) => b.disabled = true);
+            try {
+              if (value === "hide") await window.Plaza.hide(entry.id);
+              else if (value === "delete") await window.Plaza.remove(entry.id);
+              else await window.Plaza.review(entry.id, value);
+              row.remove();
+              status.textContent = ({ approved: "Character added to the lineup.", rejected: "Character declined.", hide: "Character hidden from the lineup.", delete: "Character permanently deleted." })[value];
+              const count = dialog.querySelector("[data-review-count]");
+              count.textContent = Math.max(0, Number.parseInt(count.textContent, 10) - 1) + (activeTab === "pending" ? " pending" : " approved");
+              if (value === "approved" || value === "hide" || value === "delete") void loadPlazaGallery(doc.querySelector("[data-plaza-gallery]"));
+            } catch (error) {
+              status.textContent = error.message;
+              row.querySelectorAll("button").forEach((b) => b.disabled = false);
+            }
+          });
+          actions.append(button);
+        }
+        row.append(img, info, actions);
+        rows.append(row);
+      }
+      status.textContent = entries.length ? "" : activeTab === "pending" ? "No characters waiting." : "No approved characters.";
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  };
+  dialog.querySelector("[data-review-refresh]").addEventListener("click", refresh);
+  dialog.querySelectorAll("[data-review-tab]").forEach((tab) => tab.addEventListener("click", () => {
+    activeTab = tab.dataset.reviewTab;
+    dialog.querySelectorAll("[data-review-tab]").forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
+    void refresh();
+  }));
 }
 
 async function loadPlazaGallery(gallery, offset = 0) {

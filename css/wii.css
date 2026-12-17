@@ -399,6 +399,76 @@ html[data-theme="dark"] .plaza-dialog { background: #21343e; }
 }
 .plaza-lineup-header h1 { margin: 0; color: #22465e; font-size: clamp(1.65rem, 6vw, 3.15rem); line-height: 1.05; }
 .plaza-lineup-sparkles { position: absolute; z-index: -1; width: clamp(5rem, 18vw, 10rem); right: 1rem; top: 50%; transform: translateY(-50%); fill: #fff; stroke: #97cde3; stroke-width: 1; opacity: .8; }
+.plaza-lineup-sparkles { z-index: 1; cursor: pointer; touch-action: manipulation; }
+.plaza-lineup-sparkles { display: flex; align-items: center; gap: .15rem; cursor: default; background: none; border: 0; -webkit-tap-highlight-color: transparent; }
+.plaza-lineup-sparkles svg { display: block; flex: 1; height: 100%; min-width: 0; cursor: default; outline: none; -webkit-tap-highlight-color: transparent; }
+.plaza-lineup-sparkles svg:first-child { flex: 2; }
+.plaza-lineup-sparkles svg:focus { outline: none; }
+.plaza-review {
+  --review-ink: #294555; --review-muted: #66808d; --review-line: #a8cbd9;
+  position: fixed; inset: 0; margin: auto; width: min(93vw, 44rem); max-height: min(84dvh, 48rem);
+  padding: clamp(1rem, 3vw, 1.5rem); overflow: auto; overscroll-behavior: contain;
+  color: var(--review-ink); background: linear-gradient(155deg, #f9fdff, #dcecf3);
+  border: 2px solid #80cfe9; border-radius: 1.45rem;
+  box-shadow: inset 0 2px 2px #fff, 0 1rem 3rem #071d3299;
+  font-size: 1rem; font-weight: 600; line-height: 1.4;
+}
+.plaza-review::backdrop { background: #071923b8; backdrop-filter: blur(5px); }
+.plaza-review-bar { display: flex; align-items: center; gap: .8rem; padding-bottom: 1rem; border-bottom: 1px solid var(--review-line); }
+.plaza-review-emblem { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 1rem; color: #177eaf; background: linear-gradient(#fff, #c6e9f7); border: 1px solid #8bc7df; font-size: 1.9rem; }
+.plaza-review-bar > div { flex: 1; min-width: 0; }
+.plaza-review-bar small { color: var(--review-muted); font-size: .72rem; letter-spacing: .15em; }
+.plaza-review h2 { margin: .12rem 0 0; font-size: clamp(1.3rem, 4vw, 1.8rem); line-height: 1.1; }
+.plaza-review :is(form, label) { display: grid; gap: .55rem; }
+.plaza-review form { padding: 1.2rem .3rem .1rem; }
+.plaza-review form p { margin: 0 0 .55rem; color: var(--review-muted); }
+.plaza-review input { width: 100%; min-height: 3rem; padding: .55rem .9rem; border: 1px solid var(--review-line); border-radius: .85rem; background: #fff; color: var(--review-ink); font: inherit; letter-spacing: .22em; }
+.plaza-review button { min-height: 2.7rem; padding: .45rem .95rem; cursor: pointer; border: 1px solid #74bcda; border-radius: 999px; background: linear-gradient(#fff, #cceefb); color: #27566b; box-shadow: inset 0 2px #fff, 0 3px 8px #214e6727; font: inherit; transition: transform .16s ease, box-shadow .16s ease; }
+.plaza-review button:hover { transform: translateY(-2px); box-shadow: inset 0 2px #fff, 0 5px 12px #214e6740; }
+.plaza-review button:active { transform: scale(.97); }
+.plaza-review [data-review-close] { flex: none; width: 2.8rem; padding: 0; font-size: 1.4rem; }
+.plaza-review [data-review-gate] button { justify-self: center; margin-top: .45rem; }
+.plaza-review-section { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1.15rem 0 .7rem; }
+.plaza-review-section > div { display: grid; gap: .15rem; }
+.plaza-review-section span { color: var(--review-muted); font-size: .8rem; }
+.plaza-review [data-review-status] { color: var(--review-muted); min-height: 1.3em; margin: .65rem .2rem .15rem; font-size: .85rem; }
+.plaza-review [hidden] { display: none !important; }
+.plaza-review-row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: .9rem; margin: .55rem 0; padding: .65rem; border: 1px solid var(--review-line); border-radius: 1rem; background: #ffffff9c; }
+.plaza-review-row img { width: 5.5rem; height: 5.5rem; object-fit: contain; background: #e8f3f7; border-radius: .7rem; }
+.plaza-review-row p { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.plaza-review-row > div:last-child { display: flex; flex-wrap: wrap; gap: .35rem; }
+.plaza-review .plaza-review-approve { color: #fff; border-color: #288fba; background: linear-gradient(#53c3e8, #258eBC); }
+html[data-theme="dark"] .plaza-review { --review-ink: #e5f5fc; --review-muted: #adcbd9; --review-line: #4a7587; background: linear-gradient(155deg, #294856, #172d38); box-shadow: inset 0 2px #ffffff1c, 0 1rem 3rem #020c11bd; }
+html[data-theme="dark"] .plaza-review-emblem { color: #a3e6fa; background: linear-gradient(#3c687b, #274b5c); border-color: #4b899f; }
+html[data-theme="dark"] .plaza-review-row { background: #254452; }
+html[data-theme="dark"] .plaza-review-row img { background: #1b3541; }
+html[data-theme="dark"] .plaza-review input { background: #18333f; color: #e5f5fc; }
+@media (max-width: 600px) { .plaza-review-row { grid-template-columns: 4.8rem minmax(0, 1fr); } .plaza-review-row img { width: 4.8rem; height: 4.8rem; } .plaza-review-row > div:last-child { grid-column: 1 / -1; display: flex; justify-content: flex-end; } }
+/* The private review utility deliberately uses classic Windows chrome, independent of site theme. */
+.plaza-review, html[data-theme="dark"] .plaza-review { color: #000; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; border-radius: 0; box-shadow: 1px 1px #000, 0 12px 32px #0008; padding: 3px; font-family: Tahoma, "MS Sans Serif", Arial, sans-serif; font-size: 14px; font-weight: 400; }
+.plaza-review::backdrop { background: #0009; backdrop-filter: none; }
+.plaza-review-bar { padding: 3px 4px; gap: 7px; border: 0; background: #000080; color: #fff; }
+.plaza-review-emblem, html[data-theme="dark"] .plaza-review-emblem { width: auto; height: auto; border: 0; border-radius: 0; background: none; color: #fff; font-size: 16px; }
+.plaza-review h2 { margin: 0; flex: 1; font-size: 14px; font-weight: 700; }
+.plaza-review :is(form, label) { gap: 6px; }
+.plaza-review form { padding: 18px 14px 14px; }
+.plaza-review form p, .plaza-review [data-review-status], .plaza-review-section span { color: #000; }
+.plaza-review input, html[data-theme="dark"] .plaza-review input { min-height: 30px; border: 2px solid; border-color: #404040 #fff #fff #404040; border-radius: 0; background: #fff; color: #000; font: inherit; }
+.plaza-review button, .plaza-review .plaza-review-approve { min-height: 27px; padding: 3px 12px; border: 2px solid; border-color: #fff #404040 #404040 #fff; border-radius: 0; background: #c0c0c0; color: #000; box-shadow: none; font: inherit; font-weight: 400; transform: none; transition: none; }
+.plaza-review button:hover { transform: none; box-shadow: none; }
+.plaza-review button:active { border-color: #404040 #fff #fff #404040; padding-top: 4px; padding-bottom: 2px; transform: none; }
+.plaza-review button:disabled { color: #777; }
+.plaza-review [data-review-close] { width: 22px; min-height: 21px; padding: 0; font-size: 16px; line-height: 1; }
+.plaza-review [data-review-gate] button { justify-self: end; }
+.plaza-review-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: min(100%, 15rem); justify-self: center; margin: 8px auto; }
+.plaza-review-keypad button { min-height: 38px; }
+.plaza-review-section { padding: 10px 8px 8px; gap: 8px; flex-wrap: wrap; }
+.plaza-review-tabs { display: flex; gap: 3px; }
+.plaza-review-section > .plaza-review-tabs { display: flex; }
+.plaza-review-tabs button[aria-pressed="true"] { background: #fff; border-bottom-color: #fff; font-weight: 700; }
+.plaza-review-row, html[data-theme="dark"] .plaza-review-row { border: 2px solid; border-color: #808080 #fff #fff #808080; border-radius: 0; background: #fff; margin: 3px 8px; }
+.plaza-review-row img, html[data-theme="dark"] .plaza-review-row img { border-radius: 0; background: #e5e5e5; }
+.plaza-review [data-review-status] { margin: 8px; padding: 3px 5px; border: 1px solid; border-color: #808080 #fff #fff #808080; font-size: 12px; }
 @keyframes plaza-arrive { from { opacity: 0; transform: translateY(.45rem); } }
 .plaza-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 1rem 0; background: repeating-linear-gradient(to bottom, #e3eff5 0 71%, #c6dce7 71% 100%); background-size: 100% 13rem; border-radius: .8rem; }
 .plaza-card { display: grid; grid-template-rows: 9rem auto; justify-items: center; align-items: end; gap: .4rem; min-height: 12.35rem; padding: .75rem .25rem; background: transparent; color: #253c4d; border: 0; border-radius: .8rem; font: inherit; cursor: pointer; }
