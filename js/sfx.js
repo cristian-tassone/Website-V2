@@ -54,6 +54,43 @@ const SFX = (() => {
     o.start(t0); o.stop(t0 + dur + 0.03);
   }
 
+  function firework() {
+    if (muted || !ensure()) return;
+    const now = ctx.currentTime;
+    const bus = ctx.createGain();
+    bus.gain.value = 0.36;
+    bus.connect(master);
+    const whistle = ctx.createOscillator();
+    const whistleGain = ctx.createGain();
+    whistle.type = "sine";
+    whistle.frequency.setValueAtTime(420, now);
+    whistle.frequency.exponentialRampToValueAtTime(1480, now + .24);
+    whistleGain.gain.setValueAtTime(.0001, now);
+    whistleGain.gain.exponentialRampToValueAtTime(.17, now + .035);
+    whistleGain.gain.exponentialRampToValueAtTime(.0001, now + .3);
+    whistle.connect(whistleGain); whistleGain.connect(bus);
+    whistle.onended = () => { whistleGain.disconnect(); whistle.disconnect(); };
+    whistle.start(now); whistle.stop(now + .32);
+
+    const length = Math.floor(ctx.sampleRate * .42);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 2;
+    const burst = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const burstGain = ctx.createGain();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(4200, now + .22);
+    filter.frequency.exponentialRampToValueAtTime(650, now + .62);
+    burstGain.gain.setValueAtTime(.0001, now + .22);
+    burstGain.gain.exponentialRampToValueAtTime(.38, now + .25);
+    burstGain.gain.exponentialRampToValueAtTime(.0001, now + .62);
+    burst.buffer = buffer;
+    burst.connect(filter); filter.connect(burstGain); burstGain.connect(bus);
+    burst.onended = () => { filter.disconnect(); burstGain.disconnect(); bus.disconnect(); };
+    burst.start(now + .22); burst.stop(now + .64);
+  }
+
   return {
     /* cursor slides onto a channel */
     hover()  { cue([{ f: 1420, dur: 0.05, vol: 0.10 }], true); },
@@ -69,6 +106,7 @@ const SFX = (() => {
     /* message-board / overlay pop */
     pop()    { cue([{ f: 520, f2: 760, dur: 0.08, vol: 0.22, type: "triangle" },
                     { f: 1046, dur: 0.12, vol: 0.10, delay: 0.05 }]); },
+    firework,
 
     get muted() { return muted; },
     toggle() {

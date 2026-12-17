@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/wii.css?v=eclipse-glass-2" />
+  <link rel="stylesheet" href="css/wii.css?v=star-overlay-7" />
 </head>
 <body class="v-menu">
 
@@ -94,12 +94,10 @@
   <dialog class="star-hunt" id="star-hunt" aria-labelledby="star-hunt-title">
     <div class="star-hunt-effect" aria-hidden="true"><div class="star-hunt-dust"></div><div class="star-hunt-grain"></div></div>
     <div class="star-hunt-copy">
-      <h2 id="star-hunt-title">Star found!</h2>
-      <div class="star-hunt-stars" aria-hidden="true"></div>
-      <p class="star-hunt-count" aria-live="polite"></p>
-      <p>Find all five stars for a surprise.</p>
+      <div class="star-hunt-stars" role="img"></div>
+      <h2 id="star-hunt-title" tabindex="-1" autofocus>Find the remaining star for a surprise</h2>
     </div>
-    <form class="star-hunt-dismiss" method="dialog"><button type="submit" autofocus>Keep exploring</button></form>
+    <div class="star-hunt-dismiss"><button type="button" aria-label="Close star hunt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   </dialog>
 
   <!-- ===== overlays ===== -->
@@ -147,11 +145,25 @@
     </div>
   </div>
 
+  <dialog id="admin-signin" aria-labelledby="admin-signin-title">
+    <form id="admin-signin-form">
+      <h2 id="admin-signin-title">Admin sign in</h2>
+      <label for="admin-password">Password</label>
+      <input id="admin-password" type="password" autocomplete="current-password" maxlength="1024" required>
+      <p id="admin-signin-status" role="status"></p>
+      <div class="admin-signin-actions">
+        <button class="btn btn--sm" id="admin-signin-cancel" type="button">Cancel</button>
+        <button class="btn btn--sm" type="submit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+  <link rel="stylesheet" href="css/admin-entry.css?v=about-1">
+  <script src="js/admin-entry.js?v=about-1" defer></script>
   <script src="js/data.js?v=channel-order-1"></script>
   <script src="js/media-store.js"></script>
   <script src="js/sfx.js?v=single-cue-1"></script>
   <script src="js/hero-media.js?v=sport-heroes-1"></script>
   <script src="js/plaza.js?v=2"></script>
-  <script src="js/app.js?v=eclipse-glass-2"></script>
+  <script src="js/app.js?v=star-overlay-7"></script>
 </body>
 </html>

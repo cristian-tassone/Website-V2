@@ -1,1 +1,1 @@
-portfolio-snapshot-v1 199a1c76dfbf3ca9329bbe08c5dd326ab3d17da7a2420b034a2a2ff0e51a017c
+portfolio-snapshot-v1 1e35f8110d8ce04617b5fea66cc7daa1ec0ecb729b55a76a0e75f184ddf5f044

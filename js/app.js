@@ -1709,14 +1709,17 @@ const starEffect = starHunt.querySelector(".star-hunt-grain");
 starHunt.querySelector(".star-hunt-dust").innerHTML = Array.from({length: 44}, (_, i) =>
   `<i style="--angle:${i * 137.508}deg;--journey:${11 + i % 27}vmin;--lag:${-(i % 19) * .12}s;--grain:${2 + i % 3}px"></i>`).join("");
 let starEffectRun = 0;
+let starExitTimer = 0;
 let disposeStarEffect;
 const starStage = starEffect.parentElement;
 let starTouch = null;
 function resetStarTouch() {
   starTouch = null;
   starStage.classList.remove("is-touching");
-  starStage.style.removeProperty("--dust-x");
-  starStage.style.removeProperty("--dust-y");
+  for (const grain of starStage.querySelectorAll(".star-hunt-dust i[style*='--dust-push']")) {
+    grain.style.removeProperty("--dust-push-x");
+    grain.style.removeProperty("--dust-push-y");
+  }
 }
 starStage.addEventListener("pointerdown", (event) => {
   if (event.pointerType !== "touch" || !event.isPrimary) return;
@@ -1724,52 +1727,103 @@ starStage.addEventListener("pointerdown", (event) => {
   starStage.classList.add("is-touching");
 });
 starStage.addEventListener("pointermove", (event) => {
-  if (event.pointerId !== starTouch) return;
-  const rect = starStage.getBoundingClientRect();
-  starStage.style.setProperty("--dust-x", `${(event.clientX - rect.left - rect.width / 2) * .64}px`);
-  starStage.style.setProperty("--dust-y", `${(event.clientY - rect.top - rect.height / 2) * .64}px`);
+  if (starStage.classList.contains("is-retiring") || starEffect.hasAttribute("data-grain-active") ||
+      (event.pointerType === "touch" && event.pointerId !== starTouch)) return;
+  const reach = Math.min(innerWidth, innerHeight) * .12;
+  const offsets = [...starStage.querySelectorAll(".star-hunt-dust i")].map(grain => {
+    const rect = grain.getBoundingClientRect();
+    const dx = rect.left + rect.width / 2 - event.clientX;
+    const dy = rect.top + rect.height / 2 - event.clientY;
+    const distance = Math.hypot(dx, dy);
+    const push = Math.max(0, 1 - distance / reach);
+    return [grain, dx * push, dy * push];
+  });
+  for (const [grain, x, y] of offsets) {
+    grain.style.setProperty("--dust-push-x", `${x}px`);
+    grain.style.setProperty("--dust-push-y", `${y}px`);
+  }
 });
+starStage.addEventListener("pointerleave", () => { if (starTouch === null) resetStarTouch(); });
 for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
   starStage.addEventListener(event, (signal) => { if (signal.pointerId === starTouch) resetStarTouch(); });
 }
-starHunt.addEventListener("close", () => {
-  if (starHunt.open) return;
+function finishStarExit() {
+  clearTimeout(starExitTimer);
   starEffectRun++;
   resetStarTouch();
   disposeStarEffect?.();
   disposeStarEffect = undefined;
+  if (starStage.classList.contains("is-retiring")) {
+    starStage.classList.remove("is-retiring");
+    starHunt.prepend(starStage);
+  }
+  starHunt.classList.remove("is-retiring");
+  starHunt.inert = false;
+}
+starHunt.addEventListener("close", () => {
+  if (!starHunt.open && !starStage.classList.contains("is-retiring")) finishStarExit();
+});
+starStage.addEventListener("animationend", event => {
+  if (event.target === starStage && event.animationName === "star-particle-fade") finishStarExit();
+});
+function dismissStarHunt() {
+  if (!starHunt.open) return;
+  if (!navMotion.matches) { starHunt.close(); return; }
+  starStage.classList.add("is-retiring");
+  resetStarTouch();
+  document.body.append(starStage);
+  starHunt.close();
+  starHunt.inert = true;
+  starHunt.classList.add("is-retiring");
+  starExitTimer = window.setTimeout(finishStarExit, 1250);
+}
+starHunt.addEventListener("cancel", (event) => { event.preventDefault(); dismissStarHunt(); });
+starHunt.addEventListener("click", (event) => {
+  if (event.target === starHunt) dismissStarHunt();
+});
+starHunt.querySelector(".star-hunt-dismiss button").addEventListener("click", (event) => {
+  event.preventDefault();
+  dismissStarHunt();
 });
 async function startStarEffect(fresh) {
   if (!navMotion.matches) return;
   const run = ++starEffectRun;
   try {
-    const { mountGrainMass } = await import("../assets/grain-mass/bundle.js?v=6");
-    if (starHunt.open && run === starEffectRun && navMotion.matches) disposeStarEffect = mountGrainMass(starEffect, fresh);
+    const { mountGrainMass } = await import("../assets/grain-mass/bundle.js?v=8");
+    if (starHunt.open && run === starEffectRun && navMotion.matches) {
+      disposeStarEffect?.();
+      disposeStarEffect = mountGrainMass(starEffect, fresh);
+    }
   } catch {
     // The lightweight CSS particles remain usable if the module cannot load.
   }
 }
 const starProgress = new Set();
+const STAR_TOTAL = 2;
 function revealStar(id, showProgress = false) {
   const fresh = !starProgress.has(id);
   if (!fresh && !showProgress) return;
+  if (starStage.classList.contains("is-retiring")) finishStarExit();
   starProgress.add(id);
-  starHunt.querySelector("h2").textContent = fresh ? "Star found!" : "Star hunt";
-  starHunt.querySelector(".star-hunt-count").textContent = `${starProgress.size}/5 stars found`;
-  starHunt.querySelector(".star-hunt-stars").innerHTML = Array.from({length: 5}, (_, i) => {
+  const complete = starProgress.size >= STAR_TOTAL;
+  starHunt.querySelector("h2").textContent = complete ? "You found both stars!" : "Find the remaining star for a surprise";
+  const stars = starHunt.querySelector(".star-hunt-stars");
+  stars.setAttribute("aria-label", `${Math.min(starProgress.size, STAR_TOTAL)} of ${STAR_TOTAL} stars collected`);
+  stars.innerHTML = Array.from({length: STAR_TOTAL}, (_, i) => {
     const earned = fresh && i === starProgress.size - 1;
     const sparks = earned ? Array.from({length: 12}, (_, n) =>
       `<i style="--angle:${n * 30}deg;--spark-delay:${n % 4 * 28}ms"></i>`).join("") : "";
     return `<span class="star-hunt-star${i < starProgress.size ? " is-found" : ""}${earned ? " is-new" : ""}"><svg viewBox="0 0 44 44"><path d="m22 3 5.8 12.1L41 17l-9.5 9.5L33.8 40 22 33.6 10.2 40l2.3-13.5L3 17l13.2-1.9z"/></svg>${sparks}</span>`;
   }).join("");
+  starHunt.classList.toggle("is-complete", complete);
   starHunt.classList.toggle("is-discovery", fresh);
   if (!starHunt.open) {
     disposeStarEffect?.();
     disposeStarEffect = undefined;
     starHunt.showModal();
-    void startStarEffect(fresh);
   }
-  if (fresh) SFX.pop();
+  void startStarEffect(fresh);
+  if (fresh) SFX.firework();
 }
 tEl.addEventListener("click", () => {
   if (document.body.classList.contains("v-menu")) revealStar("clock", true);
