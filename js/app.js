@@ -404,7 +404,7 @@ function mountPegMii() {
     pegMiiHost.id = "peg-mii-root";
     pegMiiHost.className = "peg-mii-native-root";
     const shadow = pegMiiHost.attachShadow({ mode: "open" });
-    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=plaza-mouth-1"><div class="peg-mii-native-mount"></div>`;
+    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=plaza-landscape-fit"><div class="peg-mii-native-mount"></div>`;
   }
   window.__pegMiiStatus = () => {
     const status = pegMiiHost?.shadowRoot?.querySelector(".peg-mii-loading");
@@ -512,6 +512,12 @@ function zoomIn(tile, html, go, targetSelector = "") {
   if (REDUCED || busy) { go(); return; }
   busy = true;
   setBusyCursor(true);
+  const homeCover = targetSelector && document.body.classList.contains("v-menu") ? consoleDeparture() : null;
+  if (homeCover) {
+    homeCover.classList.add("feature-home-departure");
+    const selected = homeCover.querySelector(`[data-tile="${tile.dataset.tile}"]`);
+    if (selected) selected.style.visibility = "hidden";
+  }
   const z = targetSelector ? morphingClone(tile, html) : clone(html);
   Object.assign(z.style, asRect(tile.getBoundingClientRect()));
   if (z.movingMedia) z.style.borderRadius = getComputedStyle(tile).borderRadius;
@@ -531,21 +537,35 @@ function zoomIn(tile, html, go, targetSelector = "") {
     setTimeout(() => {
       const bannerImage = target?.querySelector("img, video");
       if (z.movingMedia && bannerImage) {
+        // Leave a still in the zoomer while moving the live video into the
+        // destination. This lets both layers crossfade without a blank frame.
+        const still = document.createElement("canvas");
+        const media = z.movingMedia;
+        still.width = Math.min(640, media.videoWidth || media.naturalWidth || 640);
+        still.height = Math.round(still.width * (media.videoHeight || media.naturalHeight || 360) / (media.videoWidth || media.naturalWidth || 640));
+        try { still.getContext("2d").drawImage(media, 0, 0, still.width, still.height); } catch { /* The destination still receives the media. */ }
+        Object.assign(still.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover" });
+        z.append(still);
         for (const attribute of ["alt", "role", "aria-label", "aria-hidden"]) {
           if (bannerImage.hasAttribute(attribute)) z.movingMedia.setAttribute(attribute, bannerImage.getAttribute(attribute));
           else z.movingMedia.removeAttribute(attribute);
         }
         bannerImage.replaceWith(z.movingMedia);
       }
+      document.body.classList.replace("is-feature-morphing", "is-feature-morph-complete");
       if (target) {
         observeHeroes(target);
         upgradeProjectHero(target.querySelector("video"));
       }
-      z.remove();
-      document.body.classList.replace("is-feature-morphing", "is-feature-morph-complete");
-      setTimeout(() => document.body.classList.remove("is-feature-morph-complete"), 850);
-      busy = false;
-      setBusyCursor(false);
+      z.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-in-out", fill: "forwards" });
+      homeCover?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-in-out", fill: "forwards" });
+      setTimeout(() => {
+        z.remove();
+        homeCover?.remove();
+        setTimeout(() => document.body.classList.remove("is-feature-morph-complete"), 850);
+        busy = false;
+        setBusyCursor(false);
+      }, 170);
     }, 620);
     return;
   }
@@ -702,16 +722,11 @@ function scheduleSplashSwap(projects) {
             heroVisibility?.unobserve(cell.firstElementChild);
             stopHero(cell.firstElementChild);
           }
-          // This decorative strip already has artwork; rotate to the decoded
-          // poster immediately rather than showing another loading skeleton.
-          cell.innerHTML = heroMarkup(next, { eager: true, compact: true });
-          const video = cell.querySelector("video");
-          if (video) {
-            video.removeAttribute("data-hero-pending");
-            video.poster = preview.src;
-          }
+          // The strip is decorative. Keep its swaps as stills so they never
+          // compete with the first row's video downloads.
+          preview.alt = "";
+          cell.replaceChildren(preview);
           cell.dataset.cover = next;
-          observeHeroes(cell);
           cell.classList.remove("is-swapping");
         }, 520);
       } catch { /* Leave the current artwork in place if the next one fails. */ }
@@ -731,6 +746,11 @@ function viewSplash(id) {
   document.body.className = "v-splash";
   setDockHomeControl();
   const list = inCat(id);
+  const slots = c.layout === "split" && Array.isArray(c.projectSlots) && c.projectSlots.length
+    ? c.projectSlots.slice(0, 2).map(slug => PROJECTS.find(project => project.slug === slug))
+    : list.slice(0, 2);
+  const firstRow = slots.map(project => project?.tileMedia || project?.cover).filter(Boolean);
+  const warmSources = new Set(firstRow.filter(source => loopFor(source)?.poster));
   const i = CATEGORY_ORDER.indexOf(id);
   const prev = CATEGORY_ORDER[(i + CATEGORY_ORDER.length - 1) % CATEGORY_ORDER.length];
   const next = CATEGORY_ORDER[(i + 1) % CATEGORY_ORDER.length];
@@ -738,13 +758,12 @@ function viewSplash(id) {
   /* the banner mirrors the Mii crowd — covers where they exist, name plates where they don't */
   const connection = navigator.connection;
   const lightSplash = connection?.saveData || /2g|3g/.test(connection?.effectiveType || "");
-  let lead = 0;
   let cells = list.map(p => {
     const art = p.tileMedia || p.cover;
     if (!art) return `<span class="bn bn--txt">${esc(p.title)}</span>`;
     const loop = loopFor(art);
-    const warm = loop?.poster && lead++ < 2;
-    const media = lightSplash && loop?.poster && !warm
+    const warm = warmSources.delete(art);
+    const media = loop?.poster && !warm
       ? `<img src="${esc(heroPoster(loop, true))}" alt="" loading="lazy">`
       : heroMarkup(art, { compact: true });
     return `<span class="bn" data-cover="${esc(art)}"${warm ? " data-channel-warm" : ""}>${media}</span>`;
@@ -776,6 +795,9 @@ function viewSplash(id) {
       }
     }
   });
+  // Start the grid's first row while the visitor is still on this welcome
+  // screen. render() moves these exact nodes into their tiles on Start.
+  scr.querySelectorAll("[data-channel-warm] > video").forEach(playHero);
   if (!lightSplash) scheduleSplashSwap(list);
 }
 
@@ -1470,12 +1492,16 @@ function animateArrival(route, previous) {
     const start = route.name === "grid" && previous.name === "splash";
     if (home || start) {
       scr.querySelectorAll(".grid .chan").forEach((tile, index) => {
-        riseIn(tile, {
-          duration: home ? 330 : 375,
-          delay: home ? Math.min(Math.floor(index / 2) * 37, 185) : Math.min(index * 37, 260),
-          distance: home ? 11 : 13,
-          blur: home ? 0 : 3,
-        });
+        if (start) {
+          // The welcome-page wipe ends at 650ms. Reveal each pill as the
+          // header comes into view, with no extra wait after the wipe.
+          tile.animate([
+            { opacity: 0, transform: "translateY(7px) scale(.975)", filter: "blur(6px)" },
+            { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)" },
+          ], { duration: 195, delay: 640 + index * 22, easing: settleEase, fill: "backwards" });
+        } else {
+          riseIn(tile, { duration: 330, delay: Math.min(Math.floor(index / 2) * 37, 185), distance: 11, blur: 0 });
+        }
       });
       if (start) {
         riseIn(scr.querySelector(".strip"), { duration: 330, distance: -8, scale: 1 });
@@ -1583,7 +1609,7 @@ function go(hash) {
 // layer is an inert still: never clone a running player or start a new request
 // for a hero video just to display it for the duration of the wipe.
 function consoleDeparture() {
-  if (!document.body.matches(".v-grid, .v-splash")) return null;
+  if (!document.body.matches(".v-menu, .v-grid, .v-splash")) return null;
   const tv = document.getElementById("tv");
   const replica = tv.cloneNode(true);
   const snapshots = [...replica.querySelectorAll("video")];
@@ -1626,6 +1652,23 @@ function consoleDeparture() {
 }
 
 let homeWipe;
+let channelStartWipe;
+function startChannel(hash) {
+  if (!navMotion.matches) { go(hash); return; }
+  if (channelStartWipe) return;
+  const cover = consoleDeparture();
+  go(hash);
+  if (!cover) return;
+  cover.classList.add("channel-start-departure");
+  channelStartWipe = cover;
+  const exit = cover.animate([
+    { opacity: 1, transform: "scale(1)", filter: "blur(0px)", offset: 0 },
+    { opacity: .98, transform: "scale(1.012)", filter: "blur(0px)", offset: .27 },
+    { opacity: 0, transform: "scale(1.16)", filter: "blur(11px)", offset: 1 },
+  ], { duration: 650, easing: "cubic-bezier(.45,0,.65,1)", fill: "forwards" });
+  const clean = () => { cover.remove(); channelStartWipe = null; };
+  exit.finished.then(clean, clean);
+}
 function goHome() {
   if (!navMotion.matches || lastView?.name === "menu") { go("#/"); return; }
   if (homeWipe) return;
@@ -1716,7 +1759,13 @@ document.addEventListener("click", (e) => {
     musicPostersReturnHome(300);
     return;
   }
-  if (a) { SFX.select(); go(a.getAttribute("href")); e.preventDefault(); }
+  if (a) {
+    SFX.select();
+    if (a.matches("[data-start]") && lastView?.name === "splash") {
+      startChannel(a.getAttribute("href"));
+    } else go(a.getAttribute("href"));
+    e.preventDefault();
+  }
 }, false);
 
 /* click-to-load embeds */

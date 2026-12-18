@@ -154,3 +154,17 @@
     display: block; width: 1.85rem; height: 1.85rem; max-width: none; max-height: none; object-fit: contain;
   }
 }
+
+/* Rotated phones need the compact two-panel editor, even when their CSS
+   width falls below the portrait breakpoint. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) and (pointer: coarse) {
+  .ui-base {
+    grid-template-areas: "mii tabList" "mii tabContent";
+    grid-template-columns: minmax(34%, .82fr) minmax(0, 1.18fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: .4rem;
+    gap: .5rem;
+  }
+  .ui-base > .tab-list { padding: .3rem; gap: .25rem; }
+  .ui-base > .tab-list > .tab.tab-square { min-width: 2.75rem; min-height: 2.75rem; }
+}

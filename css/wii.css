@@ -78,6 +78,15 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 -.15rem .9rem #51b8df40;
 }
 .home-departure canvas.hero-loop { position: absolute; inset: 0; display: block; }
+.v-case .feature-home-departure .tv { display: grid; }
+.feature-home-departure::after {
+  content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none;
+  background: rgba(0, 0, 0, .13);
+  animation: feature-home-dim .32s ease-out both;
+}
+@keyframes feature-home-dim { from { opacity: 0; } to { opacity: 1; } }
+.v-case .channel-start-departure .tv { display: grid; }
+.channel-start-departure { transform-origin: 50% 47%; will-change: transform, opacity, filter; }
 
 /* =============== CHANNEL GRID =============== */
 .grid {
@@ -2026,6 +2035,51 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
   .v-grid .face-label { font-size: clamp(.95rem, 4.55vw, 1.1rem); }
   .v-grid .strip-name { font-size: clamp(1.24rem, 6.25vw, 1.6rem); }
   .feature-banner { aspect-ratio: 14 / 10; }
+}
+
+/* The Plaza creator is a fixed screen, not a project document. Give its
+   landscape-phone layout its own inset instead of filling the viewport. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) and (pointer: coarse) {
+  .v-case.v-mii-creator:not(.is-plaza-gallery) .doc {
+    padding: max(.65rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right))
+      max(.65rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  }
+  .v-mii-creator:not(.is-plaza-gallery) .case--peg-mii {
+    width: min(100%, 80vw); max-width: 900px;
+  }
+  .v-mii-creator .case--peg-mii .feature-nav { margin-bottom: .35rem; }
+  .v-mii-creator .case--peg-mii .feature-icon-btn { width: 2.65rem; height: 2.65rem; }
+  .v-mii-creator .peg-mii-workspace, .v-mii-creator .peg-mii-native-root { min-height: 0; }
+  .v-mii-creator .plaza-actions { padding-top: .15rem; }
+}
+
+/* A rotated phone is wide but still short: keep the desktop proportions
+   without letting viewport-width typography or portrait rules fill the screen. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) and (pointer: coarse) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  .v-case:not(.v-genre-radio, .v-genre-paper, .v-mii-creator, .v-genre-playground) .doc {
+    padding: max(.9rem, env(safe-area-inset-top))
+      max(clamp(2rem, 6vw, 4rem), env(safe-area-inset-right))
+      3rem max(clamp(2rem, 6vw, 4rem), env(safe-area-inset-left));
+  }
+  .case--feature { width: 100%; max-width: 62rem; }
+  .feature-nav { margin: 0 0 1rem; }
+  .feature-icon-btn { width: 2.65rem; height: 2.65rem; }
+  .feature-banner { aspect-ratio: 2.35 / 1; max-height: 70svh; border-radius: 1rem; }
+  .feature-banner figcaption { left: clamp(1rem, 3vw, 2rem); right: 1rem; bottom: clamp(1rem, 3vw, 2rem); }
+  .feature-banner h1 { font-size: clamp(2rem, 4.6vw, 3.5rem); }
+  .feature-banner p { font-size: .72rem; }
+  .feature-details { margin-top: 1.4rem; gap: 1.4rem; }
+  .feature-lead { font-size: clamp(1rem, 2.1vw, 1.3rem); }
+  .feature-story > p:not(.feature-lead), .story-card p { font-size: .9rem; line-height: 1.55; }
+  .story-card h2 { font-size: 1.25rem; }
+  .media-copy > p:last-child { font-size: 1rem; }
+  .project-quick-nav { left: max(1rem, env(safe-area-inset-left)); right: max(1rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); }
+  .project-quick-btn { width: 2.8rem; height: 2.8rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) and (max-width: 1024px) and (pointer: coarse) {
+  .feature-details { grid-template-columns: minmax(0, 1.55fr) minmax(170px, .85fr); }
+  .project-media--player, .project-media--player.project-media--flipped { grid-template-columns: minmax(0, 1.55fr) minmax(170px, .75fr); }
 }
 
 /* Eclipse: only the narrow, glassy boundary mixes the two themes. */
