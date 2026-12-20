@@ -1588,7 +1588,31 @@ function riseIn(element, { delay = 0, duration = 390, distance = 11, blur = 3, s
   ], { duration, delay, easing: settleEase, fill: "backwards" });
 }
 
+let wakeStarted;
+function endWake() {
+  document.documentElement.classList.remove("console-cold", "is-waking");
+  wakeStarted = undefined;
+}
+
 function animateArrival(route, previous) {
+  const root = document.documentElement;
+  if (root.classList.contains("console-cold")) {
+    if (route.name !== "menu" || !navMotion.matches) endWake();
+    else {
+      if (wakeStarted === undefined) {
+        wakeStarted = performance.now();
+        root.classList.add("is-waking");
+        riseIn(document.getElementById("dock"), { delay: 1160, duration: 740, distance: 70, scale: 1, blur: 0 });
+        setTimeout(endWake, 1900);
+      }
+      const elapsed = performance.now() - wakeStarted;
+      scr.querySelectorAll(".grid .chan").forEach((tile, i) => {
+        const delay = Math.min(i, 11) * 95 - elapsed;
+        if (delay > -760) riseIn(tile, { delay, duration: 760, distance: 32, scale: .84, blur: 0 });
+      });
+      return;
+    }
+  }
   // No entrance on project back: the existing hero morph owns that handoff.
   if (navMotion.matches && previous) {
     const home = route.name === "menu" && previous.name !== "menu";
