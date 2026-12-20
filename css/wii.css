@@ -26,6 +26,9 @@
 *, *::before, *::after { cursor: inherit; }
 
 html, body { height: 100%; }
+/* Safari samples the root canvas around its safe areas and browser chrome. */
+html { background-color: #e2e3e5; color-scheme: light; }
+html[data-theme="dark"] { background-color: #151c21; color-scheme: dark; }
 body {
   font-family: var(--font);
   color: var(--ink);
@@ -471,7 +474,59 @@ html[data-theme="dark"] .plaza-review input { background: #18333f; color: #e5f5f
 .plaza-review [data-review-close] { width: 22px; min-height: 21px; padding: 0; font-size: 16px; line-height: 1; }
 .plaza-review [data-review-gate] button { justify-self: end; }
 .plaza-review-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: min(100%, 15rem); justify-self: center; margin: 8px auto; }
-.plaza-review-keypad button { min-height: 38px; }
+.plaza-review:has([data-review-gate]:not([hidden])) {
+  width: min(92vw, 23rem); max-height: 94dvh; overflow-y: auto;
+  overscroll-behavior: contain; color-scheme: light;
+}
+.plaza-review [data-review-gate]:not([hidden]) {
+  display: grid; gap: 10px; padding: 14px;
+}
+.plaza-review #plaza-review-code {
+  font: bold 22px/1.2 monospace; text-align: center; letter-spacing: .45em;
+  min-height: 48px; padding: 6px 0 6px .45em; box-shadow: inset 1px 1px #808080;
+}
+.plaza-review .plaza-review-keypad { width: 100%; gap: 7px; margin: 2px 0; }
+.plaza-review [data-review-gate] button {
+  justify-self: stretch; margin: 0; width: 100%; min-width: 0;
+  min-height: clamp(48px, 8dvh, 68px); font-size: 24px; font-weight: bold;
+  padding-inline: 2px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf;
+}
+.plaza-review [data-review-gate] button:active { background: #aaa; box-shadow: inset 2px 2px #777; }
+.plaza-review [data-review-gate] [data-review-key="Clear"] { font-size: 16px; }
+.plaza-review:has([data-review-queue]:not([hidden])) { width:min(95vw,44rem); max-height:90dvh; color-scheme:light; }
+.plaza-review .plaza-review-section { display:grid; grid-template-columns:1fr auto; gap:6px; padding:10px 8px 4px; }
+.plaza-review [data-review-count] { grid-area:2/1/3/-1; color:#333; }
+.plaza-review [data-review-queue] button, .plaza-review [data-review-close] {
+  min-height:44px; min-width:44px; padding-inline:8px; touch-action:manipulation;
+}
+.plaza-review [data-review-tab][aria-pressed=true] { color:white; background:navy; border-color:#404040 white white #404040; }
+.plaza-review [data-review-rows]:not(:empty) {
+  margin:0 8px; max-height:max(110px, calc(90dvh - 13rem)); overflow:auto;
+  overscroll-behavior:contain; background:white; border:2px inset #eee;
+}
+.plaza-review [data-review-rows] .plaza-review-row {
+  margin:0; padding:12px; gap:12px; border:none; border-bottom:1px dotted #878787;
+  color:#111; overflow-wrap:anywhere;
+}
+.plaza-review .plaza-review-row strong { color:navy; font-size:16px; }
+.plaza-review .plaza-review-row small { display:block; margin-top:6px; color:#555; }
+.plaza-review .plaza-review-row img { border:2px inset #ddd; width:100%; }
+.plaza-review .plaza-review-row > div:last-child { display:flex; gap:8px; }
+.plaza-review .plaza-review-row button { flex:1; font-weight:bold; }
+.plaza-review .plaza-review-row button:last-child { color:#820000; }
+.plaza-review [data-review-queue]:not([hidden]) + [data-review-status] { font-size:14px; padding:6px; }
+.plaza-review [data-review-queue]:not([hidden]) + [data-review-status]:empty::before { content:"Ready"; }
+.plaza-review:has([data-review-gate]:not([hidden])) [data-review-close] { width: 40px; height: 36px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .plaza-review:has([data-review-gate]:not([hidden])) { width: min(92vw, 36rem); }
+  .plaza-review [data-review-gate]:not([hidden]) {
+    grid-template-columns: 2fr 3fr; padding: 8px; align-content: center; align-items: center;
+  }
+  .plaza-review .plaza-review-keypad { grid-area: 1 / 2 / 4 / 3; gap: 4px; }
+  .plaza-review [data-review-gate] button { min-height: 44px; }
+  .plaza-review #plaza-review-code { font-size: 18px; letter-spacing: .2em; min-width: 0; }
+}
 .plaza-review-section { padding: 10px 8px 8px; gap: 8px; flex-wrap: wrap; }
 .plaza-review-tabs { display: flex; gap: 3px; }
 .plaza-review-section > .plaza-review-tabs { display: flex; }
@@ -2008,7 +2063,7 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
   .peg-mii-finish-copy > p:not(.peg-mii-kicker) { font-size: .98rem; line-height: 1.55; }
   .peg-mii-finish-actions { display: grid; grid-template-columns: 1fr; }
   .peg-mii-action { width: 100%; min-height: 3.3rem; }
-  .case-bar > [data-home], .feature-nav [data-home] { display: none; }
+  .case-bar > [data-home], .feature-nav .feature-nav-actions [data-home] { display: none; }
   .contact-email { grid-template-columns: 1fr; gap: .6rem; }
   .ov:has(#contact-body) { align-items: end; padding: max(.75rem, env(safe-area-inset-top)) 1rem max(.9rem, env(safe-area-inset-bottom)); }
   .ov:has(#contact-body) .ov-panel { width: min(100%, 31rem); max-height: min(76svh, 39rem); padding: 1.15rem 1.1rem max(1.25rem, env(safe-area-inset-bottom)); border-radius: 1.45rem; overscroll-behavior: contain; }
@@ -2082,7 +2137,85 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
   .project-media--player, .project-media--player.project-media--flipped { grid-template-columns: minmax(0, 1.55fr) minmax(170px, .75fr); }
 }
 
+/* Plaza portrait showcase */
+.plaza-gallery, .plaza-dialog.plaza-detail {
+  border: 2px solid #72c8e6; border-radius: 1.65rem;
+  box-shadow: inset 0 2px 1px #ffffff55, 0 12px 30px #08192520;
+}
+.plaza-gallery .plaza-lineup-header { border-radius: 1.1rem; }
+html[data-theme] .plaza-gallery .plaza-grid {
+  background: none; gap: clamp(.45rem, 2vw, 1.25rem); margin-bottom: .25rem;
+}
+.plaza-grid .plaza-card {
+  min-width: 0; min-height: 0; grid-template-rows: auto auto;
+  align-content: start; padding: 1rem .35rem .8rem; gap: .8rem;
+  border-radius: 1.2rem; border: 1px solid #73bfdf66;
+  background: radial-gradient(ellipse at 50% 35%, #a6e5ff59, transparent 68%), #62bbdd14;
+  box-shadow: inset 0 2px 1px #ffffff38, 0 4px 10px #1232450c;
+  -webkit-tap-highlight-color: transparent;
+}
+.plaza-grid .plaza-card :is(img[src], svg), .plaza-detail [data-plaza-detail-content] :is(img, svg) {
+  width: min(84%, 9rem); height: auto; aspect-ratio: 1; object-fit: cover;
+  border-radius: 50%; margin: 0 auto; background: #e4f2f7;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #73cdeb80, 0 6px 12px #153b5026;
+  filter: none;
+}
+.plaza-grid .plaza-card strong { max-width: 100%; line-height: 1.2; }
+.plaza-detail [data-plaza-detail-content] :is(img, svg) {
+  width: min(70%, 14rem, 37dvh); margin: .6rem auto 1rem;
+}
+.plaza-detail h2 { overflow-wrap: anywhere; line-height: 1.15; }
+.plaza-detail::backdrop { background: #0b202c99; backdrop-filter: blur(4px); }
+@media (prefers-reduced-motion: no-preference) {
+  .plaza-gallery:not([hidden]) .plaza-lineup-header { animation: plaza-arrive .34s ease-out backwards; }
+  .plaza-grid .plaza-card {
+    animation: plaza-seat .38s cubic-bezier(.2,.75,.25,1) min(480ms, calc(60ms + var(--seat, 0) * 45ms)) backwards;
+    transition: background-color .2s, box-shadow .2s, scale .16s;
+  }
+  .plaza-grid .plaza-card:active { scale: .96; }
+  .plaza-detail[open], .v-mii-creator .peg-mii-loading-shell:not([hidden]) { animation: plaza-arrive .25s ease-out; }
+  .plaza-detail[open]::backdrop { animation: plaza-veil .22s ease-out; }
+  .plaza-detail[open] [data-plaza-detail-content] > :first-child { animation: plaza-seat .36s ease-out backwards; }
+  .plaza-detail[open] :is(h2,p,.plaza-detail-close) { animation: plaza-arrive .24s ease-out .12s backwards; }
+  @keyframes plaza-veil { from { opacity: 0; } }
+  @keyframes plaza-seat {
+    from { opacity: 0; transform: translateY(14px) scale(.88); filter: blur(3px); }
+    70% { opacity: 1; transform: translateY(-2px) scale(1.025); filter: none; }
+    to { transform: none; }
+  }
+}
 /* Eclipse: only the narrow, glassy boundary mixes the two themes. */
+[data-plaza-dialog] {
+  width: min(91vw, 25rem); padding: 1.15rem; border-radius: 1.65rem;
+  box-shadow: inset 0 2px 1px #ffffff66, 0 14px 40px #08192555;
+  max-height: 91dvh;
+}
+[data-plaza-dialog]::backdrop { background: #0b202c99; backdrop-filter: blur(4px); }
+[data-plaza-form] h2 { text-align: center; font-size: 1.45rem; letter-spacing: -.035em; }
+.plaza-portrait {
+  display: grid; place-items: center; margin: .7rem 0; border-radius: 1rem;
+  background: radial-gradient(ellipse at center bottom, #a9e4fa66, transparent 72%), #63badd19;
+  border: 1px solid #66bbdd55;
+}
+.plaza-portrait .plaza-preview {
+  width: clamp(84px, 16dvh, 132px); height: auto; aspect-ratio: 1;
+  object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 4px 10px #153b5026;
+}
+[data-plaza-form] > p { text-align: center; font-size: .9rem; line-height: 1.4; text-wrap: balance; }
+[data-plaza-form] .peg-mii-field { gap: .25rem; margin-top: .75rem; }
+[data-plaza-form] b { display: flex; justify-content: space-between; align-items: baseline; }
+[data-plaza-form] b span { color: inherit; opacity: .8; font-weight: 500; }
+[data-plaza-form] .peg-mii-field input { font-size: 16px; min-height: 44px; padding: .55rem .8rem; }
+[data-plaza-form] input:disabled { opacity: .5; }
+.plaza-anon { display: flex; align-items: center; gap: .55rem; min-height: 40px; font-size: .91rem; }
+.plaza-anon input { width: 20px; height: 20px; accent-color: #198bb7; }
+[data-plaza-form] .peg-mii-finish-actions { display: grid; grid-template-columns: 2fr 3fr; gap: .55rem; }
+[data-plaza-form] .peg-mii-action { min-height: 46px; padding: .45rem; font-size: .94rem; }
+.plaza-receipt { margin: .7rem auto; text-align: center; padding: .6rem; background: #57c6ea24; border-radius: 1rem; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-plaza-dialog][open], .plaza-receipt:not([hidden]) { animation: plaza-arrive .24s ease-out; }
+  @keyframes plaza-arrive { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+}
 @property --night-level {
   syntax: "<percentage>";
   inherits: true;

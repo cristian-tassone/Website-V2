@@ -857,12 +857,9 @@ function viewGenrePlayground(mode, warming = false) {
   doc.innerHTML = `
     <article class="case${mode === "version-2" ? " case--bookshelf" : mode === "version-3" || mode === "version-4" ? " case--paper" : ""}">
       <nav class="feature-nav" aria-label="Radio Player navigation">
-        <a class="feature-icon-btn" href="#/genre-playground" aria-label="Back to Radio Player">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
-        </a>
+        <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
         <div class="feature-nav-actions">
           <button class="feature-icon-btn feature-theme-btn" type="button" data-theme-toggle aria-label="enable dark mode">${THEME_ICON}</button>
-          <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
         </div>
       </nav>
       ${mode === "version-1"
@@ -927,9 +924,7 @@ function viewMiiCreator(openGallery = false) {
   doc.innerHTML = `
     <article class="case case--feature case--peg-mii" style="--acc:${CATEGORIES.wave.accent};--g1:${CATEGORIES.wave.g1};--g2:${CATEGORIES.wave.g2}">
       <nav class="feature-nav" aria-label="The Plaza navigation">
-        <a class="feature-icon-btn" href="#/wave" aria-label="Back to The Plaza">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg>
-        </a>
+        <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
         <div class="plaza-switch" data-plaza-switch data-view="${openGallery ? "lineup" : "creator"}" role="group" aria-label="Plaza views">
           <button type="button" data-plaza-back aria-label="Creator" aria-controls="plaza-creator-view" aria-pressed="${!openGallery}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 11-11-3.5-3.5-11 11L4 20Zm9-12 3.5 3.5"/></svg><span>Creator</span>
@@ -940,7 +935,6 @@ function viewMiiCreator(openGallery = false) {
         </div>
         <div class="feature-nav-actions">
           <button class="feature-icon-btn feature-theme-btn" type="button" data-theme-toggle aria-label="enable dark mode">${THEME_ICON}</button>
-          <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
         </div>
       </nav>
       <div id="plaza-creator-view" class="peg-mii-loading-shell" ${openGallery ? "hidden" : ""}>
@@ -962,10 +956,11 @@ function viewMiiCreator(openGallery = false) {
             <svg viewBox="0 0 28 30" role="img" aria-label="Star three" data-review-star="2"><path d="M14 1c1 9 3 11 13 14-10 2-12 5-13 14C12 20 10 17 1 15 10 12 12 10 14 1Z"/></svg>
           </span>
         </header>
+        <div class="plaza-receipt" role="status" hidden></div>
         <p data-plaza-gallery-status role="status">${connected ? "" : "A sample lineup for Tinker. Nothing here is public."}</p>
         <div class="plaza-grid" data-plaza-grid>
           ${connected ? "" : ["Sunny", "Scout", "Milo", "Jules", "Rory", "Kai"].map((name, i) => `
-            <button type="button" class="plaza-card" data-plaza-card="${i}">
+            <button type="button" class="plaza-card" data-plaza-card="${i}" style="--seat:${i}">
               ${plazaSample(i)}<strong>${name}</strong>
             </button>`).join("")}
         </div>
@@ -973,26 +968,20 @@ function viewMiiCreator(openGallery = false) {
       </section>
       <dialog class="plaza-dialog" data-plaza-dialog aria-labelledby="plaza-dialog-title">
         <form method="dialog" data-plaza-form>
-            <h2 id="plaza-dialog-title" tabindex="-1" autofocus>Preview your character</h2>
-            <p>${connected ? "Nothing is posted yet. If approved, your character and any name or note you include will appear in the Plaza." : "This is a Tinker preview. Nothing will be posted or sent."}</p>
-            <img class="plaza-preview" data-plaza-image alt="Your character preview">
-            <label class="peg-mii-field">Name your character <span>optional</span>
+            <h2 id="plaza-dialog-title" tabindex="-1" autofocus>Join the Plaza</h2>
+            <div class="plaza-portrait"><img class="plaza-preview" data-plaza-image alt="Your character preview"></div>
+            <p>${connected ? "Everyone can see your character and any name or note you add." : "Preview only. Nothing will be posted."}</p>
+            <label class="peg-mii-field"><b>Character name <span>Optional</span></b>
               <input data-peg-mii-name type="text" maxlength="32" autocomplete="off" placeholder="Anonymous">
             </label>
-            <label class="peg-mii-field">Note <span>optional</span>
+            <label class="peg-mii-field"><b>Note <span>Optional</span></b>
               <input data-peg-mii-speech type="text" maxlength="110" autocomplete="off" placeholder="Say something memorable">
             </label>
-            <label><input type="checkbox" data-plaza-anonymous> Post anonymously</label>
+            <label class="plaza-anon"><input type="checkbox" data-plaza-anonymous> Post anonymously</label>
             <p data-plaza-form-status role="status" hidden></p>
             <div class="peg-mii-finish-actions"><button class="peg-mii-action" value="cancel">Cancel</button>
-              <button class="peg-mii-action peg-mii-action--primary" value="submit">Submit for review</button></div>
+              <button class="peg-mii-action peg-mii-action--primary" value="submit">${connected ? "Add to Plaza" : "Try preview"}</button></div>
         </form>
-        <div data-plaza-result hidden>
-          <h2>Test submission complete</h2>
-          <p>On the live version it would be pending review. Nothing was sent.</p>
-          <div class="peg-mii-finish-actions"><button class="peg-mii-action" type="button" data-plaza-close>Back to Creator</button>
-            <button class="peg-mii-action peg-mii-action--primary" type="button" data-plaza-browse>Visit the Plaza</button></div>
-        </div>
       </dialog>
       <dialog class="plaza-dialog plaza-detail" data-plaza-detail aria-labelledby="plaza-detail-title">
         <div data-plaza-detail-content tabindex="-1" autofocus></div>
@@ -1001,11 +990,9 @@ function viewMiiCreator(openGallery = false) {
       <dialog class="plaza-review" data-plaza-review aria-labelledby="plaza-review-title">
         <div class="plaza-review-bar"><span class="plaza-review-emblem" aria-hidden="true">▣</span><h2 id="plaza-review-title">Plaza Review</h2><button type="button" data-review-close aria-label="Close review">×</button></div>
         <form data-review-gate>
-          <p>Enter the eight-digit code to review new arrivals.</p>
-          <label for="plaza-review-code">Access code</label>
+          <label for="plaza-review-code">Enter your 8-digit PIN</label>
           <input id="plaza-review-code" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" data-review-password autocomplete="off" required>
           <div class="plaza-review-keypad" aria-label="Number keypad">${[1,2,3,4,5,6,7,8,9,"Clear",0,"⌫"].map(key => `<button type="button" data-review-key="${key}">${key}</button>`).join("")}</div>
-          <button type="submit">Open review queue</button>
         </form>
         <div data-review-queue hidden><div class="plaza-review-section"><div class="plaza-review-tabs"><button type="button" data-review-tab="pending" aria-pressed="true">Pending</button><button type="button" data-review-tab="approved" aria-pressed="false">View all</button></div><span data-review-count></span><button type="button" data-review-refresh>Refresh</button></div><div data-review-rows></div></div>
         <p data-review-status role="status"></p>
@@ -1036,7 +1023,7 @@ function viewMiiCreator(openGallery = false) {
     if (connected) {
       submit.disabled = cancel.disabled = true;
       status.hidden = false;
-      status.textContent = "Sending for review…";
+      status.textContent = "Adding to the Plaza…";
       try {
         await window.Plaza.submit({
           screenshot: dialog.querySelector("[data-plaza-image]").src,
@@ -1050,18 +1037,17 @@ function viewMiiCreator(openGallery = false) {
         return;
       } finally {
         submit.disabled = cancel.disabled = false;
-        if (status.textContent === "Sending for review…") status.hidden = true;
+        if (status.textContent === "Adding to the Plaza…") status.hidden = true;
       }
     }
     if (!dialog.isConnected) return;
-    form.hidden = true;
-    const result = dialog.querySelector("[data-plaza-result]");
-    result.hidden = false;
-    result.querySelector("h2").textContent = connected ? "Thanks! Pending review" : "Test submission complete";
-    result.querySelector("p").textContent = connected
-      ? "Your character will appear in the Plaza if approved."
-      : `${anonymous ? "Anonymous submission." : "On the live version this would be pending review."} Nothing was sent.`;
-    result.querySelector("button").focus();
+    dialog.close();
+    doc.querySelector("[data-plaza-switch] [data-plaza-browse]").click();
+    const receipt = doc.querySelector(".plaza-receipt");
+    receipt.hidden = false;
+    receipt.textContent = connected ? "✓  Character saved. Welcome to the Plaza!" : "Preview complete. Nothing was posted.";
+    clearTimeout(receipt.dismissTimer);
+    receipt.dismissTimer = setTimeout(() => { receipt.hidden = true; }, 4000);
   });
 }
 
@@ -1079,16 +1065,28 @@ function setupPlazaReview(dialog, stars) {
     taps = Number(star.dataset.reviewStar) === taps ? taps + 1 : Number(star.dataset.reviewStar) === 0 ? 1 : 0;
     if (taps !== 3) return;
     taps = 0;
+    password.readOnly = matchMedia("(pointer: coarse)").matches;
     dialog.showModal();
-    dialog.querySelector("[data-review-password]").focus();
+    if (!password.readOnly) password.focus({ preventScroll: true });
   }));
   const password = dialog.querySelector("[data-review-password]");
+  gate.querySelector('[data-review-key="⌫"]').setAttribute("aria-label", "Delete last digit");
+  let refreshId = 0;
+  const checkPin = () => {
+    status.textContent = "";
+    password.value = password.value.replace(/\D/g, "");
+    if (password.value.length === 8) gate.requestSubmit();
+  };
+  password.addEventListener("input", checkPin);
   dialog.querySelectorAll("[data-review-key]").forEach((key) => key.addEventListener("click", () => {
     const value = key.dataset.reviewKey;
+    status.textContent = "";
     password.value = value === "Clear" ? "" : value === "⌫" ? password.value.slice(0, -1) : (password.value + value).slice(0, 8);
+    checkPin();
   }));
   dialog.querySelector("[data-review-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
+    ++refreshId;
     gate.hidden = false;
     queue.hidden = true;
     gate.reset();
@@ -1100,19 +1098,25 @@ function setupPlazaReview(dialog, stars) {
   gate.addEventListener("submit", (event) => {
     event.preventDefault();
     if (gate.querySelector("input").value !== "90228428") {
+      password.value = "";
       status.textContent = "That code isn’t right. Try again.";
       return;
     }
     gate.hidden = true;
     queue.hidden = false;
+    password.value = "";
+    queue.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
     status.textContent = "";
     void refresh();
   });
   const refresh = async () => {
+    const id = ++refreshId;
+    queue.querySelector("[data-review-count]").textContent = "";
     status.textContent = "Loading characters…";
     rows.replaceChildren();
     try {
       const entries = activeTab === "pending" ? await window.Plaza.pending() : await window.Plaza.approved();
+      if (id !== refreshId) return;
       dialog.querySelector("[data-review-count]").textContent = entries.length + (activeTab === "pending" ? " pending" : " approved");
       for (const entry of entries) {
         const row = document.createElement("div");
@@ -1126,6 +1130,9 @@ function setupPlazaReview(dialog, stars) {
         const note = document.createElement("p");
         note.textContent = entry.note || "No note";
         info.append(name, note);
+        const date = document.createElement("small");
+        date.textContent = new Date(entry.created_at).toLocaleString("en-AU", {dateStyle:"medium", timeStyle:"short"});
+        info.append(date);
         const actions = document.createElement("div");
         const actionList = activeTab === "pending" ? [["Approve", "approved"], ["Decline", "rejected"]] : [["Hide", "hide"], ["Delete", "delete"]];
         for (const [label, value] of actionList) {
@@ -1140,6 +1147,7 @@ function setupPlazaReview(dialog, stars) {
               if (value === "hide") await window.Plaza.hide(entry.id);
               else if (value === "delete") await window.Plaza.remove(entry.id);
               else await window.Plaza.review(entry.id, value);
+              if (id !== refreshId) return;
               row.remove();
               status.textContent = ({ approved: "Character added to the lineup.", rejected: "Character declined.", hide: "Character hidden from the lineup.", delete: "Character permanently deleted." })[value];
               const count = dialog.querySelector("[data-review-count]");
@@ -1157,6 +1165,7 @@ function setupPlazaReview(dialog, stars) {
       }
       status.textContent = entries.length ? "" : activeTab === "pending" ? "No characters waiting." : "No approved characters.";
     } catch (error) {
+      if (id !== refreshId) return;
       status.textContent = error.message;
     }
   };
@@ -1180,8 +1189,9 @@ async function loadPlazaGallery(gallery, offset = 0) {
   status.textContent = "Loading the Plaza…";
   try {
     const { entries, next } = await window.Plaza.list(offset);
-    for (const entry of entries) {
+    for (const [seat, entry] of entries.entries()) {
       const card = document.createElement("button");
+      card.style.setProperty("--seat", seat);
       card.type = "button";
       card.className = "plaza-card";
       card.dataset.plazaCard = entry.id;
@@ -1810,7 +1820,6 @@ document.addEventListener("click", (event) => {
       dialog.querySelector("[data-plaza-image]").src = screenshot;
       dialog.querySelector("[data-plaza-form-status]").hidden = true;
       dialog.querySelector("[data-plaza-form]").hidden = false;
-      dialog.querySelector("[data-plaza-result]").hidden = true;
       dialog.showModal();
     } else if (plazaButton.hasAttribute("data-plaza-close")) {
       dialog.close();
