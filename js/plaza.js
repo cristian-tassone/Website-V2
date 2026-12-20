@@ -65,15 +65,15 @@
         body: JSON.stringify({ screenshot, nickname: anonymous ? null : nickname.trim() || null, note: note.trim() || null }),
       });
     },
-    async list(offset = 0) {
+    async list(offset = 0, count = pageSize) {
       const query = new URLSearchParams({
         select: "id,nickname,note,screenshot,created_at",
         order: "created_at.desc,id.desc",
-        limit: String(pageSize + 1),
+        limit: String(count + 1),
         offset: String(offset),
       });
       const rows = await (await request("?" + query)).json();
-      return { entries: rows.slice(0, pageSize).filter((row) => isScreenshot(row.screenshot)), next: rows.length > pageSize ? offset + pageSize : null };
+      return { entries: rows.slice(0, count).filter((row) => isScreenshot(row.screenshot)), next: rows.length > count ? offset + count : null };
     },
   });
   async function protectedAction(name, id) {

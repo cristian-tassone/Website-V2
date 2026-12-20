@@ -139,7 +139,6 @@
     color: var(--btn-ink);
     transition: transform .12s ease, box-shadow .12s ease;
   }
-  .gloss:active { transform: translateY(1px) scale(.98); box-shadow: 0 1px 3px var(--shadow), inset 0 2px 6px var(--shadow); }
   @media (hover: hover) {
     .gloss:hover { box-shadow: 0 3px 8px var(--shadow), 0 0 0 2px var(--rim); }
   }
@@ -613,6 +612,7 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
+  <script defer src="../../js/press.js?v=1"></script>
 </head>
 <body>
 <div class="radio" id="radio">
@@ -1736,6 +1736,17 @@
   // Small hook for manual testing in the console; harmless in production.
   var entrancePlayed = false;
   window.__pocketRadio = {
+    previewCovers: function () {
+      // Standalone SVG images keep each cover's gradient IDs and motion isolated.
+      const motion = Array.from(document.querySelectorAll("style"))
+        .flatMap(style => Array.from(style.sheet.cssRules))
+        .filter(rule => rule.name?.startsWith("an-"))
+        .map(rule => rule.cssText).join("\n");
+      const css = "<style>.fb{transform-box:fill-box;transform-origin:center}.vb{transform-box:view-box}" +
+        motion + "@media(prefers-reduced-motion:reduce){.an{animation:none!important}}</style>";
+      return STATIONS.map(s => "data:image/svg+xml;charset=utf-8," +
+        encodeURIComponent(ART[s.art]().replace(">", ">" + css)));
+    },
     playEntrance: function () {
       if (entrancePlayed || reduceMotion.matches) return;
       entrancePlayed = true;

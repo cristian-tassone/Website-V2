@@ -65,7 +65,7 @@ const CATEGORIES = {
 CATEGORIES["genre-playground"] = { label: "Radio Player", tagline: "", g1: "#bd9df3", g2: "#6942a5", accent: "#8858c8", icon: '<rect x="2.5" y="8" width="19" height="12.5" rx="2.6"/><path d="M5.5 8 15 3m-.8 9.5a1.65 1.65 0 0 1 3.3 0c0 1.25-1.65 1.5-1.65 2.65"/><circle cx="8" cy="14.25" r="2.4"/><circle cx="15.85" cy="17.6" r=".75" fill="currentColor" stroke="none"/>' };
 const CATEGORY_ORDER = ["music", "video", "software", "sport", "data", "university", "gameface", "design", "wave", "genre-playground", "about"];
 const CHANNEL_PROJECT_ORDER = {
-  music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "music-distribution", "lyric-synchronisation", "acoustic-sessions", "song-second-life", "movie-score", "genre-composition", "tri6production"],
+  music: ["xaxtl", "nastrokid", "khaled-rohaim", "ai-reimagined", "music-distribution", "lyric-synchronisation", "acoustic-sessions", "song-second-life", "movie-score", "genre-composition", "tri6production", "xaxtl-2"],
   design: ["cover-art", "local-footy-hub-graphics", "map-posters", "music-posters", "visualisers"],
   sport: ["local-footy-hub", "sport-filming", "mpfnl-footy-show", "grand-final-coverage", "commentary-support", "multi-sport-experience"],
   software: ["scorebug", "dreamteam", "c95-exchange", "gf-studio", "footyarch", "stat-deck", "pound-for-pound-website", "live-ladder", "how2win-analyser", "portfolio"],
@@ -144,6 +144,39 @@ const PROJECTS = [
       { type: "media", kind: "image", url: "assets/music-distribution-image-3.png", text: "Screenshot of the distribution software" },
       { type: "story", title: "Spotify for Artists", text: "I use Spotify for Artists to monitor the performance of my releases and gain a better understanding of my audience. The platform gives me access to a range of data, including streams, listeners, followers, saves, playlist additions and audience demographics. I particularly enjoy looking at where in the world people are listening, how they’re discovering my music and how individual releases perform over time. Given my interest in data and statistics, it’s another aspect of releasing music that I genuinely enjoy." },
       { type: "media", kind: "image", url: "assets/music-distribution-image-5.jpg", text: "Spotify for Artists app! Where I can see my listening data" },
+    ],
+  },
+  {
+    slug: "xaxtl-2",
+    hidden: true,
+    draftOnly: true,
+    title: "Xaxtl 2",
+    tileTitle: "Xaxtl 2",
+    category: "music",
+    year: "2020–present",
+    client: "Personal",
+    role: "Artist · Producer · Audio Engineer",
+    context: "My personal music project and creative outlet for experimenting with sound.",
+    body: ["XAXTL is the artist name I release my own music under. It's an opportunity for me to explore different production styles, experiment with sounds and make music without having to conform to a particular brief or creative direction."],
+    pageModules: [
+      { type: "overview" },
+      { type: "story", title: "Thirty seconds", text: "In 2021, an unreleased Juice WRLD song leaked online. I listened to about 30 seconds of it and immediately knew that was the kind of music I wanted to make. That song would eventually be officially released as Party By Myself. I was particularly fascinated by the way Juice WRLD's vocals were mixed and processed, the beautiful reverbs and the sense of space they created. No other song has had as much influence on the music I make today." },
+      { type: "media", kind: "spotify", url: "https://open.spotify.com/track/0rAXLQ7JgPek5Wll0AXBMb", text: "Probably the single biggest influence on the music I make." },
+      { type: "story", title: "Musical inspiration", text: "One of my biggest inspirations as a music producer is Rex Kudo. I've always been drawn to his sound selection and production style, particularly his slower, atmospheric instrumentals. A lot of the time when I'm listening to music, I find myself paying more attention to what's happening behind the vocals than the vocals themselves, picking apart individual instruments, listening to how they're processed and thinking about how I could achieve something similar in my own productions." },
+      { type: "media", kind: "spotify", url: "https://open.spotify.com/track/3ATYEwUKUDn6IotwlfVaSl", text: "An example of the instrumentation and production style that inspires me." },
+      { type: "story", title: "Putting inspiration into practice", text: "That influence is particularly prevalent throughout my work with Nastrokid. I've spent countless hours experimenting with vocal processing, reverb, delay and automation to achieve that same sense of space and atmosphere. Outros are one of my favourite places to experiment with these techniques, as they give me a little more creative freedom to manipulate the vocals and instrumental. The following two songs are particularly good examples of this." },
+      { type: "media", kind: "spotify", url: "https://open.spotify.com/track/4d8H8FNBlt51FkKUMQuyDu", text: "Listen to the vocal processing towards the end of Doubts." },
+      { type: "media", kind: "spotify", url: "https://open.spotify.com/track/4kE8oUPFehsarvPh8SpKaG", text: "Another example of that influence, particularly in the outro." },
+      { type: "story", title: "Less is more", text: "One of my favourite challenges as a producer is making instrumentals without drums. Keeping a track interesting from start to finish is one of the harder aspects of producing music, and one of the easiest ways to introduce variation is to bring drums in and out. Removing that option forces me to get a little more creative with my arrangements, manipulating samples, automating effects and finding other ways to maintain the listener's interest." },
+      { type: "media", kind: "spotify", url: "https://open.spotify.com/track/50xi6cuD8vtd0XEII03SQc", text: "Who needs drums anyway?" },
+      { type: "media", kind: "spotify", url: "https://open.spotify.com/track/5K1C6u10mMXZF0O23DBBnN", text: "Another example of keeping an instrumental interesting without drums." },
+      { type: "story", title: "My creative process", text: "Most of my ideas start with me opening Logic Pro and playing around with different software instruments. I'll usually find a sound I like and start building around it, layering instruments and incorporating samples until something begins to take shape. I particularly enjoy experimenting with how different sounds interact with one another, often spending just as much time manipulating a sound as I do writing the music itself." },
+      { type: "media", kind: "image", url: "assets/xaxtl-image-4.png", text: "A look inside one of my Logic Pro sessions." },
+      { type: "gallery", items: [
+        { src: "assets/xaxtl-gallery-7-1.jpg", context: "Logic session" },
+        { src: "assets/xaxtl-gallery-7-2.jpg", context: "Logic session" },
+        { src: "assets/xaxtl-gallery-7-4.png", context: "In the studio" },
+      ] },
     ],
   },
   {

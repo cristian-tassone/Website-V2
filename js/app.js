@@ -798,7 +798,60 @@ function viewSplash(id) {
   // Start the grid's first row while the visitor is still on this welcome
   // screen. render() moves these exact nodes into their tiles on Start.
   scr.querySelectorAll("[data-channel-warm] > video").forEach(playHero);
-  if (!lightSplash) scheduleSplashSwap(list);
+  if (id === "wave") showPlazaCrowd(scr.querySelector(".splash-banner"));
+  else if (!lightSplash) scheduleSplashSwap(list);
+}
+
+async function showPlazaCrowd(strip) {
+  const seats = Array.from({ length: 5 }, (_, i) => {
+    const seat = document.createElement("button");
+    seat.type = "button";
+    seat.className = "plaza-jumper";
+    seat.style.setProperty("--seat", i);
+    seat.setAttribute("aria-label", "Make character " + (i + 1) + " jump");
+    seat.innerHTML = `<span class="crowd-rise"><span class="crowd-hop"><span class="crowd-face">${plazaSample(i)}</span></span></span>`;
+    const hop = seat.querySelector(".crowd-hop");
+    let jump;
+    seat.onclick = () => {
+      if (REDUCED) return;
+      jump?.cancel();
+      jump = hop.animate([
+        { transform: "none" },
+        { transform: "translateY(4%) scaleY(.92)", offset: .17 },
+        { transform: "translateY(-10%)", offset: .48 },
+        { transform: "scaleY(.95)", offset: .83 },
+        { transform: "none" }
+      ], { duration: 500, easing: "ease-in-out" });
+    };
+    return seat;
+  });
+  strip.setAttribute("aria-busy", "true");
+  strip.replaceChildren(...seats.map(() => {
+    const skeleton = document.createElement("span");
+    skeleton.className = "photo-skeleton";
+    skeleton.setAttribute("aria-hidden", "true");
+    return skeleton;
+  }));
+  try {
+    if (!window.Plaza?.enabled) return;
+    const { entries } = await window.Plaza.list(0, seats.length);
+    if (!strip.isConnected) return;
+    await Promise.allSettled(entries.slice(0, seats.length).map(async ({ screenshot, nickname }, i) => {
+      const portrait = new Image();
+      portrait.alt = "";
+      portrait.src = screenshot;
+      await portrait.decode();
+      seats[i].querySelector(".crowd-face").replaceChildren(portrait);
+      if (nickname) seats[i].setAttribute("aria-label", "Make " + nickname + " jump");
+    }));
+  } catch {
+    // The sample cast keeps the welcome screen interactive offline.
+  } finally {
+    if (strip.isConnected) {
+      strip.replaceChildren(...seats);
+      strip.removeAttribute("aria-busy");
+    }
+  }
 }
 
 function viewGrid(id) {
@@ -834,6 +887,48 @@ function viewGrid(id) {
    embedded creator directly, rather than another grid of portfolio tiles. */
 let disposeGenrePlayground;
 let warmRadioFrame;
+function showRadioCovers(frame) {
+  const strip = scr.querySelector('.splash[data-channel="genre-playground"] .splash-banner');
+  if (!strip || frame !== warmRadioFrame) return;
+  const covers = frame.contentWindow.__pocketRadio?.previewCovers();
+  if (!covers?.length) return;
+  const cells = covers.splice(0, matchMedia("(max-width: 720px)").matches ? 4 : 6).map(src => {
+    const cell = document.createElement("span");
+    cell.className = "bn";
+    const image = new Image();
+    image.alt = "";
+    image.src = src;
+    cell.append(image);
+    return cell;
+  });
+  strip.replaceChildren(...cells);
+  if (REDUCED || !covers.length) return;
+  let last = -1;
+  const swap = async () => {
+    if (!strip.isConnected || frame !== warmRadioFrame) return;
+    const index = (last + 1 + Math.floor(Math.random() * (cells.length - 1))) % cells.length;
+    last = index;
+    const cell = cells[index];
+    const previous = cell.firstElementChild;
+    const next = new Image();
+    next.alt = "";
+    next.src = covers.shift();
+    try {
+      await next.decode();
+      if (!strip.isConnected || frame !== warmRadioFrame) return;
+      Object.assign(next.style, { position: "absolute", inset: "0" });
+      cell.append(next);
+      await next.animate([{opacity:0}, {opacity:1}], {duration:500}).finished;
+      previous.remove();
+      covers.push(previous.src);
+    } catch {
+      next.remove();
+      covers.push(next.src);
+    }
+    if (strip.isConnected && frame === warmRadioFrame) splashSwapTimer = setTimeout(swap, 1500);
+  };
+  splashSwapTimer = setTimeout(swap, 1600);
+}
 function viewGenrePlayground(mode, warming = false) {
   if (!warming && mode === "version-4" && warmRadioFrame?.isConnected) {
     document.title = "Radio Player — Cristian Tassone";
@@ -864,12 +959,15 @@ function viewGenrePlayground(mode, warming = false) {
       </nav>
       ${mode === "version-1"
         ? '<div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>'
-        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=33${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
+        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=35${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
         : mode === "version-3" ? '<div class="paper-stage"></div>' : '<div class="bookshelf-stage"></div>'}
     </article>`;
   if (mode === "version-4") {
     const frame = doc.querySelector(".genre-radio-frame");
-    if (warming) warmRadioFrame = frame;
+    if (warming) {
+      warmRadioFrame = frame;
+      frame.addEventListener("load", () => showRadioCovers(frame), { once: true });
+    }
     const syncTheme = () => {
       if (frame.contentDocument) frame.contentDocument.documentElement.dataset.theme =
         document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -950,11 +1048,9 @@ function viewMiiCreator(openGallery = false) {
       <section id="plaza-lineup-view" class="plaza-gallery" data-plaza-gallery aria-labelledby="plaza-lineup-title" ${openGallery ? "" : "hidden"}>
         <header class="plaza-lineup-header">
           <h1 id="plaza-lineup-title">The Plaza</h1>
-          <span class="plaza-lineup-sparkles" aria-label="Three stars">
-            <svg viewBox="0 0 56 60" role="img" aria-label="Star one" data-review-star="0"><path d="M28 2c2 18 7 23 25 27-18 3-23 8-25 29C26 37 21 32 3 29 21 25 26 20 28 2Z"/></svg>
-            <svg viewBox="0 0 28 30" role="img" aria-label="Star two" data-review-star="1"><path d="M14 1c1 9 3 11 13 14-10 2-12 5-13 14C12 20 10 17 1 15 10 12 12 10 14 1Z"/></svg>
-            <svg viewBox="0 0 28 30" role="img" aria-label="Star three" data-review-star="2"><path d="M14 1c1 9 3 11 13 14-10 2-12 5-13 14C12 20 10 17 1 15 10 12 12 10 14 1Z"/></svg>
-          </span>
+          <button type="button" class="plaza-lineup-sparkles" aria-label="Open Plaza PIN pad">
+            <svg viewBox="0 0 56 60" aria-hidden="true"><path d="M28 2c2 18 7 23 25 27-18 3-23 8-25 29C26 37 21 32 3 29 21 25 26 20 28 2Z"/></svg>
+          </button>
         </header>
         <div class="plaza-receipt" role="status" hidden></div>
         <p data-plaza-gallery-status role="status">${connected ? "" : "A sample lineup for Tinker. Nothing here is public."}</p>
@@ -1051,24 +1147,17 @@ function viewMiiCreator(openGallery = false) {
   });
 }
 
-function setupPlazaReview(dialog, stars) {
-  let taps = 0;
-  let lastTap = 0;
+function setupPlazaReview(dialog, star) {
   let activeTab = "pending";
   const status = dialog.querySelector("[data-review-status]");
   const rows = dialog.querySelector("[data-review-rows]");
   const gate = dialog.querySelector("[data-review-gate]");
   const queue = dialog.querySelector("[data-review-queue]");
-  stars.querySelectorAll("[data-review-star]").forEach((star) => star.addEventListener("click", () => {
-    if (Date.now() - lastTap > 4000) taps = 0;
-    lastTap = Date.now();
-    taps = Number(star.dataset.reviewStar) === taps ? taps + 1 : Number(star.dataset.reviewStar) === 0 ? 1 : 0;
-    if (taps !== 3) return;
-    taps = 0;
+  star.addEventListener("click", () => {
     password.readOnly = matchMedia("(pointer: coarse)").matches;
     dialog.showModal();
     if (!password.readOnly) password.focus({ preventScroll: true });
-  }));
+  });
   const password = dialog.querySelector("[data-review-password]");
   gate.querySelector('[data-review-key="⌫"]').setAttribute("aria-label", "Delete last digit");
   let refreshId = 0;
@@ -1186,7 +1275,9 @@ async function loadPlazaGallery(gallery, offset = 0) {
   if (!offset) grid.replaceChildren();
   more.disabled = true;
   more.hidden = true;
-  status.textContent = "Loading the Plaza…";
+  status.textContent = "";
+  grid.setAttribute("aria-busy", "true");
+  grid.insertAdjacentHTML("beforeend", '<div class="lineup-loader" aria-hidden="true"><span class="photo-skeleton"></span><span class="photo-skeleton"></span></div>'.repeat(4));
   try {
     const { entries, next } = await window.Plaza.list(offset);
     for (const [seat, entry] of entries.entries()) {
@@ -1209,13 +1300,15 @@ async function loadPlazaGallery(gallery, offset = 0) {
     more.textContent = "Load more";
     more.dataset.plazaMore = next ?? "";
     more.hidden = next === null;
-    status.textContent = grid.children.length ? "" : "No characters have been approved yet.";
+    status.textContent = grid.querySelector("[data-plaza-card]") ? "" : "No characters in the Plaza yet.";
   } catch (error) {
     status.textContent = error.message;
     more.textContent = "Try again";
     more.dataset.plazaMore = offset;
     more.hidden = false;
   } finally {
+    grid.querySelectorAll(".lineup-loader").forEach(loader => loader.remove());
+    grid.setAttribute("aria-busy", "false");
     more.disabled = false;
   }
 }
