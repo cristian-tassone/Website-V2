@@ -9,13 +9,12 @@
   <meta property="og:description" content="music · video · design · sport · software" />
   <meta property="og:image" content="assets/khaled-rohaim.jpg" />
   <meta name="theme-color" content="#e2e3e5" />
-  <!-- Google Analytics 4: SPA page views are sent from js/app.js on route changes. -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FG9EPCX249"></script>
+  <!-- Google Tag Manager -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WHQQFS8D"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){ dataLayer.push(arguments); }
-    gtag("js", new Date());
-    gtag("config", "G-FG9EPCX249", { send_page_view: false });
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
   </script>
   <script>document.documentElement.dataset.theme = "light"; try { if (localStorage.getItem("ct-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (_) {}</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e2e3e5'/%3E%3Crect x='7' y='13' width='50' height='30' rx='7' fill='%23fff' stroke='%23c9ccd0' stroke-width='3'/%3E%3Cpath d='M4 52h56' stroke='%234fc0e8' stroke-width='4' fill='none'/%3E%3C/svg%3E" />
@@ -23,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/wii.css?v=aligned-hand" />
+  <link rel="stylesheet" href="css/development.css?v=wide-builds" />
   <script>
     if (["", "#", "#/"].includes(location.hash) && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       document.documentElement.classList.add("console-cold");
@@ -154,12 +154,13 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=music-draft"></script>
+  <script src="js/data.js?v=portfolio-copy"></script>
   <script src="js/media-store.js"></script>
   <script src="js/sfx.js?v=single-cue-1"></script>
-  <script src="js/hero-media.js?v=sport-heroes-1"></script>
+  <script src="js/hero-media.js?v=portfolio-development"></script>
   <script src="js/plaza.js?v=preview-cache"></script>
   <script src="js/press.js?v=plaza-jump"></script>
-  <script src="js/app.js?v=aligned-hand"></script>
+  <script src="js/development.js?v=portfolio-copy"></script>
+  <script src="js/app.js?v=featured-development"></script>
 </body>
 </html>

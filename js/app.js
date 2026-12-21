@@ -85,7 +85,7 @@ const compactHeroFiles = new Set([
   "skills-capabilities", "smartphone", "sport-filming", "stat-deck", "stat-indexes", "team-analysis", "the-bullying",
   "ai-reimagined", "genre-composition", "khaled-rohaim", "lyric-synchronisation",
   "movie-score", "music-distribution", "nastrokid", "song-second-life", "t", "xaxtl",
-  "grand-final-coverage", "multi-sport-experience", "commentary-support",
+  "grand-final-coverage", "multi-sport-experience", "commentary-support", "portfolio-development",
 ].map(name => `assets/loops/${name}-hero.mp4`));
 const tunedHeroFiles = new Set(["nastrokid", "movie-score", "t", "cover-art", "local-footy-hub-design", "map-posters", "music-posters", "grand-final-coverage", "multi-sport-experience", "commentary-support"].map(name => `assets/loops/${name}-hero.mp4`));
 const compactPosterFiles = new Set(["cover-art", "local-footy-hub-design", "map-posters", "music-posters", "grand-final-coverage", "multi-sport-experience", "commentary-support"].map(name => `assets/loops/${name}-hero.mp4`));
@@ -706,7 +706,7 @@ function viewMenu() {
   const tiles = CATEGORY_ORDER.map((id) =>
     `<a class="chan" href="#/${id}" data-tile="c:${id}" aria-label="${CATEGORIES[id].label} Channel">${catFace(id)}</a>`);
   /* The final home slot surfaces a featured project. */
-  ["brady-series"].map((slug) => PROJECTS.find((project) => project.slug === slug)).filter(Boolean).forEach((featured) => {
+  ["portfolio-development"].map((slug) => PROJECTS.find((project) => project.slug === slug)).filter(Boolean).forEach((featured) => {
     tiles.push(`<a class="chan chan--featured" href="#/${featured.category}/${featured.slug}" data-tile="p:${featured.slug}" aria-label="Featured project: ${esc(featured.title)}">${projFace(featured)}<span class="featured-badge">Featured</span></a>`);
   });
   scr.innerHTML = `<div class="grid">${pad(tiles)}</div>`;
@@ -955,6 +955,8 @@ function showRadioCovers(frame) {
   splashSwapTimer = setTimeout(swap, 1600);
 }
 function viewGenrePlayground(mode, warming = false) {
+  // The player lives in doc. Retire its splash once Start has captured the exit layer.
+  if (!warming) scr.replaceChildren();
   if (!warming && mode === "version-4" && warmRadioFrame?.isConnected) {
     document.title = "Radio Player — Cristian Tassone";
     document.body.className = "v-case v-genre-radio";
@@ -977,7 +979,9 @@ function viewGenrePlayground(mode, warming = false) {
   doc.innerHTML = `
     <article class="case${mode === "version-2" ? " case--bookshelf" : mode === "version-3" || mode === "version-4" ? " case--paper" : ""}">
       <nav class="feature-nav" aria-label="Radio Player navigation">
-        <button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>
+        ${history.state?.fromDevelopment
+          ? `<button class="feature-icon-btn" type="button" data-development-back aria-label="Back to Portfolio Development"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7.5 12h10"/></svg></button>`
+          : `<button class="feature-icon-btn" type="button" data-home aria-label="Home">${HOME_ICON}</button>`}
         <div class="feature-nav-actions">
           <button class="feature-icon-btn feature-theme-btn" type="button" data-theme-toggle aria-label="enable dark mode">${THEME_ICON}</button>
         </div>
@@ -1497,6 +1501,7 @@ function viewFeatureCase(p, channel = p.category) {
   const orderedExtras = p.pageModules
     ? p.pageModules.map((module) => {
       if (module.type === "overview") return renderOverview(module);
+      if (module.type === "development") return '<div data-development></div>';
       if (module.type === "media") return renderMedia(module);
       if (module.type === "story") return renderStory(module);
       if (module.type === "experience") return renderExperience(module);
@@ -1546,6 +1551,8 @@ function viewFeatureCase(p, channel = p.category) {
     </nav>`;
   scr.innerHTML = "";
   window.scrollTo(0, 0);
+  const development = doc.querySelector("[data-development]");
+  if (development) mountDevelopment(development);
   setupProjectQuickNav();
   paintTheme();
   enableMagneticCoverGallery();
@@ -1713,6 +1720,18 @@ function render(r) {
     doc.scrollTop = 0;
     const grid = scr.querySelector(".grid");
     if (grid) grid.scrollTop = 0;
+    if (r.p?.slug === "portfolio-development" && history.state?.archive) {
+      const visit = doc.querySelector("[data-development] .dev-caption a");
+      const offset = history.state.archive.offset;
+      const restore = () => {
+        if (!visit?.isConnected) return;
+        visit.scrollIntoView({ block: "start", behavior: "instant" });
+        const scroller = document.body.scrollTop ? document.body : document.scrollingElement;
+        scroller.scrollTop += visit.getBoundingClientRect().top - offset;
+      };
+      restore();
+      requestAnimationFrame(restore);
+    }
   }
   if (r.name === "splash" || r.name === "grid") {
     for (const video of warm) {
@@ -1833,9 +1852,10 @@ function popHomeChannels() {
   });
 }
 function goHome() {
+  if (lastView?.name === "genre-playground") channelStartWipe?.remove();
   if (!navMotion.matches || lastView?.name === "menu") { go("#/"); return; }
   if (homeWipe) return;
-  const splash = scr.querySelector(".splash");
+  const splash = lastView?.name === "splash" && scr.querySelector(".splash");
   if (splash || document.body.classList.contains("v-grid")) {
     // Slide the already painted artwork, without capturing both screens or
     // freezing the Home button partway through its press animation.
@@ -1904,6 +1924,11 @@ window.addEventListener("hashchange", () => {
 /* ---------------- interaction ---------------- */
 document.addEventListener("click", (e) => {
   /* home, from anywhere */
+  if (e.target.closest("[data-development-back]")) {
+    SFX.back();
+    history.back();
+    return;
+  }
   const home = e.target.closest("[data-home]");
   if (home) {
     e.preventDefault();
