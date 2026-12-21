@@ -14,8 +14,8 @@
   --ink-dk: #4d5459;
   --lcd: #a8adb1;           /* clock segments */
   --font: "M PLUS Rounded 1c", "Nunito", "Segoe UI Rounded", system-ui, sans-serif;
-  --cursor-normal: url("../assets/wii-cursors/normal-select.cur"), none;
-  --cursor-link: url("../assets/wii-cursors/link-select.cur"), none;
+  --cursor-normal: image-set(url("../assets/wii-cursors/original-normal.png") 1x, url("../assets/wii-cursors/original-normal@2x.png") 2x) 9 5, url("../assets/wii-cursors/original-normal.png") 9 5, none;
+  --cursor-link: image-set(url("../assets/wii-cursors/original-link.png") 1x, url("../assets/wii-cursors/original-link@2x.png") 2x) 9 5, url("../assets/wii-cursors/original-link.png") 9 5, none;
   --cursor-busy: url("../assets/wii-cursors/busy.ani"), none;
   --cursor-text: url("../assets/wii-cursors/text-select.cur"), none;
   --cursor-unavailable: url("../assets/wii-cursors/unavailable.cur"), none;
@@ -426,7 +426,7 @@ html[data-theme="dark"] .plaza-dialog { background: #21343e; }
 }
 .plaza-lineup-header h1 { margin: 0; color: #22465e; font-size: clamp(1.65rem, 6vw, 3.15rem); line-height: 1.05; }
 .plaza-lineup-sparkles { position: absolute; z-index: -1; width: clamp(5rem, 18vw, 10rem); right: 1rem; top: 50%; transform: translateY(-50%); fill: #fff; stroke: #97cde3; stroke-width: 1; opacity: .8; }
-.plaza-lineup-sparkles { z-index: 1; cursor: pointer; touch-action: manipulation; }
+.plaza-lineup-sparkles { z-index: 1; touch-action: manipulation; }
 .plaza-lineup-sparkles { display: flex; align-items: center; gap: .15rem; cursor: default; background: none; border: 0; -webkit-tap-highlight-color: transparent; }
 .plaza-lineup-sparkles svg { display: block; flex: 1; height: 100%; min-width: 0; cursor: default; outline: none; -webkit-tap-highlight-color: transparent; }
 .plaza-lineup-header .plaza-lineup-sparkles { width: clamp(44px, 9vw, 76px); aspect-ratio: 1; padding: 0; }
@@ -792,7 +792,9 @@ html[data-theme="dark"] .feature-theme-btn .theme-sun { display: block; }
 }
 .clock-time { display: flex; align-items: flex-end; justify-content: center; gap: .55cqw; height: 8.4cqh; }
 .clock button.clock-time { width: 100%; border: 0; background: transparent; pointer-events: auto; }
-.clock button.clock-time:hover { cursor: url("../assets/wii-cursors/wii-help-ccw.cur"), help; }
+.clock button.clock-time:hover,
+.plaza-lineup-sparkles:hover,
+.plaza-lineup-sparkles:hover * { cursor: image-set(url("../assets/wii-cursors/original-help.png") 1x, url("../assets/wii-cursors/original-help@2x.png") 2x) 9 5, url("../assets/wii-cursors/original-help.png") 9 5, help; }
 .star-hunt { position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; background: transparent; color: #fff; text-align: center; overflow: hidden; }
 .star-hunt::backdrop { background: #091820d9; backdrop-filter: blur(4px); }
 .star-hunt-effect { position: absolute; inset: 0; overflow: hidden; touch-action: none; opacity: 1; }
@@ -2186,6 +2188,14 @@ html[data-theme="dark"] .dock::before { background: linear-gradient(180deg, #283
 }
 
 /* Plaza portrait showcase */
+/* Match the inset above the Creator's preview and toolbar. */
+.plaza-gallery { margin-top: clamp(.7rem, 1.25vw, 1.1rem); }
+@media (max-width: 740px) {
+  .plaza-gallery { margin-top: .6rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1024px) and (pointer: coarse) {
+  .plaza-gallery { margin-top: .4rem; }
+}
 .plaza-gallery, .plaza-dialog.plaza-detail {
   border: 2px solid #72c8e6; border-radius: 1.65rem;
   box-shadow: inset 0 2px 1px #ffffff55, 0 12px 30px #08192520;

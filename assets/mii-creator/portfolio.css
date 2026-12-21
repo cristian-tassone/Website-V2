@@ -104,20 +104,22 @@
 .ui-base .mii-holder .render-mode-toggle { border-radius: 99rem; }
 .ui-base button, .ui-base input, .ui-base select { color: var(--text) !important; }
 @media (any-hover: hover) and (any-pointer: fine) {
-  .ui-base { cursor: url("../wii-cursors/normal-select.cur"), default; }
+  .ui-base { cursor: image-set(url("../wii-cursors/original-normal.png") 1x, url("../wii-cursors/original-normal@2x.png") 2x) 9 5, url("../wii-cursors/original-normal.png") 9 5, default; }
   .ui-base * { cursor: inherit; }
   .ui-base :is(button, a, select, label:has(input), input[type="checkbox"], input[type="radio"], input[type="color"], input[type="range"], [role="button"], [role="tab"], .tab, canvas.scene) {
-    cursor: url("../wii-cursors/link-select.cur"), pointer;
+    cursor: image-set(url("../wii-cursors/original-link.png") 1x, url("../wii-cursors/original-link@2x.png") 2x) 9 5, url("../wii-cursors/original-link.png") 9 5, pointer;
   }
   .ui-base .tab-content .feature-set-group .feature-item {
-    cursor: url("../wii-cursors/link-select.cur"), pointer;
+    cursor: image-set(url("../wii-cursors/original-link.png") 1x, url("../wii-cursors/original-link@2x.png") 2x) 9 5, url("../wii-cursors/original-link.png") 9 5, pointer;
   }
   .ui-base :is(input:not([type]), input[type="text"], input[type="number"], input[type="search"], textarea) {
     cursor: url("../wii-cursors/text-select.cur"), text;
   }
-  .ui-base :is(input[type="range"], canvas.scene):active {
+  .ui-base input[type="range"]:active {
     cursor: url("../wii-cursors/move.cur"), grabbing;
   }
+  .ui-base canvas.scene { cursor: image-set(url("../wii-cursors/original-open.png?v=2") 1x, url("../wii-cursors/original-open@2x.png?v=2") 2x) 9 5, url("../wii-cursors/original-open.png?v=2") 9 5, grab; }
+  .ui-base canvas.scene:active { cursor: image-set(url("../wii-cursors/original-fist.png?v=2") 1x, url("../wii-cursors/original-fist@2x.png?v=2") 2x) 9 5, url("../wii-cursors/original-fist.png?v=2") 9 5, grabbing; }
   .ui-base :is(:disabled, [aria-disabled="true"]) {
     cursor: url("../wii-cursors/unavailable.cur"), not-allowed;
   }

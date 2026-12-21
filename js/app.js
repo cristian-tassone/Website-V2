@@ -411,7 +411,7 @@ function mountPegMii() {
     pegMiiHost.id = "peg-mii-root";
     pegMiiHost.className = "peg-mii-native-root";
     const shadow = pegMiiHost.attachShadow({ mode: "open" });
-    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=plaza-landscape-fit"><div class="peg-mii-native-mount"></div>`;
+    shadow.innerHTML = `<link rel="stylesheet" href="assets/mii-creator/dist/main.css?t=140"><link rel="stylesheet" href="assets/mii-creator/portfolio.css?v=aligned-hand"><div class="peg-mii-native-mount"></div>`;
   }
   window.__pegMiiStatus = () => {
     const status = pegMiiHost?.shadowRoot?.querySelector(".peg-mii-loading");
@@ -984,7 +984,7 @@ function viewGenrePlayground(mode, warming = false) {
       </nav>
       ${mode === "version-1"
         ? '<div class="corolla-stage" role="img" aria-label="Corolla Gleam, an animated ring of iridescent glass"></div>'
-        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=35${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
+        : mode === "version-4" ? `<iframe class="genre-radio-frame" src="assets/genre-radio/radio.html?v=39${warming ? "&amp;warm=1" : ""}" title="Radio Player" allow="autoplay"></iframe>`
         : mode === "version-3" ? '<div class="paper-stage"></div>' : '<div class="bookshelf-stage"></div>'}
     </article>`;
   if (mode === "version-4") {
@@ -1182,6 +1182,7 @@ function setupPlazaReview(dialog, star) {
     password.readOnly = matchMedia("(pointer: coarse)").matches;
     dialog.showModal();
     if (!password.readOnly) password.focus({ preventScroll: true });
+    revealStar("plaza-keypad");
   });
   const password = dialog.querySelector("[data-review-password]");
   gate.querySelector('[data-review-key="⌫"]').setAttribute("aria-label", "Delete last digit");
@@ -2160,14 +2161,14 @@ async function startStarEffect(fresh) {
   }
 }
 const starProgress = new Set();
-const STAR_TOTAL = 2;
+const STAR_TOTAL = 3;
 function revealStar(id, showProgress = false) {
   const fresh = !starProgress.has(id);
   if (!fresh && !showProgress) return;
   if (starStage.classList.contains("is-retiring")) finishStarExit();
   starProgress.add(id);
   const complete = starProgress.size >= STAR_TOTAL;
-  starHunt.querySelector("h2").textContent = complete ? "You found both stars!" : "Find the remaining star for a surprise";
+  starHunt.querySelector("h2").textContent = complete ? "All stars found! Passcode coming soon." : "Get all stars for the passcode";
   const stars = starHunt.querySelector(".star-hunt-stars");
   stars.setAttribute("aria-label", `${Math.min(starProgress.size, STAR_TOTAL)} of ${STAR_TOTAL} stars collected`);
   stars.innerHTML = Array.from({length: STAR_TOTAL}, (_, i) => {

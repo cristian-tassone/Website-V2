@@ -403,12 +403,12 @@
   }
   .tuner.dragging { cursor: grabbing; }
   @media (any-hover: hover) and (any-pointer: fine) {
-    body { cursor: url("assets/wii-cursors/normal-select.cur"), default; }
-    button { cursor: url("assets/wii-cursors/link-select.cur"), pointer; }
+    body { cursor: image-set(url("assets/wii-cursors/original-normal.png") 1x, url("assets/wii-cursors/original-normal@2x.png") 2x) 9 5, url("assets/wii-cursors/original-normal.png") 9 5, default; }
+    button { cursor: image-set(url("assets/wii-cursors/original-link.png") 1x, url("assets/wii-cursors/original-link@2x.png") 2x) 9 5, url("assets/wii-cursors/original-link.png") 9 5, pointer; }
     /* Stefano Tinaglia's open and closed gloves, for the private Tinker preview. */
-    .tuner, .tuner * { cursor: url("assets/wii-cursors/wii-open-ccw.cur"), grab; }
+    .tuner, .tuner * { cursor: image-set(url("assets/wii-cursors/original-open.png?v=2") 1x, url("assets/wii-cursors/original-open@2x.png?v=2") 2x) 9 5, url("assets/wii-cursors/original-open.png?v=2") 9 5, grab; }
     button:disabled { cursor: url("assets/wii-cursors/unavailable.cur"), not-allowed; }
-    .tuner.dragging, .tuner.dragging * { cursor: url("assets/wii-cursors/wii-grab-ccw.cur"), grabbing; }
+    .tuner.dragging, .tuner.dragging * { cursor: image-set(url("assets/wii-cursors/original-fist.png?v=2") 1x, url("assets/wii-cursors/original-fist@2x.png?v=2") 2x) 9 5, url("assets/wii-cursors/original-fist.png?v=2") 9 5, grabbing; }
   }
   .tuner:focus-visible { outline-offset: 3px; }
   .tuner.pointer-focus:focus { outline: none; }
