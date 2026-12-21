@@ -255,16 +255,23 @@ function upgradeProjectHero(preview) {
       const gap = Math.abs(preview.currentTime - full.currentTime);
       // Leave the moving preview in place if the high-res stream is still
       // catching up. Align once more so its first visible frame doesn't jump.
-      if (gap > .35 && Math.abs(gap - full.duration) > .35) {
+      const tolerance = .05;
+      if (gap > tolerance && Math.abs(gap - full.duration) > tolerance) {
         full.currentTime = preview.currentTime % full.duration;
         return;
       }
       full.removeEventListener("timeupdate", swap);
       full.classList.remove("hero-upgrade");
-      heroVisibility?.unobserve(preview);
-      preview.replaceWith(full);
-      stopHero(preview);
-      observeHeroes(banner);
+      // Blend in place: reparenting a playing video can drop a frame.
+      const blend = full.animate([{ opacity: 0 }, { opacity: 1 }],
+        { duration: 240, easing: "ease-in-out" });
+      blend.finished.then(() => {
+        if (!banner.contains(full) || !banner.contains(preview)) return;
+        heroVisibility?.unobserve(preview);
+        preview.remove();
+        stopHero(preview);
+        observeHeroes(banner);
+      }, () => {});
     };
     full.addEventListener("timeupdate", swap);
     banner.append(full);
@@ -487,88 +494,102 @@ function clone(html) {
   document.body.appendChild(z);
   return z;
 }
-function matchHeroFraming(zoomer, media) {
-  if (!media) return;
-  const style = getComputedStyle(media);
-  zoomer.style.setProperty("--morph-fit", style.objectFit);
-  zoomer.style.setProperty("--morph-position", style.objectPosition);
-  zoomer.style.setProperty("--morph-scale", style.transform);
-}
-function morphingClone(tile, html) {
-  const z = clone("");
-  const media = tile.querySelector(".face--photo :is(img, video)");
-  if (media) {
-    matchHeroFraming(z, media);
-    z.classList.add("zoomer--media");
-    z.appendChild(media);
-    z.movingMedia = media;
-  } else {
-    z.innerHTML = html;
+let projectOrigin;
+function projectFlight(banner, from, radius, tileTransform, tilePosition, reverse = false) {
+  const to = banner.getBoundingClientRect();
+  const scale = Math.max(from.width / to.width, from.height / to.height);
+  if (!scale || !Number.isFinite(scale)) return;
+  const dx = from.left + from.width / 2 - to.left - to.width / 2;
+  const dy = from.top + from.height / 2 - to.top - to.height / 2;
+  // Trim the extra axis rather than stretching faces between aspect ratios.
+  const x = Math.max(0, (to.width - from.width / scale) / 2);
+  const y = Math.max(0, (to.height - from.height / scale) / 2);
+  const finalRadius = getComputedStyle(banner).borderRadius;
+  const timing = { duration: 640, easing: "cubic-bezier(.32,.08,.16,1)" };
+  const animate = (el, frames) => el.animate(reverse ? frames.reverse() : frames, timing);
+  const travel = animate(banner, [
+    { transform: `translate(${dx}px,${dy}px) scale(${scale})`,
+      clipPath: `inset(${y}px ${x}px round ${radius / scale}px)` },
+    { transform: "translate(0,0) scale(1)", clipPath: `inset(0px 0px round ${finalRadius})` }
+  ]);
+  // Keep cover throughout, including the decoder handoff. Switching from
+  // fill while dropping a non-uniform transform can squash a Safari frame.
+  const picture = banner.querySelector("video, img");
+  if (picture) {
+    const start = { left: `${x}px`, top: `${y}px`, width: `${to.width - 2*x}px`, height: `${to.height - 2*y}px` };
+    const end = { left: "0px", top: "0px", width: "100%", height: "100%" };
+    const style = getComputedStyle(picture);
+    if (tileTransform && tileTransform !== style.transform) {
+      start.transform = tileTransform;
+      end.transform = style.transform;
+    }
+    if (tilePosition && tilePosition !== style.objectPosition) {
+      start.objectPosition = tilePosition;
+      end.objectPosition = style.objectPosition;
+    }
+    animate(picture, [start, end]);
   }
-  return z;
+  return travel;
 }
-/* Tile grows to fill the screen, or morphs directly into a matching feature banner. */
-function zoomIn(tile, html, go, targetSelector = "") {
+// Animate the real banner above a fading snapshot of the current grid.
+async function openProject(tile, go) {
+  projectOrigin = { hash: tile.hash, scroll: tile.closest(".grid")?.scrollTop || 0 };
+  const from = tile.getBoundingClientRect();
+  const radius = parseFloat(getComputedStyle(tile).borderRadius);
+  const media = tile.querySelector(".face--photo :is(video, img)");
+  const framing = media && getComputedStyle(media);
+  const tileTransform = framing?.transform;
+  const tilePosition = framing?.objectPosition;
+  media?.remove(); // Keep the player out of both the snapshot and render's teardown.
+  const cover = consoleDeparture();
+  cover.classList.add("project-departure");
+  const selected = cover.querySelector(`[data-tile="${CSS.escape(tile.dataset.tile)}"]`);
+  if (selected) selected.style.visibility = "hidden";
+  document.body.classList.add("is-feature-morphing");
+  try {
+    go();
+    setBusyCursor(true);
+    const banner = doc.querySelector(".feature-banner");
+    const placeholder = banner?.querySelector("video, img");
+    if (media && placeholder) {
+      media.removeAttribute("aria-hidden");
+      for (const name of ["role", "aria-label", "alt"]) {
+        if (placeholder.hasAttribute(name)) media.setAttribute(name, placeholder.getAttribute(name));
+      }
+      placeholder.replaceWith(media);
+    }
+    document.body.classList.remove("is-feature-morphing");
+    observeHeroes(doc);
+    if (!banner) return;
+    const video = banner.querySelector("video");
+    if (video) playHero(video);
+    const travel = projectFlight(banner, from, radius, tileTransform, tilePosition);
+    if (!travel) return;
+    cover.animate([{ opacity: 1 }, { opacity: 0 }],
+      { delay: 110, duration: 440, easing: "ease-in-out", fill: "both" });
+    banner.classList.add("project-arrival");
+    for (const section of banner.parentElement.children) {
+      if (section !== banner) section.animate([{ opacity: 0 }, { opacity: 1 }],
+        { delay: 390, duration: 360, easing: "ease-out", fill: "backwards" });
+    }
+    riseIn(banner.querySelector("figcaption"), { delay: 465, duration: 380, distance: 12, scale: 1, blur: 0 });
+    await travel.finished.catch(() => {});
+    if (banner.isConnected) upgradeProjectHero(video);
+  } finally {
+    cover.remove();
+    document.body.classList.remove("is-feature-morphing");
+    busy = false;
+    setBusyCursor(false);
+  }
+}
+
+function zoomIn(tile, go, project) {
   if (REDUCED || busy) { go(); return; }
   busy = true;
   setBusyCursor(true);
-  const homeCover = targetSelector && document.body.classList.contains("v-menu") ? consoleDeparture() : null;
-  if (homeCover) {
-    homeCover.classList.add("feature-home-departure");
-    const selected = homeCover.querySelector(`[data-tile="${tile.dataset.tile}"]`);
-    if (selected) selected.style.visibility = "hidden";
-  }
-  const z = targetSelector ? morphingClone(tile, html) : clone(html);
+  if (project && isFeatureProject(project)) return openProject(tile, go);
+  const z = clone(tile.querySelector(".face").outerHTML);
   Object.assign(z.style, asRect(tile.getBoundingClientRect()));
-  if (z.movingMedia) z.style.borderRadius = getComputedStyle(tile).borderRadius;
-
-  if (targetSelector) {
-    document.body.classList.add("is-feature-morphing");
-    go();
-    setBusyCursor(true);
-    const target = document.querySelector(targetSelector);
-    z.getBoundingClientRect();
-    z.classList.add("fly");
-    if (target) {
-      Object.assign(z.style, asRect(target.getBoundingClientRect()));
-      z.style.borderRadius = getComputedStyle(target).borderRadius;
-      matchHeroFraming(z, target.querySelector("img, video"));
-    }
-    setTimeout(() => {
-      const bannerImage = target?.querySelector("img, video");
-      if (z.movingMedia && bannerImage) {
-        // Leave a still in the zoomer while moving the live video into the
-        // destination. This lets both layers crossfade without a blank frame.
-        const still = document.createElement("canvas");
-        const media = z.movingMedia;
-        still.width = Math.min(640, media.videoWidth || media.naturalWidth || 640);
-        still.height = Math.round(still.width * (media.videoHeight || media.naturalHeight || 360) / (media.videoWidth || media.naturalWidth || 640));
-        try { still.getContext("2d").drawImage(media, 0, 0, still.width, still.height); } catch { /* The destination still receives the media. */ }
-        Object.assign(still.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover" });
-        z.append(still);
-        for (const attribute of ["alt", "role", "aria-label", "aria-hidden"]) {
-          if (bannerImage.hasAttribute(attribute)) z.movingMedia.setAttribute(attribute, bannerImage.getAttribute(attribute));
-          else z.movingMedia.removeAttribute(attribute);
-        }
-        bannerImage.replaceWith(z.movingMedia);
-      }
-      document.body.classList.replace("is-feature-morphing", "is-feature-morph-complete");
-      if (target) {
-        observeHeroes(target);
-        upgradeProjectHero(target.querySelector("video"));
-      }
-      z.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-in-out", fill: "forwards" });
-      homeCover?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-in-out", fill: "forwards" });
-      setTimeout(() => {
-        z.remove();
-        homeCover?.remove();
-        setTimeout(() => document.body.classList.remove("is-feature-morph-complete"), 850);
-        busy = false;
-        setBusyCursor(false);
-      }, 170);
-    }, 620);
-    return;
-  }
 
   z.getBoundingClientRect();
   z.classList.add("fly");
@@ -587,70 +608,67 @@ function musicPostersReturnHome(delay) {
   }, delay);
 }
 /* and back down into whichever tile it came from */
-function zoomOut(html, selector, go, sourceSelector = "") {
-  if (REDUCED || busy) { go(); return; }
+async function closeProject(selector, go) {
+  const banner = doc.querySelector(".feature-banner");
+  if (!banner || !navMotion.matches) { go(); return; }
   busy = true;
-  if (sourceSelector) {
-    const source = document.querySelector(sourceSelector);
-    const sourceMedia = source?.querySelector("img, video");
-    const z = clone("");
-    if (sourceMedia) {
-      matchHeroFraming(z, sourceMedia);
-      z.classList.add("zoomer--media", "zoomer--reverse");
-      z.style.borderRadius = getComputedStyle(source).borderRadius;
-      z.appendChild(sourceMedia);
-      z.movingMedia = sourceMedia;
-    } else {
-      z.innerHTML = html;
-    }
-    Object.assign(z.style, asRect(source.getBoundingClientRect()));
-    document.body.classList.add("is-feature-reversing");
+  const scroll = projectOrigin?.hash === location.hash ? projectOrigin.scroll : 0;
+  projectOrigin = null;
+  const article = banner.parentElement;
+  const rect = article.getBoundingClientRect();
+  const heroRect = banner.getBoundingClientRect();
+  const visible = heroRect.bottom > 0 && heroRect.top < innerHeight;
+  const layer = document.createElement("div");
+  layer.className = "project-return";
+  layer.inert = true;
+  Object.assign(layer.style, asRect(rect));
+  document.body.append(layer);
+  layer.append(article);
+  try {
     go();
     setBusyCursor(true);
     const tile = scr.querySelector(selector);
-    tile?.classList.add("is-morph-target");
-    z.getBoundingClientRect();
-    z.classList.add("fly");
-    if (tile) {
-      Object.assign(z.style, asRect(tile.getBoundingClientRect()));
-      z.style.borderRadius = getComputedStyle(tile).borderRadius;
-      matchHeroFraming(z, tile.querySelector(".face--photo :is(img, video)"));
+    if (!tile) return;
+    tile.closest(".grid").scrollTop = scroll;
+    tile.scrollIntoView({ block: "nearest", behavior: "instant" });
+    document.getElementById("tv").animate([{ opacity: 0 }, { opacity: 1 }],
+      { delay: 95, duration: 440, easing: "ease-in-out", fill: "backwards" });
+    if (!visible) {
+      await layer.animate([{opacity:1},{opacity:0}], {duration:320}).finished;
+      return;
     }
-    setTimeout(() => {
-      const tileImage = tile?.querySelector(".face--photo :is(img, video)");
-      if (z.movingMedia && tileImage) {
-        if (z.movingMedia.matches("video")) {
-          heroVisibility?.unobserve(tileImage);
-          z.movingMedia.removeAttribute("role");
-          z.movingMedia.removeAttribute("aria-label");
-          z.movingMedia.setAttribute("aria-hidden", "true");
-        } else {
-          z.movingMedia.alt = "";
-        }
-        tileImage.replaceWith(z.movingMedia);
+    const preview = tile.querySelector(".face--photo :is(img, video)");
+    const style = preview && getComputedStyle(preview);
+    const media = banner.querySelector("video, img");
+    tile.classList.add("is-morph-target");
+    tile.style.visibility = "hidden";
+    try {
+      const travel = projectFlight(banner, tile.getBoundingClientRect(),
+        parseFloat(getComputedStyle(tile).borderRadius), style?.transform, style?.objectPosition, true);
+      if (!travel) return;
+      for (const el of [...article.children, banner.querySelector("figcaption")]) {
+        if (el && el !== banner) el.animate([{ opacity: 1 }, { opacity: 0 }],
+          { duration: 205, easing: "ease-out", fill: "forwards" });
       }
-      z.remove();
-      tile?.classList.remove("is-morph-target");
-      if (tile) observeHeroes(tile);
-      document.body.classList.remove("is-feature-reversing");
-      busy = false;
-      setBusyCursor(false);
-    }, 620);
-    return;
+      await travel.finished;
+      if (!tile.isConnected || !media || !preview) return;
+      heroVisibility?.unobserve(preview);
+      if (preview.matches("video")) stopHero(preview);
+      media.removeAttribute("role");
+      media.removeAttribute("aria-label");
+      media.setAttribute("aria-hidden", "true");
+      preview.replaceWith(media);
+    } finally {
+      tile.style.visibility = "";
+      tile.classList.remove("is-morph-target");
+      if (tile.isConnected) observeHeroes(tile);
+    }
+  } finally {
+    layer.querySelectorAll("video").forEach(stopHero);
+    layer.remove();
+    busy = false;
+    setBusyCursor(false);
   }
-  const z = clone(html);
-  Object.assign(z.style, { left: "0px", top: "0px", width: "100vw", height: "100vh", borderRadius: "0px" });
-  go();
-  setBusyCursor(true);
-  const tile = scr.querySelector(selector);
-  z.getBoundingClientRect();
-  z.classList.add("fly");
-  if (tile) {
-    Object.assign(z.style, asRect(tile.getBoundingClientRect()));
-    z.style.borderRadius = "1.56vw";
-  }
-  setTimeout(() => z.classList.add("gone"), 520);
-  setTimeout(() => { z.remove(); busy = false; setBusyCursor(false); }, 950);
 }
 
 /* ---------------- views ---------------- */
@@ -692,6 +710,13 @@ function viewMenu() {
     tiles.push(`<a class="chan chan--featured" href="#/${featured.category}/${featured.slug}" data-tile="p:${featured.slug}" aria-label="Featured project: ${esc(featured.title)}">${projFace(featured)}<span class="featured-badge">Featured</span></a>`);
   });
   scr.innerHTML = `<div class="grid">${pad(tiles)}</div>`;
+  if (window.Plaza?.enabled && !navigator.connection?.saveData) {
+    const warmCrowd = () => {
+      if (!homeWipe && document.body.classList.contains("v-menu")) window.Plaza.previews().catch(() => {});
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(warmCrowd, { timeout: 1200 });
+    else setTimeout(warmCrowd, 500);
+  }
 }
 
 let splashSwapTimer = 0;
@@ -834,7 +859,7 @@ async function showPlazaCrowd(strip) {
   }));
   try {
     if (!window.Plaza?.enabled) return;
-    const { entries } = await window.Plaza.list(0, seats.length);
+    const entries = await window.Plaza.previews();
     if (!strip.isConnected) return;
     await Promise.allSettled(entries.slice(0, seats.length).map(async ({ screenshot, nickname }, i) => {
       const portrait = new Image();
@@ -1617,23 +1642,18 @@ function animateArrival(route, previous) {
   if (navMotion.matches && previous) {
     const home = route.name === "menu" && previous.name !== "menu";
     const start = route.name === "grid" && previous.name === "splash";
-    if (home || start) {
+    if (home && !homeWipe) popHomeChannels();
+    if (start) {
       scr.querySelectorAll(".grid .chan").forEach((tile, index) => {
-        if (start) {
           // The welcome-page wipe ends at 650ms. Reveal each pill as the
           // header comes into view, with no extra wait after the wipe.
           tile.animate([
             { opacity: 0, transform: "translateY(7px) scale(.975)", filter: "blur(6px)" },
             { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)" },
           ], { duration: 195, delay: 640 + index * 22, easing: settleEase, fill: "backwards" });
-        } else {
-          riseIn(tile, { duration: 330, delay: Math.min(Math.floor(index / 2) * 37, 185), distance: 11, blur: 0 });
-        }
       });
-      if (start) {
-        riseIn(scr.querySelector(".strip"), { duration: 330, distance: -8, scale: 1 });
-        riseIn(scr.querySelector(".channel-intro"), { delay: 75 });
-      }
+      riseIn(scr.querySelector(".strip"), { duration: 330, distance: -8, scale: 1 });
+      riseIn(scr.querySelector(".channel-intro"), { delay: 75 });
     } else if (previous.name === "splash" && (route.name === "mii" || route.name === "plaza")) {
       riseIn(doc.querySelector(".feature-nav"), { duration: 350, distance: -9, scale: 1 });
       riseIn(doc.querySelector(".peg-mii-workspace"), { delay: 52, duration: 435, blur: 1.6 });
@@ -1796,9 +1816,66 @@ function startChannel(hash) {
   const clean = () => { cover.remove(); channelStartWipe = null; };
   exit.finished.then(clean, clean);
 }
+function popHomeChannels() {
+  if (lastView?.name !== "menu" || !navMotion.matches) return;
+  const tiles = [...scr.querySelectorAll(".grid .chan")];
+  const bounds = tiles.map(tile => tile.getBoundingClientRect());
+  tiles.forEach((tile, i) => {
+    const { top, left } = bounds[i];
+    const delay = homeWipe ? 105 + 310 * top / innerHeight + 38 * left / innerWidth : i * 16;
+    tile.animate([
+      { opacity: 0, transform: "translateY(9px) scale(.87)", filter: "blur(6px)" },
+      { filter: "blur(3px)", offset: .55 },
+      { opacity: 1, transform: "translateY(0) scale(1.018)", filter: "blur(1px)", offset: .76 },
+      { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0px)" }
+    ], { duration: 255, delay, easing: "cubic-bezier(.25,.52,.36,1)", fill: "backwards" });
+  });
+}
 function goHome() {
   if (!navMotion.matches || lastView?.name === "menu") { go("#/"); return; }
   if (homeWipe) return;
+  const splash = scr.querySelector(".splash");
+  if (splash || document.body.classList.contains("v-grid")) {
+    // Slide the already painted artwork, without capturing both screens or
+    // freezing the Home button partway through its press animation.
+    const layer = splash ? document.createElement("div") : consoleDeparture();
+    if (splash) {
+      layer.className = "home-departure v-splash";
+      layer.inert = true;
+      layer.style.background = getComputedStyle(document.body).background;
+      const screen = document.createElement("div");
+      screen.className = "screen";
+      layer.append(screen);
+      document.body.append(layer);
+      screen.append(splash);
+    }
+    layer.style.willChange = "transform";
+    homeWipe = layer;
+    const finish = () => {
+      layer.querySelectorAll("video").forEach(stopHero);
+      layer.remove();
+      homeWipe = null;
+      if (lastView?.name === "menu" && window.Plaza?.enabled && !navigator.connection?.saveData)
+        window.Plaza.previews().catch(() => {});
+    };
+    try {
+      go("#/");
+    } catch (error) {
+      finish();
+      throw error;
+    }
+    // Let the new grid paint once before starting the compositor clock.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (lastView?.name !== "menu") return finish();
+      popHomeChannels();
+      const slide = layer.animate([
+        { transform: "translate3d(0,0,0)" },
+        { transform: "translate3d(0,102%,0)" }
+      ], { duration: 560, easing: "cubic-bezier(.34,.09,.38,1)", fill: "both" });
+      slide.finished.then(finish, finish);
+    }));
+    return;
+  }
   if (typeof document.startViewTransition === "function") {
     const root = document.documentElement;
     const from = location.hash;
@@ -1807,21 +1884,14 @@ function goHome() {
       if (location.hash === from) go("#/");
     });
     homeWipe = transition;
-    transition.ready.catch(() => {}); // A resize may skip the animation, not the navigation.
+    transition.ready.then(popHomeChannels, () => {});
     const clean = () => {
       delete root.dataset.homeTransition;
       homeWipe = null;
     };
     transition.finished.then(clean, clean);
   } else {
-    const cover = consoleDeparture();
     go("#/");
-    if (!cover) return;
-    const exit = cover.animate([
-      { transform: "translate3d(0, 0, 0)" },
-      { transform: "translate3d(0, 105%, 0)" },
-    ], { duration: 460, easing: "cubic-bezier(.42,.12,.28,1)" });
-    exit.finished.then(() => cover.remove(), () => cover.remove());
   }
 }
 
@@ -1860,8 +1930,7 @@ document.addEventListener("click", (e) => {
       return;
     }
     SFX.open();
-    const featureTarget = project && isFeatureProject(project) ? ".feature-banner" : "";
-    zoomIn(tile, tile.querySelector(".face").outerHTML, () => go(tile.getAttribute("href")), featureTarget);
+    zoomIn(tile, () => go(tile.getAttribute("href")), project);
     return;
   }
   /* back out of a case study into its grid slot */
@@ -1872,8 +1941,7 @@ document.addEventListener("click", (e) => {
     SFX.back();
     const r = parse();
     if (r.name === "case") {
-      const featureSource = isFeatureProject(r.p) ? ".feature-banner" : "";
-      zoomOut(projFace(r.p), `[data-tile="p:${r.p.slug}"]`, () => go(back.getAttribute("href")), featureSource);
+      closeProject(`[data-tile="p:${r.p.slug}"]`, () => go(back.getAttribute("href")));
     }
     else go(back.getAttribute("href"));
     return;

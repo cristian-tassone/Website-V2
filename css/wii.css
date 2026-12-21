@@ -70,14 +70,14 @@ a { color: inherit; text-decoration: none; }
 /* Home is already usable behind the old console surface as it slides away. */
 @keyframes console-home-wipe {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, 105%, 0); }
+  to { transform: translate3d(0, 102%, 0); }
 }
 :root[data-home-transition]::view-transition { pointer-events: none; }
 :root[data-home-transition]::view-transition-group(root) { animation: none; }
 :root[data-home-transition]::view-transition-image-pair(root) { isolation: auto; }
 :root[data-home-transition]::view-transition-new(root) { animation: none; mix-blend-mode: normal; z-index: 0; }
 :root[data-home-transition]::view-transition-old(root) {
-  animation: console-home-wipe 460ms cubic-bezier(.42,.12,.28,1) both;
+  animation: console-home-wipe 560ms cubic-bezier(.34,.09,.38,1) both;
   mix-blend-mode: normal; z-index: 1;
   box-shadow: 0 -.15rem .9rem #51b8df40;
 }
@@ -87,13 +87,21 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 -.15rem .9rem #51b8df40;
 }
 .home-departure canvas.hero-loop { position: absolute; inset: 0; display: block; }
-.v-case .feature-home-departure .tv { display: grid; }
-.feature-home-departure::after {
+[data-home] { -webkit-tap-highlight-color: transparent; }
+.project-departure { z-index: 1; }
+.project-return { position: fixed; z-index: 20; pointer-events: none; }
+.project-return .feature-banner { z-index: 1; }
+.project-return .case .feature-banner::after { animation: morph-overlay-out .5s ease-in-out both; }
+.v-case .project-departure .tv { display: grid; }
+.feature-banner.project-arrival { z-index: 1; isolation: isolate; }
+.chan:has(> .face--photo) { background: #101215; }
+.feature-banner.project-arrival::after { animation: morph-overlay-in .5s ease-in-out both; }
+.project-departure::after {
   content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none;
   background: rgba(0, 0, 0, .13);
-  animation: feature-home-dim .32s ease-out both;
+  animation: project-dim .32s ease-out both;
 }
-@keyframes feature-home-dim { from { opacity: 0; } to { opacity: 1; } }
+@keyframes project-dim { from { opacity: 0; } to { opacity: 1; } }
 .v-case .channel-start-departure .tv { display: grid; }
 .channel-start-departure { transform-origin: 50% 47%; will-change: transform, opacity, filter; }
 
@@ -1508,10 +1516,9 @@ html[data-theme="dark"] .corolla-play {
   margin: 0;
   overflow: hidden;
   border-radius: clamp(1rem, 2.1vw, 1.7rem);
-  background: #24292d;
-  box-shadow: 0 0 0 4px #fff, 0 16px 38px rgba(0, 0, 0, .24);
 }
-.feature-banner--art { background: linear-gradient(148deg, var(--g1), var(--g2)); }
+html[data-theme] .case .feature-banner { background: #101215; box-shadow: none; }
+html[data-theme] .case .feature-banner--art { background: linear-gradient(148deg, var(--g1), var(--g2)); }
 .feature-banner--art::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(255,255,255,.10) 0 2px, transparent 2px 4px); }
 .feature-banner::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -1545,14 +1552,6 @@ html[data-theme="dark"] .corolla-play {
 }
 .is-feature-morphing .feature-banner { visibility: hidden; }
 .is-feature-reversing .chan.is-morph-target .face { visibility: hidden; }
-.is-feature-morph-complete .feature-banner { animation: feature-frame-in .34s ease-out both; }
-.is-feature-morph-complete .feature-banner h1 { animation: feature-copy-in .28s ease-out .1s both; }
-.is-feature-morph-complete .feature-banner p { animation: feature-copy-in .24s ease-out .31s both; }
-@keyframes feature-frame-in {
-  from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0), 0 0 0 rgba(0, 0, 0, 0); }
-  to { box-shadow: 0 0 0 4px #fff, 0 16px 38px rgba(0, 0, 0, .24); }
-}
-@keyframes feature-copy-in { from { opacity: 0; transform: translateY(.45rem); } to { opacity: 1; transform: translateY(0); } }
 .feature-banner figcaption {
   position: absolute; z-index: 1;
   left: clamp(1.3rem, 4vw, 3.6rem); right: 1.3rem; bottom: clamp(1.3rem, 4vw, 3.3rem);
@@ -2356,8 +2355,5 @@ html[data-theme] :is(.theme-toggle, .feature-theme-btn) .theme-moon {
   .chan, .orb, .btn, .arw, .sd, .theme-toggle, .ov, .ov-panel { transition: none; }
   .chan:hover, .chan:focus-visible, .orb:hover, .btn:hover, .arw:hover, .sd:hover, .theme-toggle:hover { transform: none; }
   .zoomer.fly { transition: opacity .18s ease; }
-  .is-feature-morph-complete .feature-banner,
-  .is-feature-morph-complete .feature-banner h1,
-  .is-feature-morph-complete .feature-banner p,
   .zoomer--media::after { animation: none; }
 }
