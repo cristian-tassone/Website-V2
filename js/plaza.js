@@ -87,33 +87,28 @@
   window.Plaza = Object.freeze({
     enabled,
     previews,
-    async pending() {
-      const query = new URLSearchParams({ select: "id,nickname,note,screenshot,created_at", status: "eq.pending", order: "created_at.asc", limit: "50" });
-      const response = await request("?" + query);
-      return response.json();
+    async checkEditPin(code) {
+      const result = await editRequest({p_pin:code});
+      return result === "verified";
     },
-    async approved() {
-      const query = new URLSearchParams({ select: "id,nickname,note,screenshot,created_at", status: "eq.approved", order: "created_at.desc", limit: "100" });
-      return (await request("?" + query)).json();
-    },
-    async hide(id) {
-      await protectedAction("plaza_hide_submission", id);
-      invalidate();
-    },
-    async remove(id) {
-      await protectedAction("plaza_delete_submission", id);
-      invalidate();
-    },
-    async review(id, status) {
-      if (!["approved", "rejected"].includes(status) || !/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Invalid review action.");
-      const response = await fetch(projectUrl + "/rest/v1/rpc/plaza_review_submission", {
-        method: "POST",
-        headers: { apikey: publishableKey, "Content-Type": "application/json" },
-        body: JSON.stringify({ p_id: id, p_status: status }),
-        signal: AbortSignal.timeout(12000),
+    async edit(entry, changes, code) {
+      const result = await editRequest({
+        p_pin:code, p_id:entry.id, p_nickname:changes.nickname, p_note:changes.note,
+        p_previous_name:entry.nickname, p_previous_note:entry.note
       });
-      if (!response.ok) throw new Error("Could not update this character. Check the Plaza review function.");
-      if (await response.json() !== true) throw new Error("This character is no longer pending.");
+      if (result === "conflict") throw new Error("Character changed elsewhere. Cancel and refresh before editing again.");
+      if (result !== "saved") throw new Error("Edit not authorised. Reopen the manager and try again.");
+      invalidate();
+    },
+    async managerList(tab, pin) {
+      const result = await editRequest({p_pin:pin,p_action:tab === "pending" ? "pending" : "list"}, "plaza_visibility");
+      if (!Array.isArray(result)) throw new Error("Reopen the manager to load characters.");
+      return result;
+    },
+    async visibility(id, action, pin) {
+      if (!pin) throw new Error("Hide and Show require supabase/plaza-edit.sql in Supabase.");
+      const result = await editRequest({p_pin:pin,p_action:action,p_id:id}, "plaza_visibility");
+      if (result !== true) throw new Error("Character changed. Refresh and try again.");
       invalidate();
     },
     async submit({ screenshot, nickname, note, anonymous }) {
@@ -136,15 +131,15 @@
       return { entries: rows.slice(0, count).filter((row) => isScreenshot(row.screenshot)), next: rows.length > count ? offset + count : null };
     },
   });
-  async function protectedAction(name, id) {
-    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Invalid character.");
-    const response = await fetch(projectUrl + "/rest/v1/rpc/" + name, {
-      method: "POST",
-      headers: { apikey: publishableKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_id: id }),
-      signal: AbortSignal.timeout(12000),
+  async function editRequest(body, rpc = "plaza_edit_submission") {
+    const response = await fetch(projectUrl + "/rest/v1/rpc/" + rpc, {
+      method:"POST", headers:{apikey:publishableKey, "Content-Type":"application/json"},
+      body:JSON.stringify(body), signal:AbortSignal.timeout(12000)
     });
-    if (!response.ok) throw new Error("This action needs protected admin access in Supabase. It has not been enabled yet.");
-    if (await response.json() !== true) throw new Error("This character has already changed.");
+    if (response.status === 404) throw new Error("The Plaza manager needs the Supabase update.");
+    if (!response.ok) throw new Error("Could not reach the Plaza editor. Please try again.");
+    const result = await response.json();
+    if (result === "locked") throw new Error("Too many attempts. Try again in a minute.");
+    return result;
   }
 })();

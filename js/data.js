@@ -814,8 +814,8 @@ const PROJECTS = [
     role: "design · direction · testing",
     client: "Personal",
     cover: "assets/loops/portfolio-development-hero.mp4",
-    context: "The first version of this site had five channels and seven empty spaces. One of those spaces took four attempts to fill.",
-    body: ["I built this portfolio with Codex and Claude Code. A lot of my input came after I’d seen the first attempt, usually with my phone in one hand and a screen recording of something that didn’t quite work in the other. Here are a few of those decisions, alongside the builds and the prompts that changed them."],
+    context: "A look at a few of the different versions of the website you’re on now.",
+    body: ["I’ve spent a fair bit of time putting this portfolio together with Claude Code and Codex. I’d get something working on my computer, open it up on my phone and almost immediately find something I wanted to change. I’ve kept a few of the earlier versions so you can have a play around with them and see what I ended up doing differently."],
     pageModules: [{ type: "overview" }, { type: "development" }],
   },
   {

@@ -1113,13 +1113,21 @@ function viewMiiCreator(openGallery = false) {
         <form method="dialog"><button class="peg-mii-action plaza-detail-close">Close</button></form>
       </dialog>
       <dialog class="plaza-review" data-plaza-review aria-labelledby="plaza-review-title">
-        <div class="plaza-review-bar"><span class="plaza-review-emblem" aria-hidden="true">▣</span><h2 id="plaza-review-title">Plaza Review</h2><button type="button" data-review-close aria-label="Close review">×</button></div>
+        <div class="plaza-review-bar"><span class="plaza-review-emblem" aria-hidden="true">✦</span><h2 id="plaza-review-title">Plaza Manager</h2><button type="button" data-review-close aria-label="Close manager">×</button></div>
         <form data-review-gate>
           <label for="plaza-review-code">Enter your 8-digit PIN</label>
           <input id="plaza-review-code" type="password" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" data-review-password autocomplete="off" required>
           <div class="plaza-review-keypad" aria-label="Number keypad">${[1,2,3,4,5,6,7,8,9,"Clear",0,"⌫"].map(key => `<button type="button" data-review-key="${key}">${key}</button>`).join("")}</div>
         </form>
-        <div data-review-queue hidden><div class="plaza-review-section"><div class="plaza-review-tabs"><button type="button" data-review-tab="pending" aria-pressed="true">Pending</button><button type="button" data-review-tab="approved" aria-pressed="false">View all</button></div><span data-review-count></span><button type="button" data-review-refresh>Refresh</button></div><div data-review-rows></div></div>
+        <div data-review-queue hidden>
+          <div class="plaza-review-section">
+            <button type="button" data-review-tab="pending" aria-pressed="true">Pending</button>
+            <button type="button" data-review-tab="approved" aria-pressed="false">Approved</button>
+            <button type="button" data-review-refresh>↻ Refresh</button>
+          </div>
+          <div data-review-rows></div>
+          <div data-review-count></div>
+        </div>
         <p data-review-status role="status"></p>
       </dialog>
     </article>`;
@@ -1186,11 +1194,12 @@ function setupPlazaReview(dialog, star) {
     password.readOnly = matchMedia("(pointer: coarse)").matches;
     dialog.showModal();
     if (!password.readOnly) password.focus({ preventScroll: true });
-    revealStar("plaza-keypad");
   });
   const password = dialog.querySelector("[data-review-password]");
   gate.querySelector('[data-review-key="⌫"]').setAttribute("aria-label", "Delete last digit");
   let refreshId = 0;
+  let editPin = "";
+  let editing = false;
   const checkPin = () => {
     status.textContent = "";
     password.value = password.value.replace(/\D/g, "");
@@ -1203,9 +1212,19 @@ function setupPlazaReview(dialog, star) {
     password.value = value === "Clear" ? "" : value === "⌫" ? password.value.slice(0, -1) : (password.value + value).slice(0, 8);
     checkPin();
   }));
-  dialog.querySelector("[data-review-close]").addEventListener("click", () => dialog.close());
+  dialog.querySelector("[data-review-close]").addEventListener("click", () => dialog.requestClose ? dialog.requestClose() : dialog.close());
+  dialog.addEventListener("cancel", event => {
+    if (editing && !window.confirm("Discard this edit?")) event.preventDefault();
+  });
+  function setEditing(value) {
+    editing = value;
+    queue.querySelectorAll("button").forEach(b => b.disabled = value);
+  }
   dialog.addEventListener("close", () => {
     ++refreshId;
+    editPin = "";
+    setEditing(false);
+    gate.inert = false;
     gate.hidden = false;
     queue.hidden = true;
     gate.reset();
@@ -1214,16 +1233,31 @@ function setupPlazaReview(dialog, star) {
     activeTab = "pending";
     dialog.querySelectorAll("[data-review-tab]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.reviewTab === activeTab)));
   });
-  gate.addEventListener("submit", (event) => {
+  gate.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (gate.querySelector("input").value !== "90228428") {
+    if (gate.inert || gate.hidden) return;
+    const attempt = ++refreshId;
+    const code = password.value;
+    gate.inert = true;
+    status.textContent = "Checking PIN…";
+    try {
+      const valid = await window.Plaza.checkEditPin(code);
+      if (attempt !== refreshId) return;
+      if (!valid) throw new Error("That code isn’t right. Try again.");
+      editPin = code;
+    } catch (error) {
+      if (attempt !== refreshId) return;
       password.value = "";
-      status.textContent = "That code isn’t right. Try again.";
+      status.textContent = error.message;
       return;
+    } finally {
+      if (attempt === refreshId) gate.inert = false;
     }
     gate.hidden = true;
     queue.hidden = false;
     password.value = "";
+    activeTab = "approved";
+    queue.querySelectorAll("[data-review-tab]").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.reviewTab === activeTab)));
     queue.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
     status.textContent = "";
     void refresh();
@@ -1234,7 +1268,7 @@ function setupPlazaReview(dialog, star) {
     status.textContent = "Loading characters…";
     rows.replaceChildren();
     try {
-      const entries = activeTab === "pending" ? await window.Plaza.pending() : await window.Plaza.approved();
+      const entries = await window.Plaza.managerList(activeTab, editPin);
       if (id !== refreshId) return;
       dialog.querySelector("[data-review-count]").textContent = entries.length + (activeTab === "pending" ? " pending" : " approved");
       for (const entry of entries) {
@@ -1253,19 +1287,84 @@ function setupPlazaReview(dialog, star) {
         date.textContent = new Date(entry.created_at).toLocaleString("en-AU", {dateStyle:"medium", timeStyle:"short"});
         info.append(date);
         const actions = document.createElement("div");
-        const actionList = activeTab === "pending" ? [["Approve", "approved"], ["Decline", "rejected"]] : [["Hide", "hide"], ["Delete", "delete"]];
+        actions.className = "review-actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.className = "review-edit";
+        edit.addEventListener("click", () => {
+          setEditing(true);
+          const form = document.createElement("form");
+          form.className = "review-editor";
+          form.innerHTML = `<label>Name<input name="nickname" maxlength="32" placeholder="Anonymous" autocomplete="off"></label>
+            <label>Note<textarea name="note" maxlength="110" rows="2" placeholder="No note"></textarea></label>
+            <div class="review-actions"><button type="button">Cancel</button><button type="submit">Save</button></div>`;
+          const nickname = form.elements.nickname;
+          const message = form.elements.note;
+          nickname.value = entry.nickname || "";
+          message.value = entry.note || "";
+          const finish = () => {
+            form.remove();
+            actions.hidden = info.hidden = false;
+            setEditing(false);
+            edit.focus({preventScroll:true});
+          };
+          form.querySelector("button").onclick = () => { status.textContent = ""; finish(); };
+          form.onsubmit = async event => {
+            event.preventDefault();
+            const changes = {nickname:nickname.value.trim() || null, note:message.value.trim() || null};
+            form.inert = true;
+            status.textContent = "Saving…";
+            try {
+              await window.Plaza.edit(entry, changes, editPin);
+              if (id !== refreshId) return;
+              Object.assign(entry, changes);
+              name.textContent = entry.nickname || "Anonymous";
+              note.textContent = entry.note || "No note";
+              const card = doc.querySelector(`[data-plaza-card="${entry.id}"]`);
+              if (card) {
+                card.dataset.plazaNote = entry.note || "";
+                card.querySelector("strong").textContent = name.textContent;
+              }
+              finish();
+              status.textContent = "Changes saved.";
+            } catch (error) {
+              if (id === refreshId) status.textContent = error.message;
+            } finally { form.inert = false; }
+          };
+          status.textContent = "Leave the name blank for Anonymous.";
+          actions.hidden = info.hidden = true;
+          row.append(form);
+          nickname.focus();
+        });
+        actions.append(edit);
+        const actionList = activeTab === "pending" ? [["Approve", "approved"], ["Decline", "rejected"]] : [["Hide", "visibility"], ["Delete", "delete"]];
         for (const [label, value] of actionList) {
           const button = document.createElement("button");
           button.type = "button";
           button.textContent = label;
           button.className = value === "approved" ? "plaza-review-approve" : "plaza-review-decline";
+          const updateVisibility = () => {
+            button.textContent = entry.manager_hidden ? "Show" : "Hide";
+            date.textContent = (entry.manager_hidden ? "Hidden · " : "") + new Date(entry.created_at).toLocaleString("en-AU", {dateStyle:"medium",timeStyle:"short"});
+          };
+          if (value === "visibility") updateVisibility();
           button.addEventListener("click", async () => {
+            if (value === "visibility" && !entry.manager_hidden && !window.confirm(`Hide ${entry.nickname || "this anonymous character"} from the Plaza? You can show them again later.`)) return;
             if (value === "delete" && !window.confirm(`Permanently delete ${entry.nickname || "this anonymous character"}? This cannot be undone.`)) return;
             row.querySelectorAll("button").forEach((b) => b.disabled = true);
             try {
-              if (value === "hide") await window.Plaza.hide(entry.id);
-              else if (value === "delete") await window.Plaza.remove(entry.id);
-              else await window.Plaza.review(entry.id, value);
+              if (value === "visibility") {
+                await window.Plaza.visibility(entry.id, entry.manager_hidden ? "show" : "hide", editPin);
+                if (id !== refreshId) return;
+                entry.manager_hidden = !entry.manager_hidden;
+                updateVisibility();
+                row.querySelectorAll("button").forEach(b => b.disabled = false);
+                status.textContent = entry.manager_hidden ? "Hidden from the lineup." : "Back in the lineup.";
+                void loadPlazaGallery(doc.querySelector("[data-plaza-gallery]"));
+                return;
+              }
+              await window.Plaza.visibility(entry.id, value, editPin);
               if (id !== refreshId) return;
               row.remove();
               status.textContent = ({ approved: "Character added to the lineup.", rejected: "Character declined.", hide: "Character hidden from the lineup.", delete: "Character permanently deleted." })[value];
@@ -2288,6 +2387,7 @@ function paintImageGallery() {
   const total = imageGallery.length;
   const active = imageGallery[imageGalleryIndex] || { src: "", context: "" };
   preview.src = active.src;
+  renderArchiveClock(preview.parentElement, active.src);
   preview.alt = total > 1 ? `${imageGalleryAlt} — image ${imageGalleryIndex + 1} of ${total}` : imageGalleryAlt;
   document.getElementById("image-count").textContent = total > 1 ? `${imageGalleryIndex + 1} / ${total}` : "";
   const context = document.getElementById("image-context");
